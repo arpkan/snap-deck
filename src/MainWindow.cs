@@ -657,19 +657,19 @@ namespace SnapDeck
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
             UiHelpers.RECT rectBefore = default;
             bool hasRect = hwnd != IntPtr.Zero && UiHelpers.GetWindowRect(hwnd, out rectBefore);
-            double widthBeforeDip = CalculateTotalWidthDip();
+            double scaledBeforeDip = CalculateTotalWidthDip() * _uiScale;
 
             layoutMutation();
             UpdateLayout();
 
             if (!hasRect || !IsRightPinned) return;
 
-            double widthAfterDip = CalculateTotalWidthDip();
-            double deltaDip = widthAfterDip - widthBeforeDip;
+            double scaledAfterDip = CalculateTotalWidthDip() * _uiScale;
+            double deltaDip = scaledAfterDip - scaledBeforeDip;
             if (Math.Abs(deltaDip) < 0.01) return;
 
             var dpi = UiHelpers.GetWindowDpi(this);
-            int deltaPx = (int)Math.Round(deltaDip * _uiScale * dpi.DpiScaleX);
+            int deltaPx = (int)Math.Round(deltaDip * dpi.DpiScaleX);
             int newLeftPx = rectBefore.Left - deltaPx;
 
             var mi = UiHelpers.GetMonitorInfoForWindow(this);

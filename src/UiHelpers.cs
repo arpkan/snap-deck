@@ -187,6 +187,20 @@ namespace SnapDeck
             }
         }
 
+        private static Style CreateFocusVisualStyle(double cornerRadius = 8)
+        {
+            var s = new Style();
+            var tpl = new ControlTemplate();
+            var bd = new FrameworkElementFactory(typeof(Border));
+            bd.SetValue(Border.CornerRadiusProperty, new CornerRadius(cornerRadius));
+            bd.SetValue(Border.BorderThicknessProperty, new Thickness(2));
+            bd.SetValue(Border.BorderBrushProperty, new DynamicResourceExtension("BrushFocusRing"));
+            bd.SetValue(FrameworkElement.MarginProperty, new Thickness(-1));
+            tpl.VisualTree = bd;
+            s.Setters.Add(new Setter(Control.TemplateProperty, tpl));
+            return s;
+        }
+
         public static Button CreateFluentIconButton(object content, string tooltip, double size = 32, double cornerRadius = 8)
         {
             var btn = new Button
@@ -196,7 +210,8 @@ namespace SnapDeck
                 Height = size,
                 ToolTip = tooltip,
                 Cursor = Cursors.Hand,
-                Focusable = false,
+                Focusable = true,
+                FocusVisualStyle = CreateFocusVisualStyle(cornerRadius),
                 BorderThickness = new Thickness(0),
                 Background = Brushes.Transparent,
                 Padding = new Thickness(0)
@@ -216,7 +231,8 @@ namespace SnapDeck
                 FontSize = fontSize,
                 FontWeight = isPrimary ? FontWeights.SemiBold : FontWeights.Medium,
                 Cursor = Cursors.Hand,
-                Focusable = false,
+                Focusable = true,
+                FocusVisualStyle = CreateFocusVisualStyle(7),
                 BorderThickness = new Thickness(1)
             };
 
@@ -318,7 +334,8 @@ namespace SnapDeck
             {
                 IsChecked = initialValue,
                 Cursor = Cursors.Hand,
-                Focusable = false,
+                Focusable = true,
+                FocusVisualStyle = CreateFocusVisualStyle(10),
                 VerticalAlignment = VerticalAlignment.Center
             };
 
@@ -494,27 +511,22 @@ namespace SnapDeck
             return p;
         }
 
-        /// <summary>Smooth 8-tooth Fluent Settings gear matching AudioRoute, CamTune, CalQuick & TimePulse.</summary>
+        /// <summary>Smooth 8-tooth Fluent Settings gear matching AudioRoute, CamTune, CalQuick & TimePulse (Spec §2.1).</summary>
         public static UIElement CreateGearIcon(double size = 15)
         {
-            var g = new Canvas { Width = 16, Height = 16 };
-            var outer = new Path
+            var p = new Path
             {
-                Data = Geometry.Parse("M 6.9,1.2 L 9.1,1.2 L 9.5,2.9 A 5.4,5.4 0 0 1 11.1,3.6 L 12.6,2.6 L 14.1,4.1 L 13.1,5.6 A 5.4,5.4 0 0 1 13.8,7.2 L 15.5,7.6 L 15.5,9.8 L 13.8,10.2 A 5.4,5.4 0 0 1 13.1,11.8 L 14.1,13.3 L 12.6,14.8 L 11.1,13.8 A 5.4,5.4 0 0 1 9.5,14.5 L 9.1,16.2 L 6.9,16.2 L 6.5,14.5 A 5.4,5.4 0 0 1 4.9,13.8 L 3.4,14.8 L 1.9,13.3 L 2.9,11.8 A 5.4,5.4 0 0 1 2.2,10.2 L 0.5,9.8 L 0.5,7.6 L 2.2,7.2 A 5.4,5.4 0 0 1 2.9,5.6 L 1.9,4.1 L 3.4,2.6 L 4.9,3.6 A 5.4,5.4 0 0 1 6.5,2.9 Z"),
-                StrokeThickness = 1.25,
-                StrokeLineJoin = PenLineJoin.Round
+                Data = Geometry.Parse("M12,8.8 A3.2,3.2 0 1,0 12,15.2 A3.2,3.2 0 1,0 12,8.8 Z M19.4,15 a1.65,1.65 0 0,0 .33,1.82 l.06,.06 a2,2 0 1,1 -2.83,2.83 l-.06,-.06 a1.65,1.65 0 0,0 -1.82,-.33 a1.65,1.65 0 0,0 -1,1.51 V21 a2,2 0 1,1 -4,0 v-.09 A1.65,1.65 0 0,0 9,19.4 a1.65,1.65 0 0,0 -1.82,.33 l-.06,.06 a2,2 0 1,1 -2.83,-2.83 l.06,-.06 a1.65,1.65 0 0,0 .33,-1.82 a1.65,1.65 0 0,0 -1.51,-1 H3 a2,2 0 1,1 0,-4 h.09 A1.65,1.65 0 0,0 4.6,9 a1.65,1.65 0 0,0 -.33,-1.82 l-.06,-.06 a2,2 0 1,1 2.83,-2.83 l.06,.06 a1.65,1.65 0 0,0 1.82,.33 h.01 a1.65,1.65 0 0,0 1,-1.51 V3 a2,2 0 1,1 4,0 v.09 a1.65,1.65 0 0,0 1,1.51 h.01 a1.65,1.65 0 0,0 1.82,-.33 l.06,-.06 a2,2 0 1,1 2.83,2.83 l-.06,.06 a1.65,1.65 0 0,0 -.33,1.82 v.01 a1.65,1.65 0 0,0 1.51,1 H21 a2,2 0 1,1 0,4 h-.09 a1.65,1.65 0 0,0 -1.51,1 Z"),
+                Width = size,
+                Height = size,
+                Stretch = Stretch.Uniform,
+                StrokeThickness = 1.55,
+                StrokeLineJoin = PenLineJoin.Round,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round
             };
-            outer.SetResourceReference(Shape.StrokeProperty, "BrushTextSecondary");
-
-            var inner = new Ellipse { Width = 4.6, Height = 4.6, StrokeThickness = 1.25 };
-            inner.SetResourceReference(Shape.StrokeProperty, "BrushTextSecondary");
-            Canvas.SetLeft(inner, 5.7);
-            Canvas.SetTop(inner, 6.4);
-
-            g.Children.Add(outer);
-            g.Children.Add(inner);
-
-            return new Viewbox { Width = size, Height = size, Child = g };
+            p.SetResourceReference(Shape.StrokeProperty, "BrushTextSecondary");
+            return p;
         }
 
         public static Path CreatePinIcon(bool pinned, double size = 14)
@@ -610,7 +622,25 @@ namespace SnapDeck
 
         public static UIElement CreateModuleMonogram(string displayName, string accentHex, double size = 20)
         {
-            string letter = string.IsNullOrWhiteSpace(displayName) ? "?" : displayName.Trim().Substring(0, 1).ToUpperInvariant();
+            string trimmed = (displayName ?? "?").Trim();
+            string code;
+            if (trimmed.Length <= 2)
+            {
+                code = trimmed.ToUpperInvariant();
+            }
+            else
+            {
+                // Extract CamelCase / word initials (e.g. AudioRoute -> AR, CamTune -> CT, CalQuick -> CQ, TimePulse -> TP)
+                var uppers = new System.Text.StringBuilder();
+                uppers.Append(char.ToUpperInvariant(trimmed[0]));
+                for (int i = 1; i < trimmed.Length && uppers.Length < 2; i++)
+                {
+                    if (char.IsUpper(trimmed[i]) || (trimmed[i - 1] == ' ' && char.IsLetterOrDigit(trimmed[i])))
+                        uppers.Append(char.ToUpperInvariant(trimmed[i]));
+                }
+                code = uppers.Length >= 2 ? uppers.ToString() : trimmed.Substring(0, 2).ToUpperInvariant();
+            }
+
             var bg = ThemePalette.BrushFromHex(accentHex, 48);
             var border = ThemePalette.BrushFromHex(accentHex, 190);
             var fg = ThemePalette.BrushFromHex(accentHex, 255);
@@ -619,14 +649,14 @@ namespace SnapDeck
             {
                 Width = size,
                 Height = size,
-                CornerRadius = new CornerRadius(Math.Max(4, size * 0.28)),
+                CornerRadius = new CornerRadius(Math.Max(5, size * 0.28)),
                 Background = bg,
                 BorderBrush = border,
                 BorderThickness = new Thickness(1),
                 Child = new TextBlock
                 {
-                    Text = letter,
-                    FontSize = Math.Max(9.5, size * 0.54),
+                    Text = code,
+                    FontSize = Math.Max(8.5, size * 0.42),
                     FontWeight = FontWeights.Bold,
                     Foreground = fg,
                     HorizontalAlignment = HorizontalAlignment.Center,

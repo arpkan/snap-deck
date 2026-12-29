@@ -75,6 +75,7 @@ namespace SnapDeck
                 var settings = SettingsManager.Load();
                 var mainWindow = new MainWindow(settings);
                 app.MainWindow = mainWindow;
+                app.SessionEnding += (_, _) => mainWindow.FlushStateForSessionEnding();
 
                 StartShowListener(app, mainWindow);
 

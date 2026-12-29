@@ -58,6 +58,17 @@ namespace SnapDeck
         private bool _catalogPopoverOpen;
         private bool _hasPendingCatalogUpdate;
         private double _lockedSettingsHeightDip = DefaultDrawerHeight;
+        private List<string> _hotkeyConflicts = new List<string>();
+
+        // In-place live pill/dot references (prevent drawer rebuild on 1 Hz badge ticks — SD-01 / SD-05)
+        private Border? _activeHeaderPillBorder;
+        private TextBlock? _activeHeaderPillText;
+        private string? _activeHeaderPillModId;
+        private readonly Dictionary<string, (Border Pill, TextBlock Text)> _allDockedCardPills =
+            new Dictionary<string, (Border, TextBlock)>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, (Ellipse Dot, Button Btn)> _railModuleControls =
+            new Dictionary<string, (Ellipse, Button)>(StringComparer.OrdinalIgnoreCase);
+        private int _appliedDrawerLeftShiftPx;
 
         // Dragging state for rail & module icon reordering
         private bool _isDraggingRail;
@@ -260,7 +271,7 @@ namespace SnapDeck
             _railBorder = new Border
             {
                 Width = RailWidthDip,
-                CornerRadius = new CornerRadius(12),
+                CornerRadius = new CornerRadius(14),
                 BorderThickness = new Thickness(1),
                 Effect = _railShadow,
                 VerticalAlignment = VerticalAlignment.Top,
@@ -275,7 +286,7 @@ namespace SnapDeck
             _sideDrawerBorder = new Border
             {
                 Width = SideDrawerWidthDip,
-                CornerRadius = new CornerRadius(12),
+                CornerRadius = new CornerRadius(14),
                 BorderThickness = new Thickness(1),
                 Effect = _sideShadow,
                 Padding = new Thickness(12),
@@ -331,7 +342,7 @@ namespace SnapDeck
 
             _drawerScrim = new Border
             {
-                CornerRadius = new CornerRadius(12),
+                CornerRadius = new CornerRadius(14),
                 Visibility = Visibility.Collapsed,
                 Child = _drawerPopoverCard
             };
@@ -410,6 +421,20 @@ namespace SnapDeck
             };
             _drawerResizeBottomThumb.DragDelta += OnDrawerBottomResizeDelta;
             _drawerResizeBottomThumb.DragCompleted += (_, _) => SaveSettings();
+            _drawerResizeBottomThumb.MouseDoubleClick += (_, e) =>
+            {
+                e.Handled = true;
+                _settings.DrawerCustomHeightDip = null;
+                if (_drawerBorder != null)
+                {
+                    if (!_settingsOpen && !string.Equals(_settings.ActiveRailTab, "all", StringComparison.OrdinalIgnoreCase))
+                        _drawerBorder.Height = double.NaN;
+                    else
+                        _drawerBorder.Height = DefaultDrawerHeight;
+                }
+                SaveSettings();
+                ShowToast("Drawer height reset to Auto-Fit");
+            };
             Panel.SetZIndex(_drawerResizeBottomThumb, 25);
             Grid.SetRow(_drawerResizeBottomThumb, 1);
 
@@ -421,8 +446,8 @@ namespace SnapDeck
                 Width = Math.Clamp(_settings.DrawerWidthDip, MinDrawerWidth, MaxDrawerWidth),
                 Height = _settings.DrawerCustomHeightDip ?? double.NaN,
                 MinHeight = MinDrawerHeight,
-                MaxHeight = 620.0,
-                CornerRadius = new CornerRadius(12),
+                MaxHeight = MaxDrawerHeight,
+                CornerRadius = new CornerRadius(14),
                 BorderThickness = new Thickness(1),
                 Effect = _drawerShadow,
                 VerticalAlignment = VerticalAlignment.Top,
@@ -480,6 +505,7 @@ namespace SnapDeck
             // Window lifecycle hooks
             SourceInitialized += OnSourceInitialized;
             Loaded += OnWindowLoaded;
+            PreviewKeyDown += OnMainWindowPreviewKeyDown;
             MouseLeave += (_, _) => SchedulePeekIfEligible();
             MouseEnter += (_, _) => _peekCollapseTimer.Stop();
             Deactivated += (_, _) =>
@@ -506,10 +532,40 @@ namespace SnapDeck
         private static DropShadowEffect CreateShadow(bool isLight) => new DropShadowEffect
         {
             Color = Colors.Black,
-            BlurRadius = 22,
-            ShadowDepth = 6,
+            BlurRadius = 20,
+            ShadowDepth = 5,
             Opacity = isLight ? ThemePalette.Light.ShadowOpacity : ThemePalette.Dark.ShadowOpacity
         };
+
+        private void OnMainWindowPreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Escape) return;
+            if (_drawerScrim.Visibility == Visibility.Visible)
+            {
+                ClosePopover();
+                e.Handled = true;
+            }
+            else if (_moduleSettingsOpen && !string.IsNullOrWhiteSpace(_settings.ActiveRailTab))
+            {
+                ToggleModuleSettings(_settings.ActiveRailTab);
+                e.Handled = true;
+            }
+            else if (_settingsOpen)
+            {
+                ToggleSettingsMode();
+                e.Handled = true;
+            }
+            else if (_secondarySideDrawerOpen)
+            {
+                CloseSecondarySideDrawer();
+                e.Handled = true;
+            }
+            else if (IsDrawerVisible)
+            {
+                CollapseDrawer();
+                e.Handled = true;
+            }
+        }
 
         private static Border CreateRailSeparator()
         {
@@ -721,12 +777,21 @@ namespace SnapDeck
 
             var dpi = UiHelpers.GetWindowDpi(this);
             int deltaPx = (int)Math.Round(deltaDip * dpi.DpiScaleX);
-            int newLeftPx = rectBefore.Left - deltaPx;
-
-            var mi = UiHelpers.GetMonitorInfoForWindow(this);
-            int padPx = (int)Math.Round(ShadowPad * _uiScale * dpi.DpiScaleX);
-            if (newLeftPx < mi.rcWork.Left - padPx)
-                newLeftPx = mi.rcWork.Left - padPx;
+            int newLeftPx;
+            if (deltaPx > 0)
+            {
+                var mi = UiHelpers.GetMonitorInfoForWindow(this);
+                int padPx = (int)Math.Round(ShadowPad * _uiScale * dpi.DpiScaleX);
+                int minLeft = mi.rcWork.Left - padPx;
+                newLeftPx = Math.Max(minLeft, rectBefore.Left - deltaPx);
+                _appliedDrawerLeftShiftPx += (rectBefore.Left - newLeftPx);
+            }
+            else
+            {
+                int restore = Math.Min(-deltaPx, _appliedDrawerLeftShiftPx > 0 ? _appliedDrawerLeftShiftPx : -deltaPx);
+                newLeftPx = rectBefore.Left + restore;
+                _appliedDrawerLeftShiftPx = Math.Max(0, _appliedDrawerLeftShiftPx - restore);
+            }
 
             UiHelpers.MoveWindowAtomicPx(this, newLeftPx, rectBefore.Top);
         }
@@ -845,7 +910,6 @@ namespace SnapDeck
 
         private LoadedModuleInstance LoadSingleModuleInternal(string dllPath)
         {
-            LoadedModuleInstance? instRef = null;
             var instance = ModuleLoader.LoadModule(
                 dllPath,
                 _settings.RequireSignedModules,
@@ -855,23 +919,20 @@ namespace SnapDeck
                     showToast: (msg, label, cb, ms) => Dispatcher.BeginInvoke(() => ShowModuleToast(modId, msg, label, cb, ms)),
                     toggleSideDrawer: () => Dispatcher.BeginInvoke(() => ToggleModuleSideDrawer(modId)),
                     toggleSettings: () => Dispatcher.BeginInvoke(() => ToggleModuleSettings(modId))),
-                ResolveModuleDataDir);
-
-            instRef = instance;
-            if (instance.Module != null)
-            {
-                instance.Module.BadgeChanged += badge =>
+                ResolveModuleDataDir,
+                onBadgeChanged: (modId, badge) =>
                 {
                     Dispatcher.BeginInvoke(() =>
                     {
-                        if (instRef != null)
+                        var target = _modules.FirstOrDefault(m => string.Equals(m.Id, modId, StringComparison.OrdinalIgnoreCase));
+                        if (target != null)
                         {
-                            instRef.Badge = badge ?? new WidgetBadgeState();
-                            OnModuleBadgeUpdated(instRef);
+                            target.Badge = badge ?? new WidgetBadgeState();
+                            OnModuleBadgeUpdated(target);
                         }
                     });
-                };
-            }
+                });
+
             return instance;
         }
 
@@ -984,6 +1045,16 @@ namespace SnapDeck
 
             mod.PopoutWindow = win;
             win.Show();
+
+            // Spec §3.3 (SD-11): auto-switch active single tab to next docked module or collapse
+            if (string.Equals(_settings.ActiveRailTab, mod.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                var nextDocked = _modules.FirstOrDefault(m =>
+                    m.LoadStatus == ModuleLoadStatus.Loaded && !m.IsPoppedOut &&
+                    !string.Equals(m.Id, mod.Id, StringComparison.OrdinalIgnoreCase));
+                _moduleSettingsOpen = false;
+                _settings.ActiveRailTab = nextDocked?.Id;
+            }
 
             if (save) SaveSettings();
             RebuildRailModuleButtons();
@@ -1124,9 +1195,29 @@ namespace SnapDeck
         private void RebuildRailModuleButtons()
         {
             _railModulesPanel.Children.Clear();
+            _railModuleControls.Clear();
             foreach (var mod in _modules)
             {
+                bool isSelected = !_settingsOpen && IsDrawerVisible &&
+                                  string.Equals(_settings.ActiveRailTab, mod.Id, StringComparison.OrdinalIgnoreCase);
+
                 var grid = new Grid { Width = 34, Height = 34 };
+
+                // Spec §2.1 (SD-14): crisp 3x18 screen-edge active accent indicator bar
+                if (isSelected)
+                {
+                    var activeBar = new Border
+                    {
+                        Width = 3,
+                        Height = 18,
+                        CornerRadius = new CornerRadius(1.5),
+                        HorizontalAlignment = IsRightPinned ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    activeBar.SetResourceReference(Border.BackgroundProperty, "BrushAccent");
+                    grid.Children.Add(activeBar);
+                }
+
                 var icon = UiHelpers.CreateModuleIconVisual(mod, 20);
                 if (icon is FrameworkElement fe)
                 {
@@ -1142,17 +1233,9 @@ namespace SnapDeck
                     Height = 7,
                     HorizontalAlignment = HorizontalAlignment.Right,
                     VerticalAlignment = VerticalAlignment.Bottom,
-                    Margin = new Thickness(0, 0, 3, 3),
-                    Visibility = mod.Badge.Severity == WidgetBadgeSeverity.None && mod.LoadStatus == ModuleLoadStatus.Loaded
-                        ? Visibility.Collapsed
-                        : Visibility.Visible
+                    Margin = new Thickness(0, 0, 3, 3)
                 };
-                if (mod.LoadStatus != ModuleLoadStatus.Loaded || mod.Badge.Severity == WidgetBadgeSeverity.Error)
-                    dot.SetResourceReference(Shape.FillProperty, "BrushError");
-                else if (mod.Badge.Severity == WidgetBadgeSeverity.Warning)
-                    dot.SetResourceReference(Shape.FillProperty, "BrushWarning");
-                else
-                    dot.SetResourceReference(Shape.FillProperty, "BrushSuccess");
+                ApplyRailStatusDotVisual(dot, mod);
                 grid.Children.Add(dot);
 
                 // Subtle ↗ badge when popped out
@@ -1171,17 +1254,10 @@ namespace SnapDeck
                     grid.Children.Add(popBadge);
                 }
 
-                string tip = mod.DisplayName;
-                if (!string.IsNullOrWhiteSpace(mod.DefaultHotkey)) tip += $" ({mod.DefaultHotkey})";
-                if (mod.IsPoppedOut) tip += " • Popped Out";
-                if (!string.IsNullOrWhiteSpace(mod.Badge.Tooltip)) tip += $"\n{mod.Badge.Tooltip}";
-
-                var btn = UiHelpers.CreateFluentIconButton(grid, tip, 34, 8);
+                var btn = UiHelpers.CreateFluentIconButton(grid, FormatModuleRailTooltip(mod), 34, 8);
                 btn.Margin = new Thickness(0, 2, 0, 2);
                 btn.Tag = mod.Id;
 
-                bool isSelected = !_settingsOpen && IsDrawerVisible &&
-                                  string.Equals(_settings.ActiveRailTab, mod.Id, StringComparison.OrdinalIgnoreCase);
                 if (isSelected)
                 {
                     btn.SetResourceReference(Control.BackgroundProperty, "BrushAccentBg");
@@ -1202,6 +1278,7 @@ namespace SnapDeck
                 btn.PreviewMouseLeftButtonUp += (_, e) => OnRailModulePreviewMouseUp(e);
                 btn.ContextMenu = BuildModuleContextMenu(capturedMod);
                 _railModulesPanel.Children.Add(btn);
+                _railModuleControls[mod.Id] = (dot, btn);
             }
 
             // Update active highlights on All Docked & Settings buttons
@@ -1216,6 +1293,29 @@ namespace SnapDeck
                 : Brushes.Transparent;
 
             _catalogUpdateDot.Visibility = _hasPendingCatalogUpdate ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private static string FormatModuleRailTooltip(LoadedModuleInstance mod)
+        {
+            string tip = mod.DisplayName;
+            if (!string.IsNullOrWhiteSpace(mod.DefaultHotkey)) tip += $" ({mod.DefaultHotkey})";
+            if (mod.IsPoppedOut) tip += " • Popped Out";
+            if (!string.IsNullOrWhiteSpace(mod.Badge.Tooltip)) tip += $"\n{mod.Badge.Tooltip}";
+            return tip;
+        }
+
+        private static void ApplyRailStatusDotVisual(Ellipse dot, LoadedModuleInstance mod)
+        {
+            dot.Visibility = mod.Badge.Severity == WidgetBadgeSeverity.None && mod.LoadStatus == ModuleLoadStatus.Loaded
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+
+            if (mod.LoadStatus != ModuleLoadStatus.Loaded || mod.Badge.Severity == WidgetBadgeSeverity.Error)
+                dot.SetResourceReference(Shape.FillProperty, "BrushError");
+            else if (mod.Badge.Severity == WidgetBadgeSeverity.Warning)
+                dot.SetResourceReference(Shape.FillProperty, "BrushWarning");
+            else
+                dot.SetResourceReference(Shape.FillProperty, "BrushSuccess");
         }
 
         private ContextMenu BuildModuleContextMenu(LoadedModuleInstance mod)
@@ -1234,7 +1334,7 @@ namespace SnapDeck
             };
             cm.Items.Add(popItem);
 
-            if (mod.SettingsView != null)
+            if (mod.Module != null)
             {
                 var setItem = new MenuItem { Header = $"{mod.DisplayName} Settings" };
                 setItem.Click += (_, _) =>
@@ -1551,7 +1651,7 @@ namespace SnapDeck
             RebuildRailModuleButtons();
         }
 
-        private void DetachAllHostedViewsFromDrawer()
+        private void DetachAllHostedViewsFromDrawer(bool preserveOpenSidecar = false)
         {
             foreach (var m in _modules)
             {
@@ -1559,11 +1659,21 @@ namespace SnapDeck
                 {
                     UiHelpers.DetachFromParent(m.MainView);
                     UiHelpers.DetachFromParent(m.SettingsView);
-                    UiHelpers.DetachFromParent(m.SideDrawerView);
+                    if (!preserveOpenSidecar)
+                        UiHelpers.DetachFromParent(m.SideDrawerView);
                 }
             }
             _drawerBodyHost.Children.Clear();
-            _sideDrawerContent.Content = null;
+            _allDockedCardPills.Clear();
+            _activeHeaderPillBorder = null;
+            _activeHeaderPillText = null;
+            _activeHeaderPillModId = null;
+            if (!preserveOpenSidecar)
+            {
+                _sideDrawerContent.Content = null;
+                _sideDrawerBorder.Visibility = Visibility.Collapsed;
+                _secondarySideDrawerOpen = false;
+            }
         }
 
         #endregion
@@ -1572,7 +1682,11 @@ namespace SnapDeck
 
         private void RenderSingleModuleView(LoadedModuleInstance mod)
         {
-            DetachAllHostedViewsFromDrawer();
+            bool keepSidecar = _secondarySideDrawerOpen &&
+                               !mod.IsPoppedOut &&
+                               ReferenceEquals(_sideDrawerContent.Content, mod.SideDrawerView) &&
+                               mod.SideDrawerView != null;
+            DetachAllHostedViewsFromDrawer(preserveOpenSidecar: keepSidecar);
             _drawerTitleStack.Children.Clear();
             _drawerActionsStack.Children.Clear();
 
@@ -1590,12 +1704,14 @@ namespace SnapDeck
             title.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
             _drawerTitleStack.Children.Add(title);
 
-            if (!string.IsNullOrWhiteSpace(mod.Badge.PillText))
-            {
-                _drawerTitleStack.Children.Add(CreateModulePillBadge(mod));
-            }
+            // Always mount a live header pill element so OnModuleBadgeUpdated updates in-place (SD-01 / SD-05)
+            var (pillBorder, pillText) = CreateLivePillBadge(mod);
+            _activeHeaderPillBorder = pillBorder;
+            _activeHeaderPillText = pillText;
+            _activeHeaderPillModId = mod.Id;
+            _drawerTitleStack.Children.Add(pillBorder);
 
-            if (mod.LoadStatus == ModuleLoadStatus.Loaded && !mod.IsPoppedOut && mod.Module?.SupportsSideDrawer == true && mod.SideDrawerView != null)
+            if (mod.LoadStatus == ModuleLoadStatus.Loaded && !mod.IsPoppedOut && mod.SupportsSideDrawer)
             {
                 var sideBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateSideDrawerIcon(), "Toggle side panel");
                 sideBtn.Click += (_, _) => ToggleModuleSideDrawer(mod.Id);
@@ -1618,7 +1734,7 @@ namespace SnapDeck
                 }
             }
 
-            if (mod.SettingsView != null && !mod.IsPoppedOut)
+            if (mod.Module != null && !mod.IsPoppedOut)
             {
                 var modSetBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateGearIcon(), $"{mod.DisplayName} Settings");
                 if (_moduleSettingsOpen) modSetBtn.SetResourceReference(Control.BackgroundProperty, "BrushAccentBg");
@@ -1642,14 +1758,20 @@ namespace SnapDeck
                 return;
             }
 
-            if (_moduleSettingsOpen && mod.SettingsView != null)
+            if (_moduleSettingsOpen)
             {
-                var sv = UiHelpers.CreateSlimScrollViewer();
-                UiHelpers.DetachFromParent(mod.SettingsView);
-                sv.Content = mod.SettingsView;
-                _drawerBodyHost.Children.Add(sv);
+                var setView = mod.EnsureSettingsView();
+                if (setView != null)
+                {
+                    var sv = UiHelpers.CreateSlimScrollViewer();
+                    UiHelpers.DetachFromParent(setView);
+                    sv.Content = setView;
+                    _drawerBodyHost.Children.Add(sv);
+                    return;
+                }
             }
-            else if (mod.MainView != null)
+
+            if (mod.MainView != null)
             {
                 UiHelpers.DetachFromParent(mod.MainView);
                 _drawerBodyHost.Children.Add(mod.MainView);
@@ -1789,6 +1911,7 @@ namespace SnapDeck
                 CornerRadius = new CornerRadius(10),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(10),
+                VerticalAlignment = VerticalAlignment.Top,
                 Margin = isBento ? new Thickness(4) : new Thickness(0, 0, 0, 8)
             };
             card.SetResourceReference(Border.BackgroundProperty, "BrushSectionBg");
@@ -1818,8 +1941,9 @@ namespace SnapDeck
             nameTb.MouseLeftButtonUp += (_, _) => ShowAndOpenTab(mod.Id);
             left.Children.Add(nameTb);
 
-            if (!string.IsNullOrWhiteSpace(mod.Badge.PillText))
-                left.Children.Add(CreateModulePillBadge(mod));
+            var (cardPill, cardPillText) = CreateLivePillBadge(mod);
+            _allDockedCardPills[mod.Id] = (cardPill, cardPillText);
+            left.Children.Add(cardPill);
 
             Grid.SetColumn(left, 0);
             hdr.Children.Add(left);
@@ -2036,30 +2160,13 @@ namespace SnapDeck
             return card;
         }
 
-        private Border CreateModulePillBadge(LoadedModuleInstance mod)
+        private (Border Pill, TextBlock Text) CreateLivePillBadge(LoadedModuleInstance mod)
         {
             var tb = new TextBlock
             {
-                Text = mod.Badge.PillText ?? "",
                 FontSize = 10.5,
                 FontWeight = FontWeights.SemiBold
             };
-            string bgKey = mod.Badge.Severity switch
-            {
-                WidgetBadgeSeverity.Error => "BrushErrorBg",
-                WidgetBadgeSeverity.Warning => "BrushWarningBg",
-                WidgetBadgeSeverity.Active => "BrushSuccessBg",
-                _ => "BrushAccentBg"
-            };
-            string fgKey = mod.Badge.Severity switch
-            {
-                WidgetBadgeSeverity.Error => "BrushError",
-                WidgetBadgeSeverity.Warning => "BrushWarning",
-                WidgetBadgeSeverity.Active => "BrushSuccess",
-                _ => "BrushAccent"
-            };
-            tb.SetResourceReference(TextBlock.ForegroundProperty, fgKey);
-
             var b = new Border
             {
                 CornerRadius = new CornerRadius(9),
@@ -2067,16 +2174,43 @@ namespace SnapDeck
                 Margin = new Thickness(8, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
                 Cursor = Cursors.Hand,
-                ToolTip = mod.Badge.Tooltip ?? mod.Badge.PillText,
                 Child = tb
             };
-            b.SetResourceReference(Border.BackgroundProperty, bgKey);
             b.MouseLeftButtonUp += (_, e) =>
             {
                 e.Handled = true;
                 try { mod.Module?.OnHeaderPillClicked(); } catch { }
             };
-            return b;
+            ApplyPillBadgeState(b, tb, mod.Badge);
+            return (b, tb);
+        }
+
+        private static void ApplyPillBadgeState(Border pill, TextBlock tb, WidgetBadgeState? badge)
+        {
+            if (badge == null || string.IsNullOrWhiteSpace(badge.PillText))
+            {
+                pill.Visibility = Visibility.Collapsed;
+                return;
+            }
+            tb.Text = badge.PillText;
+            pill.ToolTip = badge.Tooltip ?? badge.PillText;
+            string bgKey = badge.Severity switch
+            {
+                WidgetBadgeSeverity.Error => "BrushErrorBg",
+                WidgetBadgeSeverity.Warning => "BrushWarningBg",
+                WidgetBadgeSeverity.Active => "BrushSuccessBg",
+                _ => "BrushAccentBg"
+            };
+            string fgKey = badge.Severity switch
+            {
+                WidgetBadgeSeverity.Error => "BrushError",
+                WidgetBadgeSeverity.Warning => "BrushWarning",
+                WidgetBadgeSeverity.Active => "BrushSuccess",
+                _ => "BrushAccent"
+            };
+            pill.SetResourceReference(Border.BackgroundProperty, bgKey);
+            tb.SetResourceReference(TextBlock.ForegroundProperty, fgKey);
+            pill.Visibility = Visibility.Visible;
         }
 
         private void RenderDeckSettingsView()
@@ -2155,18 +2289,31 @@ namespace SnapDeck
                     dnBtn.Margin = new Thickness(0, 0, 4, 0);
                     dnBtn.Click += (_, _) => MoveModuleOrder(mod, +1);
 
+                    var popToggleBtn = UiHelpers.CreateFluentPillButton(mod.IsPoppedOut ? "↙" : "↗", false, 22, 11);
+                    popToggleBtn.Padding = new Thickness(6, 0, 6, 0);
+                    popToggleBtn.ToolTip = mod.IsPoppedOut ? "Dock back into SnapDeck" : "Pop out to floating window";
+                    popToggleBtn.Margin = new Thickness(0, 0, 3, 0);
+                    popToggleBtn.Click += (_, _) =>
+                    {
+                        if (mod.IsPoppedOut) mod.PopoutWindow?.DockBack();
+                        else PopOutModule(mod);
+                        if (_settingsOpen) RenderDeckSettingsView();
+                    };
+
                     var linkBtn = UiHelpers.CreateFluentPillButton("Folder", false, 22, 10.5);
+                    linkBtn.Padding = new Thickness(7, 0, 7, 0);
                     linkBtn.ToolTip = "Link existing portable settings folder";
-                    linkBtn.Margin = new Thickness(0, 0, 4, 0);
+                    linkBtn.Margin = new Thickness(0, 0, 3, 0);
                     linkBtn.Click += (_, _) => LinkModuleDataDir(mod);
 
                     var rmBtn = UiHelpers.CreateFluentPillButton("×", false, 22, 11);
-                    rmBtn.Padding = new Thickness(7, 0, 7, 0);
+                    rmBtn.Padding = new Thickness(6, 0, 6, 0);
                     rmBtn.ToolTip = "Remove module DLL";
                     rmBtn.Click += (_, _) => RemoveModule(mod);
 
                     btns.Children.Add(upBtn);
                     btns.Children.Add(dnBtn);
+                    btns.Children.Add(popToggleBtn);
                     btns.Children.Add(linkBtn);
                     btns.Children.Add(rmBtn);
                     Grid.SetColumn(btns, 1);
@@ -2175,15 +2322,18 @@ namespace SnapDeck
                 }
             }
 
-            var modActions = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
-            var catBtn = UiHelpers.CreateFluentPillButton("Catalog & Updates", true, 26, 11);
-            catBtn.Margin = new Thickness(0, 0, 6, 4);
+            // Single-row compact action bar (fits cleanly at 380 DIP without orphan wrap — SD-12)
+            var modActions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+            var catBtn = UiHelpers.CreateFluentPillButton("Catalog & Updates", true, 26, 10.5);
+            catBtn.Padding = new Thickness(9, 0, 9, 0);
+            catBtn.Margin = new Thickness(0, 0, 5, 0);
             catBtn.Click += (_, _) => OpenCatalogPopover();
-            var impBtn = UiHelpers.CreateFluentPillButton("Import .Module.dll…", false, 26, 11);
-            impBtn.Margin = new Thickness(0, 0, 6, 4);
+            var impBtn = UiHelpers.CreateFluentPillButton("Import .dll…", false, 26, 10.5);
+            impBtn.Padding = new Thickness(9, 0, 9, 0);
+            impBtn.Margin = new Thickness(0, 0, 5, 0);
             impBtn.Click += (_, _) => PromptImportLocalDll();
-            var sortAzBtn = UiHelpers.CreateFluentPillButton("Sort A–Z", false, 26, 11);
-            sortAzBtn.Margin = new Thickness(0, 0, 0, 4);
+            var sortAzBtn = UiHelpers.CreateFluentPillButton("Sort A–Z", false, 26, 10.5);
+            sortAzBtn.Padding = new Thickness(9, 0, 9, 0);
             sortAzBtn.IsEnabled = _modules.Count > 1;
             sortAzBtn.Click += (_, _) => SortModulesAlphabetically();
             modActions.Children.Add(catBtn);
@@ -2294,23 +2444,67 @@ namespace SnapDeck
             {
                 _settings.HotkeysEnabled = v;
                 SaveSettings();
-                RefreshHotkeys();
+                RefreshHotkeys(showConflictToast: true);
+                if (_settingsOpen) RenderDeckSettingsView();
             }));
 
-            appStack.Children.Add(CreateSegmentedRow("Appearance", new[] { "Auto", "Dark", "Light" }, _settings.ThemePreference, val =>
+            if (_hotkeyConflicts.Count > 0 && _settings.HotkeysEnabled)
             {
-                _settings.ThemePreference = val;
-                SaveSettings();
-                ApplyTheme(ThemePalette.ResolveIsLight(val));
-                RenderDeckSettingsView();
-            }));
+                var confTb = new TextBlock
+                {
+                    Text = $"Conflict: {string.Join(", ", _hotkeyConflicts)} already in use",
+                    FontSize = 10.5,
+                    Margin = new Thickness(0, 0, 0, 4),
+                    TextWrapping = TextWrapping.Wrap
+                };
+                confTb.SetResourceReference(TextBlock.ForegroundProperty, "BrushWarning");
+                appStack.Children.Add(confTb);
+            }
 
-            // UI Size stepper (85-160%)
-            var scaleRow = new Grid { Margin = new Thickness(0, 6, 0, 2) };
+            // Appearance header with live Windows Dark/Light tag (Spec §4 / SD-12)
+            var appLabelRow = new Grid { Margin = new Thickness(0, 5, 0, 3) };
+            appLabelRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            appLabelRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var appLbl = new TextBlock { Text = "Appearance", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            appLbl.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
+            Grid.SetColumn(appLbl, 0);
+            appLabelRow.Children.Add(appLbl);
+            var liveThemeTag = new TextBlock
+            {
+                Text = _isLightTheme ? "Windows Light" : "Windows Dark",
+                FontSize = 10.5,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            liveThemeTag.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            Grid.SetColumn(liveThemeTag, 1);
+            appLabelRow.Children.Add(liveThemeTag);
+            appStack.Children.Add(appLabelRow);
+
+            var themeSeg = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
+            foreach (string opt in new[] { "Auto", "Dark", "Light" })
+            {
+                bool active = string.Equals(opt, _settings.ThemePreference, StringComparison.OrdinalIgnoreCase);
+                var btn = UiHelpers.CreateFluentPillButton(opt, active, 24, 11);
+                btn.Margin = new Thickness(0, 0, 6, 0);
+                string captured = opt;
+                btn.Click += (_, _) =>
+                {
+                    _settings.ThemePreference = captured;
+                    SaveSettings();
+                    ApplyTheme(ThemePalette.ResolveIsLight(captured));
+                    RenderDeckSettingsView();
+                };
+                themeSeg.Children.Add(btn);
+            }
+            appStack.Children.Add(themeSeg);
+
+            // UI Size stepper (85-160%) + Display label + suite presets (100% | 125% | 145% — SD-12)
+            var scaleRow = new Grid { Margin = new Thickness(0, 6, 0, 4) };
             scaleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             scaleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            var scaleLbl = new TextBlock { Text = "UI Size (this monitor)", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            string monFriendly = FormatFriendlyMonitorName(UiHelpers.GetMonitorKey(this));
+            var scaleLbl = new TextBlock { Text = $"UI Size ({monFriendly})", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
             scaleLbl.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
             Grid.SetColumn(scaleLbl, 0);
             scaleRow.Children.Add(scaleLbl);
@@ -2341,6 +2535,19 @@ namespace SnapDeck
             Grid.SetColumn(stepPanel, 1);
             scaleRow.Children.Add(stepPanel);
             appStack.Children.Add(scaleRow);
+
+            var presetRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 2) };
+            foreach (var (pctVal, lbl) in new[] { (100, "100% Normal"), (125, "125% Touch"), (145, "145% Large") })
+            {
+                bool active = curPct == pctVal;
+                var pBtn = UiHelpers.CreateFluentPillButton(lbl, active, 22, 10.5);
+                pBtn.Padding = new Thickness(8, 0, 8, 0);
+                pBtn.Margin = new Thickness(0, 0, 5, 0);
+                int capturedPct = pctVal;
+                pBtn.Click += (_, _) => SetMonitorScalePercent(capturedPct);
+                presetRow.Children.Add(pBtn);
+            }
+            appStack.Children.Add(presetRow);
 
             appCard.Child = appStack;
             sp.Children.Add(appCard);
@@ -2432,6 +2639,28 @@ namespace SnapDeck
             return g;
         }
 
+        private static string FormatFriendlyMonitorName(string key)
+        {
+            if (string.IsNullOrWhiteSpace(key)) return "Display 1";
+            int idx = key.LastIndexOf("DISPLAY", StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0)
+            {
+                string num = key.Substring(idx + 7).Trim();
+                if (!string.IsNullOrEmpty(num)) return $"Display {num}";
+            }
+            return "Display 1";
+        }
+
+        private void SetMonitorScalePercent(int pct)
+        {
+            string monKey = UiHelpers.GetMonitorKey(this);
+            int clamped = Math.Clamp(pct, 85, 160);
+            _settings.MonitorScalePercent[monKey] = clamped;
+            SaveSettings();
+            ExecuteWithZeroRailShift(ApplyScaleForCurrentMonitor);
+            if (_settingsOpen) RenderDeckSettingsView();
+        }
+
         private void AdjustMonitorScale(int delta, TextBlock displayTb)
         {
             string monKey = UiHelpers.GetMonitorKey(this);
@@ -2444,6 +2673,7 @@ namespace SnapDeck
                 ApplyScaleForCurrentMonitor();
                 displayTb.Text = $"{next}%";
             });
+            if (_settingsOpen) RenderDeckSettingsView();
         }
 
         private void LinkModuleDataDir(LoadedModuleInstance mod)
@@ -2591,10 +2821,12 @@ namespace SnapDeck
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-                var mono = UiHelpers.CreateModuleMonogram(info.Item.DisplayName, info.Item.AccentHex, 26);
-                if (mono is FrameworkElement fe) fe.Margin = new Thickness(0, 0, 9, 0);
-                Grid.SetColumn(mono, 0);
-                g.Children.Add(mono);
+                UIElement iconEl = installed != null
+                    ? UiHelpers.CreateModuleIconVisual(installed, 26)
+                    : UiHelpers.CreateModuleMonogram(info.Item.DisplayName, info.Item.AccentHex, 26);
+                if (iconEl is FrameworkElement fe) fe.Margin = new Thickness(0, 0, 9, 0);
+                Grid.SetColumn(iconEl, 0);
+                g.Children.Add(iconEl);
 
                 var mid = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 var nameRow = new StackPanel { Orientation = Orientation.Horizontal };
@@ -2739,7 +2971,7 @@ namespace SnapDeck
         private void ToggleModuleSideDrawer(string moduleId)
         {
             var mod = _modules.FirstOrDefault(m => string.Equals(m.Id, moduleId, StringComparison.OrdinalIgnoreCase));
-            if (mod == null || mod.SideDrawerView == null) return;
+            if (mod == null || !mod.SupportsSideDrawer) return;
 
             if (mod.PopoutWindow != null)
             {
@@ -2753,10 +2985,12 @@ namespace SnapDeck
             }
             else
             {
+                var sideView = mod.EnsureSideDrawerView();
+                if (sideView == null) return;
                 ExecuteWithZeroRailShift(() =>
                 {
-                    UiHelpers.DetachFromParent(mod.SideDrawerView);
-                    _sideDrawerContent.Content = mod.SideDrawerView;
+                    UiHelpers.DetachFromParent(sideView);
+                    _sideDrawerContent.Content = sideView;
                     _sideDrawerBorder.Visibility = Visibility.Visible;
                     _secondarySideDrawerOpen = true;
                 });
@@ -2779,7 +3013,7 @@ namespace SnapDeck
         private void ToggleModuleSettings(string moduleId)
         {
             var mod = _modules.FirstOrDefault(m => string.Equals(m.Id, moduleId, StringComparison.OrdinalIgnoreCase));
-            if (mod == null || mod.SettingsView == null) return;
+            if (mod == null || mod.Module == null) return;
 
             if (mod.PopoutWindow != null)
             {
@@ -2794,15 +3028,31 @@ namespace SnapDeck
             }
         }
 
+        /// <summary>
+        /// Updates badges strictly in-place (rail micro-dot, active header pill, All-Docked card pill,
+        /// popout header pill, and tray tooltip) without rebuilding or detaching MainView or Sidecar (SD-01 / SD-05).
+        /// </summary>
         private void OnModuleBadgeUpdated(LoadedModuleInstance mod)
         {
             mod.PopoutWindow?.UpdateBadge(mod.Badge);
-            RebuildRailModuleButtons();
-            if (IsDrawerVisible && !_settingsOpen &&
-                string.Equals(_settings.ActiveRailTab, mod.Id, StringComparison.OrdinalIgnoreCase))
+
+            if (_railModuleControls.TryGetValue(mod.Id, out var railCtrl))
             {
-                RenderSingleModuleView(mod);
+                ApplyRailStatusDotVisual(railCtrl.Dot, mod);
+                railCtrl.Btn.ToolTip = FormatModuleRailTooltip(mod);
             }
+
+            if (_activeHeaderPillBorder != null && _activeHeaderPillText != null &&
+                string.Equals(_activeHeaderPillModId, mod.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                ApplyPillBadgeState(_activeHeaderPillBorder, _activeHeaderPillText, mod.Badge);
+            }
+
+            if (_allDockedCardPills.TryGetValue(mod.Id, out var cardPill))
+            {
+                ApplyPillBadgeState(cardPill.Pill, cardPill.Text, mod.Badge);
+            }
+
             UpdateTrayTooltip();
         }
 
@@ -2946,7 +3196,9 @@ namespace SnapDeck
 
         private void OnDrawerBottomResizeDelta(object sender, DragDeltaEventArgs e)
         {
-            double nextH = Math.Clamp(_drawerBorder.Height + e.VerticalChange, MinDrawerHeight, MaxDrawerHeight);
+            double curH = double.IsNaN(_drawerBorder.Height) ? _drawerBorder.ActualHeight : _drawerBorder.Height;
+            if (double.IsNaN(curH) || double.IsInfinity(curH) || curH < 100.0) curH = DefaultDrawerHeight;
+            double nextH = Math.Clamp(curH + e.VerticalChange, MinDrawerHeight, MaxDrawerHeight);
             _drawerBorder.Height = nextH;
             if (_settingsOpen)
                 _lockedSettingsHeightDip = nextH;
@@ -2987,12 +3239,16 @@ namespace SnapDeck
             }
         }
 
-        private void RefreshHotkeys()
+        private void RefreshHotkeys(bool showConflictToast = false)
         {
             var pairs = _modules
                 .Where(m => m.LoadStatus == ModuleLoadStatus.Loaded && !string.IsNullOrWhiteSpace(m.DefaultHotkey))
                 .Select(m => (m.Id, m.DefaultHotkey));
-            _hotkeys.SetEnabled(_settings.HotkeysEnabled, pairs);
+            _hotkeyConflicts = _hotkeys.SetEnabled(_settings.HotkeysEnabled, pairs);
+            if (_hotkeyConflicts.Count > 0 && (showConflictToast || IsVisible))
+            {
+                ShowToast($"Hotkey conflict: {string.Join(", ", _hotkeyConflicts)} already in use", durationMs: 3600);
+            }
         }
 
         private void UpdateTrayTooltip()
@@ -3055,15 +3311,20 @@ namespace SnapDeck
             if (!_isSelfTest) SettingsManager.Save(_settings);
         }
 
-        public void QuitApplication()
+        public void FlushStateForSessionEnding()
         {
-            _isShuttingDown = true;
             PersistRailAnchorFromCurrentRect();
             foreach (var mod in _modules)
             {
                 mod.PopoutWindow?.PersistBoundsNow();
             }
             SaveSettings();
+        }
+
+        public void QuitApplication()
+        {
+            _isShuttingDown = true;
+            FlushStateForSessionEnding();
             Close();
             Application.Current?.Shutdown();
         }
@@ -3158,24 +3419,85 @@ namespace SnapDeck
             UpdateLayout();
             Check(!_isPeeking && _railBorder.Visibility == Visibility.Visible, "ExitPeekMode restores 48 DIP rail");
 
-            // 6. Verify dynamically loaded native *.Module.dll plugins + live Pop-Out -> Dock-Back round-trip
+            // 6. Verify dynamically loaded native *.Module.dll plugins + QA defect regression checks (SD-01..SD-16)
+            Check(_railBorder.CornerRadius.TopLeft == 14.0 && _drawerBorder.CornerRadius.TopLeft == 14.0,
+                "SD-14: Rail & Drawer CornerRadius == 14 DIP");
+            Check(_drawerBorder.MaxHeight == MaxDrawerHeight,
+                $"SD-09: Drawer MaxHeight == MaxDrawerHeight ({MaxDrawerHeight})");
+            Check(_allDockedRailBtn.Focusable && _catalogRailBtn.Focusable && _pinRailBtn.Focusable && _settingsRailBtn.Focusable,
+                "SD-07: Rail & Drawer buttons are keyboard-focusable");
+
+            // SD-07: Esc dismisses Layer 20 popover
+            RenderCatalogPopoverContent(isLoading: false, releaseInfos: null);
+            _drawerScrim.Visibility = Visibility.Visible;
+            if (_drawerScrim.Visibility == Visibility.Visible) ClosePopover();
+            Check(_drawerScrim.Visibility == Visibility.Collapsed, "SD-07: Esc / ClosePopover dismisses floating popover");
+
             if (_modules.Count > 0)
             {
                 foreach (var mod in _modules)
                 {
                     Check(mod.LoadStatus == ModuleLoadStatus.Loaded && mod.MainView != null,
-                        $"Loaded module {mod.DisplayName} v{mod.Version} ({mod.Id}) [SideDrawer={mod.SideDrawerView != null}, Settings={mod.SettingsView != null}]");
+                        $"Loaded module {mod.DisplayName} v{mod.Version} ({mod.Id}) [SupportsSideDrawer={mod.SupportsSideDrawer}, LazyInit={mod.SettingsView == null}]");
+
+                    // SD-02: Verify embedded module Settings hide standalone Quit App & Start with Windows
+                    var setView = mod.EnsureSettingsView();
+                    Check(setView != null, $"SD-16: Lazy EnsureSettingsView created for {mod.DisplayName}");
+                    if (setView != null)
+                    {
+                        bool hasBadStandalone = ContainsTextVisual(setView, "Quit App") || ContainsTextVisual(setView, "Start with Windows");
+                        Check(!hasBadStandalone, $"SD-02: {mod.DisplayName} embedded Settings hides Quit App & Start with Windows");
+                    }
                 }
 
+                // SD-01 & SD-05: Sidecar survives live BadgeChanged and MainView is NOT detached/rebuilt
+                var sideMod = _modules.FirstOrDefault(m => m.LoadStatus == ModuleLoadStatus.Loaded && m.SupportsSideDrawer);
+                if (sideMod != null)
+                {
+                    ShowAndOpenTab(sideMod.Id);
+                    UpdateLayout();
+                    var bodyBefore = _drawerBodyHost.Children.Count > 0 ? _drawerBodyHost.Children[0] : null;
+                    ToggleModuleSideDrawer(sideMod.Id);
+                    UpdateLayout();
+                    sideMod.Badge = new WidgetBadgeState { Severity = WidgetBadgeSeverity.Active, PillText = "LIVE", Tooltip = "Test badge" };
+                    OnModuleBadgeUpdated(sideMod);
+                    UpdateLayout();
+                    var bodyAfter = _drawerBodyHost.Children.Count > 0 ? _drawerBodyHost.Children[0] : null;
+                    Check(_secondarySideDrawerOpen && _sideDrawerContent.Content != null,
+                        $"SD-01: {sideMod.DisplayName} sidecar content survives live BadgeChanged");
+                    Check(ReferenceEquals(bodyBefore, bodyAfter) && _activeHeaderPillText?.Text == "LIVE",
+                        $"SD-05: OnModuleBadgeUpdated updates pill in-place without detaching MainView");
+                    CloseSecondarySideDrawer();
+                }
+
+                // SD-03: Bottom drawer resize in single-module Auto-Fit mode never produces NaN & serializes cleanly
                 var firstLoaded = _modules.FirstOrDefault(m => m.LoadStatus == ModuleLoadStatus.Loaded && m.MainView != null);
                 if (firstLoaded != null)
                 {
+                    _settings.DrawerCustomHeightDip = null;
+                    ShowAndOpenTab(firstLoaded.Id);
+                    UpdateLayout();
+                    OnDrawerBottomResizeDelta(this, new DragDeltaEventArgs(0, 35));
+                    bool validHeight = !double.IsNaN(_drawerBorder.Height) && _drawerBorder.Height >= MinDrawerHeight;
+                    bool jsonOk = false;
+                    try
+                    {
+                        string serialized = System.Text.Json.JsonSerializer.Serialize(_settings, SettingsManager.JsonOptions);
+                        jsonOk = !string.IsNullOrEmpty(serialized);
+                    }
+                    catch { }
+                    Check(validHeight && jsonOk, $"SD-03: Bottom resize from Auto-Fit produces valid height ({_drawerBorder.Height:F0}) and valid JSON");
+                    _settings.DrawerCustomHeightDip = null;
+
+                    // SD-11: Pop-out active single tab auto-switches to another docked module
                     ShowAndOpenTab(firstLoaded.Id);
                     UpdateLayout();
                     PopOutModule(firstLoaded, save: false);
                     UpdateLayout();
                     Check(firstLoaded.IsPoppedOut && firstLoaded.PopoutWindow != null,
                         $"PopOutModule re-parented {firstLoaded.DisplayName} into live PopoutHostWindow");
+                    Check(!string.Equals(_settings.ActiveRailTab, firstLoaded.Id, StringComparison.OrdinalIgnoreCase),
+                        $"SD-11: Popping out active tab auto-switched ActiveRailTab to '{_settings.ActiveRailTab ?? "(collapsed)"}'");
 
                     firstLoaded.PopoutWindow?.DockBack();
                     UpdateLayout();
@@ -3197,6 +3519,14 @@ namespace SnapDeck
                             $"PopoutHostWindow restores exact saved undocked position ({popRect.Left},{popRect.Top})");
                     }
                     firstLoaded.PopoutWindow?.DockBack();
+                }
+
+                // SD-04: CalQuick Settings host is a Grid hosting its modal overlay scrim
+                var cq = _modules.FirstOrDefault(m => string.Equals(m.Id, "calquick", StringComparison.OrdinalIgnoreCase));
+                if (cq != null)
+                {
+                    var cqSet = cq.EnsureSettingsView();
+                    Check(cqSet is Grid g && g.Children.Count >= 2, "SD-04: CalQuick embedded Settings hosts its own modal overlay scrim");
                 }
 
                 // Verify module arranging & A-Z sorting
@@ -3230,6 +3560,20 @@ namespace SnapDeck
             _isShuttingDown = true;
             Close();
             return (ok, details);
+        }
+
+        private static bool ContainsTextVisual(DependencyObject root, string needle)
+        {
+            if (root is TextBlock tb && tb.Text != null &&
+                tb.Text.Contains(needle, StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            foreach (object child in LogicalTreeHelper.GetChildren(root))
+            {
+                if (child is DependencyObject dep && ContainsTextVisual(dep, needle))
+                    return true;
+            }
+            return false;
         }
 
         public void CapturePortfolioScreenshots(string outputDir)

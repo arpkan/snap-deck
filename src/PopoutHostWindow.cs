@@ -54,6 +54,7 @@ namespace SnapDeck
         private double _uiScale = 1.0;
         private bool _sideDrawerOpen;
         private bool _sideDrawerOnLeft = true;
+        private int _sideAppliedLeftShiftPx;
         private bool _settingsOpen;
         private bool _suppressDockOnClose;
 
@@ -88,8 +89,8 @@ namespace SnapDeck
             _mainShadow = new DropShadowEffect
             {
                 Color = Colors.Black,
-                BlurRadius = 22,
-                ShadowDepth = 6,
+                BlurRadius = 20,
+                ShadowDepth = 5,
                 Opacity = isLightTheme ? ThemePalette.Light.ShadowOpacity : ThemePalette.Dark.ShadowOpacity
             };
 
@@ -118,7 +119,7 @@ namespace SnapDeck
             _sideDrawerCard = new Border
             {
                 Width = SideDrawerWidthDip,
-                CornerRadius = new CornerRadius(12),
+                CornerRadius = new CornerRadius(14),
                 BorderThickness = new Thickness(1),
                 Effect = _sideShadow,
                 Padding = new Thickness(12),
@@ -200,7 +201,7 @@ namespace SnapDeck
             // Header action buttons (32x32 DIP)
             var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
 
-            if (instance.Module?.SupportsSideDrawer == true && instance.SideDrawerView != null)
+            if (instance.SupportsSideDrawer)
             {
                 _sideDrawerButton = UiHelpers.CreateFluentIconButton(UiHelpers.CreateSideDrawerIcon(), "Toggle side panel");
                 _sideDrawerButton.Click += (_, _) => ToggleSideDrawer();
@@ -221,7 +222,7 @@ namespace SnapDeck
             };
             actions.Children.Add(_pinButton);
 
-            if (instance.SettingsView != null)
+            if (instance.Module != null)
             {
                 _settingsButton = UiHelpers.CreateFluentIconButton(UiHelpers.CreateGearIcon(), $"{instance.DisplayName} settings");
                 _settingsButton.Click += (_, _) => ToggleSettingsView();
@@ -316,7 +317,7 @@ namespace SnapDeck
                 MaxWidth = MaxCardWidth,
                 MinHeight = MinCardHeight,
                 MaxHeight = MaxCardHeight,
-                CornerRadius = new CornerRadius(12),
+                CornerRadius = new CornerRadius(14),
                 BorderThickness = new Thickness(1),
                 Effect = _mainShadow,
                 VerticalAlignment = VerticalAlignment.Top,
@@ -342,6 +343,14 @@ namespace SnapDeck
             AttachViews();
             UpdateBadge(instance.Badge);
 
+            PreviewKeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Escape)
+                {
+                    if (_settingsOpen) { ToggleSettingsView(); e.Handled = true; }
+                    else if (_sideDrawerOpen) { ToggleSideDrawer(); e.Handled = true; }
+                }
+            };
             SourceInitialized += (_, _) => RestorePosition();
             Loaded += (_, _) =>
             {
@@ -460,7 +469,8 @@ namespace SnapDeck
 
         public void ToggleSideDrawer()
         {
-            if (_instance.SideDrawerView == null) return;
+            var sideView = _instance.EnsureSideDrawerView();
+            if (sideView == null) return;
 
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
             UiHelpers.GetWindowRect(hwnd, out var rectBefore);
@@ -489,32 +499,40 @@ namespace SnapDeck
                     _horizontalHost.Children.Add(_sideDrawerCard);
                 }
 
-                UiHelpers.DetachFromParent(_instance.SideDrawerView);
-                _sideDrawerContent.Content = _instance.SideDrawerView;
+                UiHelpers.DetachFromParent(sideView);
+                _sideDrawerContent.Content = sideView;
                 _sideDrawerCard.Visibility = Visibility.Visible;
                 _sideDrawerOpen = true;
 
                 if (_sideDrawerOnLeft)
                 {
                     int targetX = Math.Max(mi.rcWork.Left, rectBefore.Left - shiftPx);
+                    _sideAppliedLeftShiftPx = rectBefore.Left - targetX;
                     UiHelpers.MoveWindowAtomicPx(this, targetX, rectBefore.Top);
+                }
+                else
+                {
+                    _sideAppliedLeftShiftPx = 0;
                 }
             }
             else
             {
                 _sideDrawerCard.Visibility = Visibility.Collapsed;
+                _sideDrawerContent.Content = null;
                 _sideDrawerOpen = false;
 
-                if (_sideDrawerOnLeft)
+                if (_sideDrawerOnLeft && _sideAppliedLeftShiftPx > 0)
                 {
-                    UiHelpers.MoveWindowAtomicPx(this, rectBefore.Left + shiftPx, rectBefore.Top);
+                    UiHelpers.MoveWindowAtomicPx(this, rectBefore.Left + _sideAppliedLeftShiftPx, rectBefore.Top);
                 }
+                _sideAppliedLeftShiftPx = 0;
             }
         }
 
         public void ToggleSettingsView()
         {
-            if (_instance.SettingsView == null) return;
+            var setView = _instance.EnsureSettingsView();
+            if (setView == null) return;
             _settingsOpen = !_settingsOpen;
             if (_settingsOpen)
             {
@@ -523,8 +541,8 @@ namespace SnapDeck
                 {
                     _mainCardBorder.Height = _mainCardBorder.ActualHeight;
                 }
-                UiHelpers.DetachFromParent(_instance.SettingsView);
-                _settingsScroller.Content = _instance.SettingsView;
+                UiHelpers.DetachFromParent(setView);
+                _settingsScroller.Content = setView;
                 _bodyHost.Visibility = Visibility.Collapsed;
                 _settingsScroller.Visibility = Visibility.Visible;
             }
@@ -628,10 +646,9 @@ namespace SnapDeck
                 if (hwnd != IntPtr.Zero && UiHelpers.GetWindowRect(hwnd, out var r))
                 {
                     int x = r.Left;
-                    if (_sideDrawerOpen && _sideDrawerOnLeft)
+                    if (_sideDrawerOpen && _sideDrawerOnLeft && _sideAppliedLeftShiftPx > 0)
                     {
-                        var dpi = UiHelpers.GetWindowDpi(this);
-                        x += (int)Math.Round((SideDrawerWidthDip + SideDrawerGapDip) * _uiScale * dpi.DpiScaleX);
+                        x += _sideAppliedLeftShiftPx;
                     }
                     _entry.PopoutLeftPx = x;
                     _entry.PopoutTopPx = r.Top;

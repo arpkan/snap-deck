@@ -119,6 +119,25 @@ namespace SnapDeck
         public PopoutHostWindow? PopoutWindow { get; set; }
 
         public bool IsPoppedOut => PopoutWindow != null;
+        public bool SupportsSideDrawer => Module?.SupportsSideDrawer == true;
+
+        public FrameworkElement? EnsureSideDrawerView()
+        {
+            if (SideDrawerView == null && Module != null && Module.SupportsSideDrawer)
+            {
+                try { SideDrawerView = Module.CreateSideDrawer(); } catch { }
+            }
+            return SideDrawerView;
+        }
+
+        public FrameworkElement? EnsureSettingsView()
+        {
+            if (SettingsView == null && Module != null)
+            {
+                try { SettingsView = Module.CreateSettingsView(); } catch { }
+            }
+            return SettingsView;
+        }
 
         public void Dispose()
         {

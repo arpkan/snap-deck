@@ -168,6 +168,7 @@ namespace SnapDeck
             {
                 lock (SaveLock)
                 {
+                    Normalize(settings);
                     string json = JsonSerializer.Serialize(settings, JsonOptions);
                     WriteAtomicText(ActiveSettingsPath, json);
                 }

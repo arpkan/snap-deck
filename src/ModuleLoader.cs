@@ -117,7 +117,8 @@ namespace SnapDeck
             string dllPath,
             bool requireSigned,
             Func<string, ISnapHostContext> hostContextFactory,
-            Func<string, string> resolveDataDir)
+            Func<string, string> resolveDataDir,
+            Action<string, WidgetBadgeState>? onBadgeChanged = null)
         {
             string fallbackName = Path.GetFileNameWithoutExtension(dllPath).Replace(".Module", "", StringComparison.OrdinalIgnoreCase);
             string fallbackId = fallbackName.ToLowerInvariant();
@@ -218,6 +219,13 @@ namespace SnapDeck
                 string dataDir = resolveDataDir(cleanId);
                 var hostCtx = hostContextFactory(cleanId);
 
+                WidgetBadgeState? initialBadge = null;
+                mod.BadgeChanged += badge =>
+                {
+                    if (badge != null) initialBadge = badge;
+                    onBadgeChanged?.Invoke(cleanId, badge ?? new WidgetBadgeState());
+                };
+
                 mod.Initialize(hostCtx);
 
                 var instance = new LoadedModuleInstance
@@ -236,10 +244,8 @@ namespace SnapDeck
                 };
 
                 instance.MainView = mod.CreateMainView();
-                if (mod.SupportsSideDrawer)
-                    instance.SideDrawerView = mod.CreateSideDrawer();
-                instance.SettingsView = mod.CreateSettingsView();
                 mod.ApplyTheme(hostCtx.IsLightTheme);
+                if (initialBadge != null) instance.Badge = initialBadge;
 
                 return instance;
             }

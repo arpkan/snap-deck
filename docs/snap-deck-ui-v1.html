@@ -155,7 +155,7 @@
           <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + Unified Drawer + ↗ Pop-out</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
-          Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one zero-shift Unified Dashboard Drawer</strong> behind a slim <strong class="text-[var(--foreground)]">48 px Edge Icon Rail</strong> — and click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> on any widget to float it as an independent app (or <strong class="text-[var(--foreground)]">↙ Dock</strong> it right back!).
+          Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one anchored Unified Dashboard Drawer</strong> behind a slim <strong class="text-[var(--foreground)]">48 px Edge Icon Rail</strong> — and click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> on any widget to float it as an independent app (or <strong class="text-[var(--foreground)]">↙ Dock</strong> it right back!).
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
           <a href="./snap-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v1.4 →</a>
@@ -189,7 +189,7 @@
     <!-- Main 2-Column Workspace -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- Left: Simulated Windows 11 Desktop Stage (Popped-Out Floating Windows + Zero-Shift Unified Drawer + Pinned 48 px Edge Rail) -->
+      <!-- Left: Simulated Windows 11 Desktop Stage (Popped-Out Floating Windows + Anchored Unified Drawer + Pinned 48 px Edge Rail) -->
       <div class="lg:col-span-8 space-y-4">
         <div id="desktop-stage" class="desktop-stage rounded-2xl border border-[var(--border)] bg-[var(--content)] p-4 sm:p-5 flex flex-col gap-4 overflow-x-auto">
 
@@ -217,7 +217,7 @@
             <!-- SnapDeck Edge Dock Assembly: [Unified Drawer] + [48 px Edge Rail] (Rail stays strictly anchored!) -->
             <div id="rail-assembly" class="flex items-start gap-2 shrink-0">
 
-              <!-- ZERO-SHIFT UNIFIED DASHBOARD DRAWER (380 px default) -->
+              <!-- ANCHORED UNIFIED DASHBOARD DRAWER (380 px default) -->
               <div id="unified-drawer" class="win-card flex flex-col max-w-full rounded-[14px] p-3 relative select-none shrink-0 pop-up" style="width:380px;">
                 <div id="drawer-outer-resize" class="resize-handle resize-handle-w" onpointerdown="startResize(event, 'w')" title="Drag outer edge to resize Unified Drawer width"></div>
                 <div class="resize-handle resize-handle-s" onpointerdown="startResize(event, 's')" ondblclick="resetDrawerHeight()" title="Drag bottom edge to resize height · Double-click for Auto-fit"></div>
@@ -228,7 +228,7 @@
                 <!-- Unified Drawer Body (Single Module, All Docked, or Settings) -->
                 <div id="drawer-body" class="widget-scroll flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5" style="max-height:330px;"></div>
 
-                <!-- ZERO-SHIFT FLOATING OVERLAY POPOVER + CLICK-AWAY SCRIM (Catalog / Updates / Scene Editor — 0 px shift!) -->
+                <!-- FLOATING OVERLAY POPOVER + CLICK-AWAY SCRIM (Catalog / Updates / Scene Editor) -->
                 <div id="modal-overlay" class="hidden absolute inset-0 z-30 rounded-[14px] flex items-center justify-center p-3"
                   style="background:var(--w-scrim);" onclick="if(event.target===this) closeModal();"></div>
 
@@ -239,7 +239,7 @@
                 </div>
               </div>
 
-              <!-- PERMANENT 48 px PINNED EDGE ICON RAIL (Zero-Shift Anchor!) -->
+              <!-- PERMANENT 48 px PINNED EDGE ICON RAIL (Fixed Anchor!) -->
               <div id="edge-rail" class="win-card w-[48px] rounded-[14px] py-2 px-1.5 flex flex-col items-center gap-1.5 select-none shrink-0 relative">
                 <!-- Drag grip -->
                 <div class="w-6 h-1.5 rounded-full cursor-move mb-0.5 opacity-40 hover:opacity-80" style="background:var(--w-muted);" title="Drag rail along screen edge"></div>
@@ -317,11 +317,11 @@
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.2 · 2026-12-29</span>
-          <span class="text-[var(--muted-foreground)]">Upgraded the zero-shift <strong class="text-[var(--foreground)]">+ Module Catalog</strong> popover with remote <code>catalog.json</code> zero-rebuild discovery, <strong class="text-[var(--foreground)]">+ Import local file…</strong> (<code>*.Module.dll</code> or non-destructive fallback <code>*.exe</code>), <strong class="text-[var(--foreground)]">100% portable <code>DataDir</code> linking</strong> badges, and an interactive <strong class="text-[var(--foreground)]">Pre-Existing Running App Handover</strong> prompt.</span>
+          <span class="text-[var(--muted-foreground)]">Upgraded the floating <strong class="text-[var(--foreground)]">+ Module Catalog</strong> popover with remote <code>catalog.json</code> zero-rebuild discovery, <strong class="text-[var(--foreground)]">+ Import local file…</strong> (<code>*.Module.dll</code> or non-destructive fallback <code>*.exe</code>), <strong class="text-[var(--foreground)]">100% portable <code>DataDir</code> linking</strong> badges, and an interactive <strong class="text-[var(--foreground)]">Pre-Existing Running App Handover</strong> prompt.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.1 · 2026-12-29</span>
-          <span class="text-[var(--muted-foreground)]">Redesigned <strong class="text-[var(--foreground)]">SnapDeck</strong> to <strong class="text-[var(--foreground)]">Idea 3 — Pinned 48 px Edge Icon Rail + Zero-Shift 380 px Unified Dashboard Drawer + Seamless ↗ Pop-out / ↙ Dock</strong>: click any widget on the rail to open it inside one shared glass frame (or <code>⊞ All Docked</code> to view them stacked together), click <code>↗ Pop-out</code> to float any widget as a fully independent desktop app, and click <code>↙ Dock</code> to snap it straight back in.</span>
+          <span class="text-[var(--muted-foreground)]">Redesigned <strong class="text-[var(--foreground)]">SnapDeck</strong> to <strong class="text-[var(--foreground)]">Idea 3 — Pinned 48 px Edge Icon Rail + Anchored 380 px Unified Dashboard Drawer + Seamless ↗ Pop-out / ↙ Dock</strong>: click any widget on the rail to open it inside one shared glass frame (or <code>⊞ All Docked</code> to view them stacked together), click <code>↗ Pop-out</code> to float any widget as a fully independent desktop app, and click <code>↙ Dock</code> to snap it straight back in.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.0 · 2026-12-29</span>
@@ -349,7 +349,7 @@
   const CALLOUTS = [
     {
       id: 'rail', tag: 'Spec §2.1',
-      title: 'Zero-Shift 48 px Pinned Edge Icon Rail',
+      title: 'Pinned 48 px Edge Icon Rail',
       desc: 'Hugs your Right or Left monitor edge. Clicking any icon expands ONE unified drawer inward without shifting the rail by a single pixel; click again to collapse.',
       action: () => applyScenario('single')
     },

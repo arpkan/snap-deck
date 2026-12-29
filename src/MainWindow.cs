@@ -20,7 +20,7 @@ using SnapDeck.Contracts;
 namespace SnapDeck
 {
     /// <summary>
-    /// SnapDeck Host Shell: Permanent 48 px Pinned Edge Icon Rail + Zero-Shift 380 px Unified
+    /// SnapDeck Host Shell: Permanent 48 px Pinned Edge Icon Rail + Anchored 380 px Unified
     /// Dashboard Drawer (Single-Widget, All-Docked Bento/Stack with Scenes, Locked-Height Settings)
     /// + Layer 20 Floating Popovers (Module Catalog & Updates, Standalone Handover) + Edge Auto-Hide Peek.
     /// </summary>
@@ -39,6 +39,7 @@ namespace SnapDeck
         private const double EdgeSnapThresholdDip = 18.0;
 
         private readonly DeckSettings _settings;
+        private readonly bool _isSelfTest;
         private readonly ModuleUpdater _updater;
         private readonly HotkeyManager _hotkeys;
         private readonly TrayIconManager _tray;
@@ -58,8 +59,16 @@ namespace SnapDeck
         private bool _hasPendingCatalogUpdate;
         private double _lockedSettingsHeightDip = DefaultDrawerHeight;
 
-        // Dragging state for rail
+        // Dragging state for rail & module icon reordering
         private bool _isDraggingRail;
+        private bool _isRestoringPosition;
+        private LoadedModuleInstance? _railReorderMod;
+        private Button? _railReorderSourceBtn;
+        private Point _railReorderStartPt;
+        private bool _railReorderDragging;
+        private bool _suppressNextRailClick;
+        private int _railReorderTargetIndex = -1;
+        private readonly Border _railDropIndicator;
 
         // UI Elements
         private readonly Grid _rootGrid;
@@ -102,9 +111,10 @@ namespace SnapDeck
         private int _pendingHandoverIndex = -1;
         private List<(CatalogModuleItem Item, string? ProcessDir)> _pendingHandovers = new List<(CatalogModuleItem, string?)>();
 
-        public MainWindow(DeckSettings settings)
+        public MainWindow(DeckSettings settings, bool isSelfTest = false)
         {
             _settings = settings;
+            _isSelfTest = isSelfTest;
             _updater = new ModuleUpdater();
             _hotkeys = new HotkeyManager();
             _tray = new TrayIconManager();
@@ -112,6 +122,7 @@ namespace SnapDeck
             _isLightTheme = ThemePalette.ResolveIsLight(_settings.ThemePreference);
 
             Title = "SnapDeck";
+            WindowStartupLocation = WindowStartupLocation.Manual;
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
             Background = Brushes.Transparent;
@@ -196,8 +207,16 @@ namespace SnapDeck
 
             railStack.Children.Add(CreateRailSeparator());
 
-            // Installed module icons stack
+            // Installed module icons stack + drag-reorder drop indicator
             _railModulesPanel = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(0, 2, 0, 2) };
+            _railDropIndicator = new Border
+            {
+                Height = 2.5,
+                CornerRadius = new CornerRadius(1.25),
+                Margin = new Thickness(7, 1, 7, 1),
+                Visibility = Visibility.Collapsed
+            };
+            _railDropIndicator.SetResourceReference(Border.BackgroundProperty, "BrushAccent");
             railStack.Children.Add(_railModulesPanel);
 
             // + Catalog & Updates button with optional update dot
@@ -267,7 +286,7 @@ namespace SnapDeck
             _sideDrawerBorder.SetResourceReference(Border.BackgroundProperty, "BrushCardBg");
             _sideDrawerBorder.SetResourceReference(Border.BorderBrushProperty, "BrushCardBorder");
 
-            // 4. Unified Dashboard Drawer (380 DIP default, zero-shift)
+            // 4. Unified Dashboard Drawer (380 DIP default, anchored)
             _drawerContentGrid = new Grid();
             _drawerContentGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Header
             _drawerContentGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Body
@@ -297,7 +316,7 @@ namespace SnapDeck
             Grid.SetRow(_drawerBodyHost, 1);
             _drawerContentGrid.Children.Add(_drawerBodyHost);
 
-            // Layer 20 Zero-Shift Floating Popover + Scrim inside Drawer
+            // Layer 20 Floating Popover + Scrim inside Drawer
             _drawerPopoverCard = new Border
             {
                 CornerRadius = new CornerRadius(11),
@@ -460,6 +479,7 @@ namespace SnapDeck
 
             // Window lifecycle hooks
             SourceInitialized += OnSourceInitialized;
+            Loaded += OnWindowLoaded;
             MouseLeave += (_, _) => SchedulePeekIfEligible();
             MouseEnter += (_, _) => _peekCollapseTimer.Stop();
             Deactivated += (_, _) =>
@@ -502,7 +522,7 @@ namespace SnapDeck
             return sep;
         }
 
-        #region Startup, Visibility & Zero-Shift Positioning
+        #region Startup, Visibility & Anchored Positioning
 
         /// <summary>
         /// Pre-initializes Win32 HWND when starting hidden in tray so global hotkeys
@@ -525,7 +545,6 @@ namespace SnapDeck
             _hotkeys.Attach(this);
             RefreshHotkeys();
             ApplyScaleForCurrentMonitor();
-            RestoreRailAnchorPosition();
             RestoreSavedPopouts();
             CheckForStandaloneHandovers();
             UpdateTrayTooltip();
@@ -534,6 +553,14 @@ namespace SnapDeck
         private void OnSourceInitialized(object? sender, EventArgs e)
         {
             InitializeHostServicesOnce();
+            RestoreRailAnchorPosition();
+        }
+
+        private void OnWindowLoaded(object sender, RoutedEventArgs e)
+        {
+            UpdateLayout();
+            RestoreRailAnchorPosition();
+            Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(RestoreRailAnchorPosition));
         }
 
         private void ApplyScaleForCurrentMonitor()
@@ -593,6 +620,7 @@ namespace SnapDeck
 
         private void RestoreRailAnchorPosition()
         {
+            IntPtr hwnd = new WindowInteropHelper(this).Handle;
             var mi = _settings.HasPixelPosition
                 ? UiHelpers.GetMonitorInfoForPoint(_settings.RailAnchorLeftPx, _settings.RailAnchorTopPx)
                 : UiHelpers.GetMonitorInfoForWindow(this);
@@ -600,6 +628,10 @@ namespace SnapDeck
             var dpi = UiHelpers.GetWindowDpi(this);
             double totalW = CalculateTotalWidthDip();
             int totalWPx = (int)Math.Round(totalW * _uiScale * dpi.DpiScaleX);
+            if (hwnd != IntPtr.Zero && UiHelpers.GetWindowRect(hwnd, out var curRect) && curRect.Width > 30)
+            {
+                totalWPx = curRect.Width;
+            }
             int padPx = (int)Math.Round(ShadowPad * _uiScale * dpi.DpiScaleX);
             int railWPx = (int)Math.Round(RailWidthDip * _uiScale * dpi.DpiScaleX);
 
@@ -614,7 +646,13 @@ namespace SnapDeck
                 else
                     winLeftPx = _settings.RailAnchorLeftPx - padPx;
 
-                winTopPx = Math.Clamp(_settings.RailAnchorTopPx - padPx, mi.rcWork.Top - padPx, Math.Max(mi.rcWork.Top - padPx, mi.rcWork.Bottom - 260));
+                int minLeft = mi.rcWork.Left - padPx - (IsRightPinned ? 0 : 20);
+                int maxLeft = Math.Max(minLeft, mi.rcWork.Right - railWPx - padPx);
+                winLeftPx = Math.Clamp(winLeftPx, minLeft, maxLeft);
+
+                int minTop = mi.rcWork.Top - padPx;
+                int maxTop = Math.Max(minTop, mi.rcWork.Bottom - 160);
+                winTopPx = Math.Clamp(_settings.RailAnchorTopPx - padPx, minTop, maxTop);
             }
             else
             {
@@ -626,14 +664,27 @@ namespace SnapDeck
                 winTopPx = mi.rcWork.Top + Math.Max(16, (mi.rcWork.Height - 620) / 3);
             }
 
-            UiHelpers.MoveWindowAtomicPx(this, winLeftPx, winTopPx);
-            PersistRailAnchorFromCurrentRect();
+            _isRestoringPosition = true;
+            try
+            {
+                if (dpi.DpiScaleX > 0 && dpi.DpiScaleY > 0)
+                {
+                    Left = winLeftPx / dpi.DpiScaleX;
+                    Top = winTopPx / dpi.DpiScaleY;
+                }
+                UiHelpers.MoveWindowAtomicPx(this, winLeftPx, winTopPx);
+            }
+            finally
+            {
+                _isRestoringPosition = false;
+            }
         }
 
         private void PersistRailAnchorFromCurrentRect()
         {
+            if (_isRestoringPosition || !IsVisible) return;
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
-            if (hwnd == IntPtr.Zero || !UiHelpers.GetWindowRect(hwnd, out var r)) return;
+            if (hwnd == IntPtr.Zero || !UiHelpers.GetWindowRect(hwnd, out var r) || r.Width < 30) return;
 
             var dpi = UiHelpers.GetWindowDpi(this);
             int padPx = (int)Math.Round(ShadowPad * _uiScale * dpi.DpiScaleX);
@@ -649,7 +700,7 @@ namespace SnapDeck
         }
 
         /// <summary>
-        /// Zero-Shift Horizontal Expansion / Collapse invariant: keeps the Pinned Edge Rail at the
+        /// Anchored Horizontal Expansion / Collapse invariant: keeps the Pinned Edge Rail at the
         /// exact same screen pixel X when opening, closing, or resizing the Unified Drawer or Sidecar.
         /// </summary>
         private void ExecuteWithZeroRailShift(Action layoutMutation)
@@ -692,6 +743,8 @@ namespace SnapDeck
             if (!IsVisible)
             {
                 Show();
+                UpdateLayout();
+                RestoreRailAnchorPosition();
                 _settings.LastWindowVisible = true;
                 SaveSettings();
             }
@@ -702,6 +755,7 @@ namespace SnapDeck
         private void HideToTray()
         {
             if (_isPeeking) ExitPeekMode();
+            PersistRailAnchorFromCurrentRect();
             Hide();
             _settings.LastWindowVisible = false;
             SaveSettings();
@@ -1134,7 +1188,18 @@ namespace SnapDeck
                 }
 
                 var capturedMod = mod;
-                btn.Click += (_, _) => FocusOrToggleModule(capturedMod.Id, forceOpen: false);
+                btn.Click += (_, _) =>
+                {
+                    if (_suppressNextRailClick)
+                    {
+                        _suppressNextRailClick = false;
+                        return;
+                    }
+                    FocusOrToggleModule(capturedMod.Id, forceOpen: false);
+                };
+                btn.PreviewMouseLeftButtonDown += (s, e) => OnRailModulePreviewMouseDown(capturedMod, btn, e);
+                btn.PreviewMouseMove += (_, e) => OnRailModulePreviewMouseMove(e);
+                btn.PreviewMouseLeftButtonUp += (_, e) => OnRailModulePreviewMouseUp(e);
                 btn.ContextMenu = BuildModuleContextMenu(capturedMod);
                 _railModulesPanel.Children.Add(btn);
             }
@@ -1191,6 +1256,10 @@ namespace SnapDeck
             downItem.Click += (_, _) => MoveModuleOrder(mod, +1);
             cm.Items.Add(downItem);
 
+            var sortItem = new MenuItem { Header = "Sort Apps A–Z" };
+            sortItem.Click += (_, _) => SortModulesAlphabetically();
+            cm.Items.Add(sortItem);
+
             cm.Items.Add(new Separator());
 
             var removeItem = new MenuItem { Header = "Remove Module" };
@@ -1198,6 +1267,108 @@ namespace SnapDeck
             cm.Items.Add(removeItem);
 
             return cm;
+        }
+
+        private void OnRailModulePreviewMouseDown(LoadedModuleInstance mod, Button btn, MouseButtonEventArgs e)
+        {
+            if (_modules.Count < 2 || e.LeftButton != MouseButtonState.Pressed) return;
+            _railReorderMod = mod;
+            _railReorderSourceBtn = btn;
+            _railReorderStartPt = e.GetPosition(_railModulesPanel);
+            _railReorderDragging = false;
+            _railReorderTargetIndex = -1;
+        }
+
+        private void OnRailModulePreviewMouseMove(MouseEventArgs e)
+        {
+            if (_railReorderMod == null || _railReorderSourceBtn == null) return;
+            if (e.LeftButton != MouseButtonState.Pressed)
+            {
+                CancelRailReorder();
+                return;
+            }
+
+            Point pos = e.GetPosition(_railModulesPanel);
+            if (!_railReorderDragging)
+            {
+                if (Math.Abs(pos.Y - _railReorderStartPt.Y) < 6.0) return;
+                _railReorderDragging = true;
+                _suppressNextRailClick = true;
+                _railReorderSourceBtn.Opacity = 0.5;
+                _railReorderSourceBtn.CaptureMouse();
+            }
+
+            // Determine insertion index based on vertical position within _railModulesPanel
+            int btnCount = _modules.Count;
+            int targetIdx = btnCount;
+            int visualSlot = 0;
+            foreach (UIElement child in _railModulesPanel.Children)
+            {
+                if (ReferenceEquals(child, _railDropIndicator)) continue;
+                if (child is FrameworkElement fe)
+                {
+                    Point topLeft = fe.TranslatePoint(new Point(0, 0), _railModulesPanel);
+                    double midY = topLeft.Y + fe.ActualHeight / 2.0;
+                    if (pos.Y < midY)
+                    {
+                        targetIdx = visualSlot;
+                        break;
+                    }
+                }
+                visualSlot++;
+            }
+
+            if (targetIdx != _railReorderTargetIndex)
+            {
+                _railReorderTargetIndex = targetIdx;
+                _railModulesPanel.Children.Remove(_railDropIndicator);
+                int clamped = Math.Clamp(targetIdx, 0, _railModulesPanel.Children.Count);
+                _railDropIndicator.Visibility = Visibility.Visible;
+                _railModulesPanel.Children.Insert(clamped, _railDropIndicator);
+            }
+        }
+
+        private void OnRailModulePreviewMouseUp(MouseButtonEventArgs e)
+        {
+            if (_railReorderMod == null) return;
+            var mod = _railReorderMod;
+            bool wasDragging = _railReorderDragging;
+            int targetIdx = _railReorderTargetIndex;
+            CancelRailReorder();
+
+            if (wasDragging && targetIdx >= 0)
+            {
+                e.Handled = true;
+                ReorderModuleToIndex(mod, targetIdx);
+            }
+        }
+
+        private void CancelRailReorder()
+        {
+            if (_railReorderSourceBtn != null)
+            {
+                _railReorderSourceBtn.Opacity = 1.0;
+                if (_railReorderSourceBtn.IsMouseCaptured) _railReorderSourceBtn.ReleaseMouseCapture();
+            }
+            _railModulesPanel.Children.Remove(_railDropIndicator);
+            _railDropIndicator.Visibility = Visibility.Collapsed;
+            _railReorderMod = null;
+            _railReorderSourceBtn = null;
+            _railReorderDragging = false;
+            _railReorderTargetIndex = -1;
+        }
+
+        private void ReorderModuleToIndex(LoadedModuleInstance mod, int insertSlotIndex)
+        {
+            int curIdx = _modules.IndexOf(mod);
+            if (curIdx < 0) return;
+            int dest = insertSlotIndex > curIdx ? insertSlotIndex - 1 : insertSlotIndex;
+            dest = Math.Clamp(dest, 0, _modules.Count - 1);
+            if (dest == curIdx) return;
+
+            _modules.RemoveAt(curIdx);
+            _modules.Insert(dest, mod);
+            PersistModuleOrderAndRefresh();
         }
 
         private void MoveModuleOrder(LoadedModuleInstance mod, int delta)
@@ -1208,14 +1379,27 @@ namespace SnapDeck
 
             _modules.RemoveAt(idx);
             _modules.Insert(target, mod);
+            PersistModuleOrderAndRefresh();
+        }
 
+        private void SortModulesAlphabetically()
+        {
+            if (_modules.Count < 2) return;
+            _modules.Sort((a, b) => string.Compare(a.DisplayName, b.DisplayName, StringComparison.OrdinalIgnoreCase));
+            PersistModuleOrderAndRefresh();
+            ShowToast("Apps sorted A–Z");
+        }
+
+        private void PersistModuleOrderAndRefresh()
+        {
             var orderedEntries = new List<ModuleEntry>();
             foreach (var m in _modules)
                 orderedEntries.Add(SettingsManager.GetOrCreateModuleEntry(_settings, m.Id));
             _settings.Modules = orderedEntries;
             SaveSettings();
             RebuildRailModuleButtons();
-            if (_settingsOpen) SyncDrawerToState(initialLayout: false);
+            if (_settingsOpen || (IsDrawerVisible && string.Equals(_settings.ActiveRailTab, "all", StringComparison.OrdinalIgnoreCase)))
+                SyncDrawerToState(initialLayout: false);
         }
 
         private void ShowAndOpenTab(string tabId)
@@ -1641,6 +1825,26 @@ namespace SnapDeck
             hdr.Children.Add(left);
 
             var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            int modIdx = _modules.IndexOf(mod);
+            if (_modules.Count > 1 && modIdx >= 0)
+            {
+                var upBtn = UiHelpers.CreateFluentPillButton("↑", false, 20, 10);
+                upBtn.Padding = new Thickness(5, 0, 5, 0);
+                upBtn.Margin = new Thickness(0, 0, 2, 0);
+                upBtn.ToolTip = "Move app up";
+                upBtn.IsEnabled = modIdx > 0;
+                upBtn.Click += (_, _) => MoveModuleOrder(mod, -1);
+                right.Children.Add(upBtn);
+
+                var dnBtn = UiHelpers.CreateFluentPillButton("↓", false, 20, 10);
+                dnBtn.Padding = new Thickness(5, 0, 5, 0);
+                dnBtn.Margin = new Thickness(0, 0, 4, 0);
+                dnBtn.ToolTip = "Move app down";
+                dnBtn.IsEnabled = modIdx < _modules.Count - 1;
+                dnBtn.Click += (_, _) => MoveModuleOrder(mod, +1);
+                right.Children.Add(dnBtn);
+            }
+
             if (mod.IsPoppedOut)
             {
                 var focusBtn = UiHelpers.CreateFluentPillButton("Focus", false, 22, 10.5);
@@ -1971,14 +2175,20 @@ namespace SnapDeck
                 }
             }
 
-            var modActions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+            var modActions = new WrapPanel { Margin = new Thickness(0, 6, 0, 0) };
             var catBtn = UiHelpers.CreateFluentPillButton("Catalog & Updates", true, 26, 11);
-            catBtn.Margin = new Thickness(0, 0, 6, 0);
+            catBtn.Margin = new Thickness(0, 0, 6, 4);
             catBtn.Click += (_, _) => OpenCatalogPopover();
             var impBtn = UiHelpers.CreateFluentPillButton("Import .Module.dll…", false, 26, 11);
+            impBtn.Margin = new Thickness(0, 0, 6, 4);
             impBtn.Click += (_, _) => PromptImportLocalDll();
+            var sortAzBtn = UiHelpers.CreateFluentPillButton("Sort A–Z", false, 26, 11);
+            sortAzBtn.Margin = new Thickness(0, 0, 0, 4);
+            sortAzBtn.IsEnabled = _modules.Count > 1;
+            sortAzBtn.Click += (_, _) => SortModulesAlphabetically();
             modActions.Children.Add(catBtn);
             modActions.Children.Add(impBtn);
+            modActions.Children.Add(sortAzBtn);
             modList.Children.Add(modActions);
             modSec.Child = modList;
             sp.Children.Add(modSec);
@@ -2840,11 +3050,19 @@ namespace SnapDeck
             if (_settingsOpen) RenderDeckSettingsView();
         }
 
-        private void SaveSettings() => SettingsManager.Save(_settings);
+        private void SaveSettings()
+        {
+            if (!_isSelfTest) SettingsManager.Save(_settings);
+        }
 
         public void QuitApplication()
         {
             _isShuttingDown = true;
+            PersistRailAnchorFromCurrentRect();
+            foreach (var mod in _modules)
+            {
+                mod.PopoutWindow?.PersistBoundsNow();
+            }
             SaveSettings();
             Close();
             Application.Current?.Shutdown();
@@ -2896,7 +3114,7 @@ namespace SnapDeck
             UpdateLayout();
             Check(Math.Abs(_railBorder.ActualWidth - RailWidthDip) <= 1.0, $"Rail width is {RailWidthDip} DIP (actual {_railBorder.ActualWidth:F1})");
 
-            // 2. Zero-Shift Right-Edge Drawer Collapse & Expand
+            // 2. Anchored Right-Edge Drawer Collapse & Expand
             _settings.PinnedEdge = "Right";
             RebuildHorizontalOrder();
             _settingsOpen = false;
@@ -2912,7 +3130,7 @@ namespace SnapDeck
             UpdateLayout();
             UiHelpers.GetWindowRect(hwnd, out var rectClosed);
             Check(!IsDrawerVisible, "CollapseDrawer hides Unified Drawer");
-            Check(Math.Abs(rectOpen.Right - rectClosed.Right) <= 2, $"Zero-shift right edge invariant holds (openRight={rectOpen.Right}, closedRight={rectClosed.Right})");
+            Check(Math.Abs(rectOpen.Right - rectClosed.Right) <= 2, $"Anchored right edge invariant holds (openRight={rectOpen.Right}, closedRight={rectClosed.Right})");
 
             // 3. Re-open and test Locked-Height Settings invariant (DeltaH == 0)
             ShowAndOpenTab("all");
@@ -2963,8 +3181,51 @@ namespace SnapDeck
                     UpdateLayout();
                     Check(!firstLoaded.IsPoppedOut && firstLoaded.PopoutWindow == null,
                         $"DockBack seamlessly returned {firstLoaded.DisplayName} to SnapDeck");
+
+                    // Verify undocked position persists across DockBack -> PopOut cycle
+                    var entry = SettingsManager.GetOrCreateModuleEntry(_settings, firstLoaded.Id);
+                    entry.PopoutLeftPx = 500;
+                    entry.PopoutTopPx = 180;
+                    entry.HasPopoutPosition = true;
+                    PopOutModule(firstLoaded, save: false);
+                    firstLoaded.PopoutWindow?.UpdateLayout();
+                    if (firstLoaded.PopoutWindow != null)
+                    {
+                        IntPtr popHwnd = new WindowInteropHelper(firstLoaded.PopoutWindow).Handle;
+                        UiHelpers.GetWindowRect(popHwnd, out var popRect);
+                        Check(Math.Abs(popRect.Left - 500) <= 2 && Math.Abs(popRect.Top - 180) <= 2,
+                            $"PopoutHostWindow restores exact saved undocked position ({popRect.Left},{popRect.Top})");
+                    }
+                    firstLoaded.PopoutWindow?.DockBack();
+                }
+
+                // Verify module arranging & A-Z sorting
+                if (_modules.Count >= 2)
+                {
+                    string firstIdBefore = _modules[0].Id;
+                    string secondIdBefore = _modules[1].Id;
+                    MoveModuleOrder(_modules[0], +1);
+                    Check(_modules[0].Id == secondIdBefore && _modules[1].Id == firstIdBefore,
+                        "MoveModuleOrder rearranges apps and persists order");
+                    SortModulesAlphabetically();
+                    Check(string.Compare(_modules[0].DisplayName, _modules[1].DisplayName, StringComparison.OrdinalIgnoreCase) <= 0,
+                        "SortModulesAlphabetically sorts apps A-Z");
                 }
             }
+
+            // 7. Verify SnapDeck rail window position save & restore
+            _settings.PinnedEdge = "Left";
+            RebuildHorizontalOrder();
+            _settings.HasPixelPosition = true;
+            _settings.RailAnchorLeftPx = 220;
+            _settings.RailAnchorTopPx = 160;
+            RestoreRailAnchorPosition();
+            UpdateLayout();
+            var dpiCheck = UiHelpers.GetWindowDpi(this);
+            int padCheckPx = (int)Math.Round(ShadowPad * _uiScale * dpiCheck.DpiScaleX);
+            UiHelpers.GetWindowRect(hwnd, out var restoredRect);
+            Check(Math.Abs((restoredRect.Left + padCheckPx) - 220) <= 2 && Math.Abs((restoredRect.Top + padCheckPx) - 160) <= 2,
+                $"RestoreRailAnchorPosition restores exact saved window pixel position ({restoredRect.Left + padCheckPx},{restoredRect.Top + padCheckPx})");
 
             _isShuttingDown = true;
             Close();

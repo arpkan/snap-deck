@@ -74,6 +74,7 @@ namespace SnapDeck
             _onSettingsChanged = onSettingsChanged;
 
             Title = $"SnapDeck — {instance.DisplayName}";
+            WindowStartupLocation = WindowStartupLocation.Manual;
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
             Background = Brushes.Transparent;
@@ -342,8 +343,15 @@ namespace SnapDeck
             UpdateBadge(instance.Badge);
 
             SourceInitialized += (_, _) => RestorePosition();
+            Loaded += (_, _) =>
+            {
+                UpdateLayout();
+                RestorePosition();
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(RestorePosition));
+            };
             Closing += (_, _) =>
             {
+                PersistBoundsNow();
                 _toastTimer.Stop();
                 DetachViews();
                 if (!_suppressDockOnClose)
@@ -559,39 +567,56 @@ namespace SnapDeck
 
         public void DockBack()
         {
-            PersistBounds();
+            PersistBoundsNow();
             Close();
         }
 
         public void CloseWithoutDocking()
         {
-            PersistBounds();
+            PersistBoundsNow();
             _suppressDockOnClose = true;
             try { Close(); } catch { }
         }
 
+        public void PersistBoundsNow() => PersistBounds();
+
         private void RestorePosition()
         {
+            IntPtr hwnd = new WindowInteropHelper(this).Handle;
             var mi = _entry.HasPopoutPosition
                 ? UiHelpers.GetMonitorInfoForPoint(_entry.PopoutLeftPx, _entry.PopoutTopPx)
                 : UiHelpers.GetMonitorInfoForWindow(this);
 
             var dpi = UiHelpers.GetWindowDpi(this);
-            int estW = (int)Math.Round((_mainCardBorder.Width + ShadowPad * 2) * _uiScale * dpi.DpiScaleX);
-            int estH = (int)Math.Round(((double.IsNaN(_mainCardBorder.Height) ? 420.0 : _mainCardBorder.Height) + ShadowPad * 2) * _uiScale * dpi.DpiScaleY);
+            int curW = (int)Math.Round((_mainCardBorder.Width + ShadowPad * 2) * _uiScale * dpi.DpiScaleX);
+            int curH = (int)Math.Round(((double.IsNaN(_mainCardBorder.Height) ? 420.0 : _mainCardBorder.Height) + ShadowPad * 2) * _uiScale * dpi.DpiScaleY);
+            if (hwnd != IntPtr.Zero && UiHelpers.GetWindowRect(hwnd, out var curRect) && curRect.Width > 80 && curRect.Height > 80)
+            {
+                curW = curRect.Width;
+                curH = curRect.Height;
+            }
 
             int x, y;
             if (_entry.HasPopoutPosition)
             {
-                x = Math.Clamp(_entry.PopoutLeftPx, mi.rcWork.Left - 40, Math.Max(mi.rcWork.Left, mi.rcWork.Right - 160));
-                y = Math.Clamp(_entry.PopoutTopPx, mi.rcWork.Top - 10, Math.Max(mi.rcWork.Top, mi.rcWork.Bottom - 120));
+                int minX = mi.rcWork.Left - 80;
+                int maxX = Math.Max(minX, mi.rcWork.Right - 140);
+                int minY = mi.rcWork.Top - 24;
+                int maxY = Math.Max(minY, mi.rcWork.Bottom - 100);
+                x = Math.Clamp(_entry.PopoutLeftPx, minX, maxX);
+                y = Math.Clamp(_entry.PopoutTopPx, minY, maxY);
             }
             else
             {
-                x = Math.Max(mi.rcWork.Left + 24, mi.rcWork.Right - estW - 72);
-                y = Math.Max(mi.rcWork.Top + 24, mi.rcWork.Top + (mi.rcWork.Height - estH) / 3);
+                x = Math.Max(mi.rcWork.Left + 24, mi.rcWork.Right - curW - 72);
+                y = Math.Max(mi.rcWork.Top + 24, mi.rcWork.Top + (mi.rcWork.Height - curH) / 3);
             }
 
+            if (dpi.DpiScaleX > 0 && dpi.DpiScaleY > 0)
+            {
+                Left = x / dpi.DpiScaleX;
+                Top = y / dpi.DpiScaleY;
+            }
             UiHelpers.MoveWindowAtomicPx(this, x, y);
         }
 

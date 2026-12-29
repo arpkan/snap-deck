@@ -235,7 +235,7 @@
       <a href="#sec-1">1. Purpose &amp; Dual-Mode Modularity</a>
       <a href="#sec-2">2. Edge Rail, Pinning &amp; Resizing</a>
       <a href="#sec-3">3. Unified Drawer, All-Docked &amp; Pop-Out</a>
-      <a href="#sec-4">4. Settings &amp; Zero-Shift Overlays</a>
+      <a href="#sec-4">4. Settings &amp; Floating Overlays</a>
       <a href="#sec-5">5. Icons, Tray, Hotkeys &amp; SignPath</a>
       <a href="#sec-6">6. Design System &amp; Theme</a>
       <a href="#sec-7">7. Plugin Module Contract &amp; Schema</a>
@@ -256,7 +256,7 @@
       </p>
       <ol>
         <li><strong>Ultra-Low Desktop Footprint (<code>48 px</code> Rail):</strong> When collapsed, SnapDeck occupies only a crisp <code>48 px</code> vertical icon rail hugging the Right or Left edge of your monitor (or tucks to a <code>6 px</code> edge handle when optional Auto-Hide Peek is enabled).</li>
-        <li><strong>One Unified Dashboard Drawer (Zero Shift):</strong> Clicking any rail icon—<strong>All Docked (<code>⊞</code>)</strong>, <strong>AudioRoute</strong>, <strong>CamTune</strong>, <strong>CalQuick</strong>, <strong>TimePulse</strong>, or <strong>Settings</strong>—slides out a single unified <code>380 px</code> Fluent glass drawer inward from the rail (<code>DeltaX_rail = 0 px</code>, <code>DeltaY = 0 px</code>). Clicking the active rail icon again collapses it cleanly back to the rail.</li>
+        <li><strong>One Unified Dashboard Drawer (Anchored):</strong> Clicking any rail icon—<strong>All Docked (<code>⊞</code>)</strong>, <strong>AudioRoute</strong>, <strong>CamTune</strong>, <strong>CalQuick</strong>, <strong>TimePulse</strong>, or <strong>Settings</strong>—slides out a single unified <code>380 px</code> Fluent glass drawer inward from the rail (<code>DeltaX_rail = 0 px</code>, <code>DeltaY = 0 px</code>). Clicking the active rail icon again collapses it cleanly back to the rail.</li>
         <li><strong>1-Click <code>↗ Pop-out</code> &amp; <code>↙ Dock</code> Back:</strong> Any docked widget can pop out into its own independent floating window (freely draggable across monitors, independently pinnable Always-on-Top, resizable, with its own sidecar drawers like CamTune Live Preview or CalQuick Day Agenda)—and dock straight back into SnapDeck with 1 click without losing live state.</li>
         <li><strong>True Modular Distribution (Shared <code>.Module.dll</code> Architecture):</strong> Each widget's UI and engine live inside a clean <code>.NET 8 WPF</code> library (<code>AudioRoute.Module.dll</code>, <code>CamTune.Module.dll</code>, <code>CalQuick.Module.dll</code>). That means:
           <ul>
@@ -313,7 +313,7 @@
                 <li><strong>Popped-Out Badge (<code>↗</code> top-right):</strong> Shown whenever that widget is currently popped out as an independent floating window. Clicking its rail button focuses that popped-out window (or right-click → <em>Dock Back into SnapDeck</em>).</li>
               </ul>
             </li>
-            <li><strong>Add / Manage Modules Button (<code>+</code>, <code>34 × 28 px</code>):</strong> Opens the zero-shift floating Module Catalog &amp; Updates popover inside the Unified Drawer.</li>
+            <li><strong>Add / Manage Modules Button (<code>+</code>, <code>34 × 28 px</code>):</strong> Opens the floating Module Catalog &amp; Updates popover inside the Unified Drawer.</li>
             <li><strong>Hairline Divider + Bottom Utility Icons (<code>32 × 32 DIP</code>, AudioRoute/CamTune/CalQuick Parity):</strong>
               <ul>
                 <li><strong>Pin (Always on Top):</strong> Controls <code>Window.Topmost</code> for the rail &amp; unified drawer.</li>
@@ -330,7 +330,7 @@
       <h3>§2.2 Multi-Monitor Edge Pinning, Auto-Side Expansion &amp; Optional Auto-Hide Peek</h3>
       <ul>
         <li><strong>Right or Left Edge Pinning on Any Monitor:</strong> Drag the rail to the <strong>Right Edge</strong> (default) or <strong>Left Edge</strong> of any display (primary, secondary, or negative coordinates). Within <code>18 DIP</code> of a vertical screen edge it snaps flush (<code>6 DIP</code> margin) and persists physical pixel anchor coordinates (<code>RailAnchorLeftPx</code>, <code>RailAnchorTopPx</code>, <code>PinnedEdge = "Right" | "Left"</code>) clamped strictly inside <code>MONITORINFOEX.rcWork</code>.</li>
-        <li><strong>Zero-Shift Inward Drawer Expansion:</strong>
+        <li><strong>Anchored Inward Drawer Expansion:</strong>
           <ul>
             <li>When pinned to the <strong>Right Edge</strong>, opening the Unified Drawer places it to the <strong>Left</strong> of the rail (<code>8 px</code> gap) and atomically shifts <code>Window.Left -= scaledDrawerTotalWidth</code> in the same frame so the <code>48 px</code> rail stays <strong>100% motionless</strong> under the cursor (<code>DeltaX_rail = 0 px</code>, <code>DeltaY_rail = 0 px</code>).</li>
             <li>When pinned to the <strong>Left Edge</strong>, opening the Unified Drawer places it to the <strong>Right</strong> of the rail with <code>Window.Left</code> unchanged.</li>
@@ -401,11 +401,11 @@
 
     <!-- SECTION 4 -->
     <section id="sec-4">
-      <h2>4. Locked-Height Settings Subview &amp; Zero-Shift Overlays</h2>
+      <h2>4. Locked-Height Settings Subview &amp; Floating Overlays</h2>
       <p>
         Clicking the rail's Gear icon opens Settings inside the Unified Drawer at a steady height (<code>DeltaH = 0 px</code>).
         All secondary pickers—<strong>Module Catalog / Updates</strong>, <strong>Scene Editor</strong>, and
-        <strong>Rail Context Actions</strong>—open as <strong>zero-shift floating popovers with a
+        <strong>Rail Context Actions</strong>—open as <strong>floating overlay popovers with a
         <code>BrushScrimBg</code> click-away scrim</strong> inside the Unified Drawer's root overlay <code>Grid</code>
         (<code>DeltaY = 0 px</code>, dismiss via scrim click, <code>✕</code>, or <code>Esc</code>):
       </p>
@@ -515,7 +515,7 @@
             <td><code>BrushPopoverBg</code> / <code>BrushScrimBg</code> / <code>BrushToastBg</code></td>
             <td><span class="swatch" style="background:#1A1F2C"></span><code>#FA1A1F2C</code> / <code>#8F090C12</code> / <code>#F5162A38</code></td>
             <td><span class="swatch" style="background:#FFFFFF"></span><code>#FAFFFFFF</code> / <code>#470F172A</code> / <code>#F5182230</code></td>
-            <td>Zero-shift popovers, click-away scrim, &amp; Undo toast</td>
+            <td>Floating popovers, click-away scrim, &amp; Undo toast</td>
           </tr>
         </tbody>
       </table>
@@ -621,7 +621,7 @@
         <strong>Normal app updates require zero edits to SnapDeck or <code>catalog.json</code>, and brand-new apps never
         require rebuilding <code>SnapDeck.exe</code>.</strong> Each app's own CI release builds and signs both its
         standalone <code>.exe</code> and its <code>.Module.dll</code> (plus <code>SHA256SUMS.txt</code>) in one tag run.
-        Clicking the rail's <code>+</code> button opens the zero-shift Module Catalog popover backed by:
+        Clicking the rail's <code>+</code> button opens the floating Module Catalog popover backed by:
       </p>
       <ol>
         <li><strong>Remote <code>catalog.json</code> Repo Index (1-Click Signed Install/Update):</strong> On explicit user click (never at silent startup), SnapDeck fetches a tiny repo index hosted in the SnapDeck GitHub repo (e.g., <code>https://raw.githubusercontent.com/arpkan/snap-deck/main/catalog.json</code>). Each entry points only to the app's GitHub <code>repo</code>—SnapDeck queries each repo's <code>/releases/latest</code> API and signed <code>SHA256SUMS.txt</code> automatically! You only add a 5-line entry to <code>catalog.json</code> once when you create a brand-new app; everyday app updates appear automatically with zero manual edits. Clicking <strong>Install/Update</strong> downloads the signed <code>*.Module-{arch}.dll</code>, verifies SHA-256 + Win32 <code>WinVerifyTrust</code>, saves it into <code>modules\</code>, and mounts it live.</li>
@@ -701,14 +701,14 @@
           <tr><td><code>src/App.cs</code></td><td>STA entry point, single-instance mutex &amp; wakeup event watcher, explicit-shutdown WPF lifecycle, <code>--selftest</code> runner.</td></tr>
           <tr><td><code>src/Models.cs</code></td><td>DTOs: <code>DeckSettings</code>, <code>ModuleEntry</code> (including portable <code>DataDir</code>), <code>CatalogManifest</code>, <code>PopoutWindowState</code>, <code>WorkspaceScene</code>, <code>WidgetBadgeState</code>.</td></tr>
           <tr><td><code>src/ModuleLoader.cs</code></td><td>Auto-discovers <code>modules\*.Module.dll</code> via <code>AssemblyLoadContext</code>, checks <code>ContractApiVersion</code>, resolves portable <code>DataDir</code> pointers, and detects running standalone mutexes for safe handover.</td></tr>
-          <tr><td><code>src/EdgeDockController.cs</code></td><td>Multi-monitor <code>rcWork</code> pinning (Right/Left edge), zero-shift inward drawer shift math, and optional <code>6 px</code> Edge Auto-Hide Peek timer/handle.</td></tr>
+          <tr><td><code>src/EdgeDockController.cs</code></td><td>Multi-monitor <code>rcWork</code> pinning (Right/Left edge), anchored inward drawer shift math, and optional <code>6 px</code> Edge Auto-Hide Peek timer/handle.</td></tr>
           <tr><td><code>src/PopoutHostWindow.cs</code></td><td>Borderless Fluent standalone host window for popped-out modules (<code>380 px</code>, free 2-axis resizing, independent Pin &amp; sidecar drawer, <code>↙ Dock</code> button).</td></tr>
           <tr><td><code>src/ModuleUpdater.cs</code></td><td>User-initiated remote <code>catalog.json</code> fetch, automatic per-repo GitHub <code>releases/latest</code> + <code>SHA256SUMS.txt</code> + Win32 <code>WinVerifyTrust</code> verification, and <code>+ Import local .Module.dll…</code> handler.</td></tr>
           <tr><td><code>src/SettingsManager.cs</code></td><td>Portable <code>snapdeck-settings.json</code> next to <code>SnapDeck.exe</code> + Windows <code>Run</code> registry toggle.</td></tr>
           <tr><td><code>src/ThemePalette.cs</code></td><td>Unified Dark/Light frozen brush palettes + <code>BrushScrimBg</code> + <code>BrushSwitchTrackOff</code> + Windows 11 <code>AppsUseLightTheme</code> live sync.</td></tr>
           <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> for <code>Ctrl+Alt+D</code> + smart routing of loaded module hotkeys (<code>M</code>/<code>N</code>/<code>K</code>).</td></tr>
           <tr><td><code>src/TrayIconManager.cs</code></td><td>Single unified cached dual-state <code>NotifyIcon</code> (<code>snapdeck.ico</code> + <code>snapdeck-update.ico</code>) and context menu.</td></tr>
-          <tr><td><code>src/MainWindow.cs</code></td><td><code>48 px</code> Edge Icon Rail, zero-shift <code>380 px</code> Unified Dashboard Drawer, <code>⊞ All Docked</code> Bento/Stack host, zero-shift Settings &amp; Catalog overlays, and floating toast.</td></tr>
+          <tr><td><code>src/MainWindow.cs</code></td><td><code>48 px</code> Edge Icon Rail, anchored <code>380 px</code> Unified Dashboard Drawer, <code>⊞ All Docked</code> Bento/Stack host, floating Settings &amp; Catalog overlays, and floating toast.</td></tr>
         </tbody>
       </table>
 
@@ -788,11 +788,11 @@
       <h2>8. QA Verification Checklist</h2>
       <ul class="qa-list">
         <li><span class="qa-id">QA-01</span><strong>Native ARM64 &amp; x64 Builds &amp; Dual Standalone Mode:</strong> <code>SnapDeck.exe</code> runs natively with zero NuGet bloat; each widget module builds cleanly as both a standalone <code>.exe</code> (for single-app users) and a <code>modules\*.Module.dll</code> plugin.</li>
-        <li><span class="qa-id">QA-02</span><strong>Zero-Shift <code>48 px</code> Edge Rail &amp; Inward Unified Drawer:</strong> Clicking any rail icon expands the <code>380 px</code> Unified Drawer inward (Left when right-docked, Right when left-docked) while keeping the <code>48 px</code> rail strictly motionless (<code>DeltaX_rail = 0 px</code>, <code>DeltaY_rail = 0 px</code>); clicking the active icon again collapses cleanly back to the rail.</li>
+        <li><span class="qa-id">QA-02</span><strong>Anchored <code>48 px</code> Edge Rail &amp; Inward Unified Drawer:</strong> Clicking any rail icon expands the <code>380 px</code> Unified Drawer inward (Left when right-docked, Right when left-docked) while keeping the <code>48 px</code> rail strictly motionless (<code>DeltaX_rail = 0 px</code>, <code>DeltaY_rail = 0 px</code>); clicking the active icon again collapses cleanly back to the rail.</li>
         <li><span class="qa-id">QA-03</span><strong>Seamless <code>↗ Pop-out</code> &amp; <code>↙ Dock Back</code> Lifecycle:</strong> Popping out AudioRoute, CamTune, or CalQuick creates an independent floating window (freely draggable, resizable, pinnable, with its own sidecar drawer) without interrupting live audio/camera/calendar state; rail icon shows <code>↗</code> badge; clicking <code>↙ Dock</code> re-attaches seamlessly back inside SnapDeck and persists state across restarts.</li>
         <li><span class="qa-id">QA-04</span><strong><code>⊞ All Docked</code> View &amp; Responsive 2-Column Bento:</strong> Selecting <code>⊞</code> stacks docked modules cleanly inside one scrollable drawer with <code>All / Meeting / Focus</code> scene pills; popped-out modules show compact <code>Focus / ↙ Dock</code> chips (no duplicate UI); widening the drawer ≥ <code>640 px</code> flows stacked modules into 2 columns.</li>
         <li><span class="qa-id">QA-05</span><strong>Edge Pinning, Multi-Monitor Clamping &amp; Optional Auto-Hide Peek:</strong> Dragging the rail snaps cleanly to Right/Left edges of any monitor inside <code>rcWork</code>; optional Edge Auto-Hide Peek tucks to a <code>6 px</code> glowing handle on focus loss and expands on hover or <code>Ctrl+Alt+D</code>.</li>
-        <li><span class="qa-id">QA-06</span><strong>Zero-Shift Overlays &amp; Locked-Height Settings:</strong> Settings, Module Catalog/Updates, and Scene Editor open with zero layout shift (<code>DeltaH = 0 px</code>, <code>DeltaY = 0 px</code>) using <code>BrushScrimBg</code> click-away scrims and <code>Esc</code> dismissal.</li>
+        <li><span class="qa-id">QA-06</span><strong>Floating Overlays &amp; Locked-Height Settings:</strong> Settings, Module Catalog/Updates, and Scene Editor open without moving the layout (<code>DeltaH = 0 px</code>, <code>DeltaY = 0 px</code>) using <code>BrushScrimBg</code> click-away scrims and <code>Esc</code> dismissal.</li>
         <li><span class="qa-id">QA-07</span><strong>Suite Theme &amp; Visual Parity:</strong> Matches AudioRoute v2.6, CamTune v2.2, and CalQuick v1.6 pixel-for-pixel (<code>32×32 DIP</code> buttons, smooth 8-tooth Fluent gear, live <code>Windows Dark/Light</code> Appearance tag, Light-mode off-switch contrast, <code>20/5</code> shadows); switching Dark/Light/Auto re-themes the rail, Unified Drawer, and every popped-out window live.</li>
         <li><span class="qa-id">QA-08</span><strong>Smart Global Hotkeys &amp; 100% Portable Single-Source Configs:</strong> <code>Ctrl+Alt+D</code> toggles SnapDeck; <code>Ctrl+Alt+M/N/K/T</code> route directly to the docked drawer or popped-out window; fresh configs write portably to <code>&lt;app&gt;-settings.json</code> beside <code>SnapDeck.exe</code> (never requiring <code>%LocalAppData%</code>), while pre-existing standalone apps link via <code>DataDir</code> so both SnapDeck and the original <code>.exe</code> share the exact same live <code>&lt;app&gt;-settings.json</code> (with legacy <code>settings.json</code> migration) without copying or moving the <code>.exe</code>.</li>
         <li><span class="qa-id">QA-09</span><strong>Strictly Native <code>.Module.dll</code> Catalog, Auto-Updates &amp; Safe Handover:</strong> Remote <code>catalog.json</code> indexes repos once and resolves new app releases automatically via GitHub <code>releases/latest</code> + <code>SHA256SUMS.txt</code> (zero edits to SnapDeck or <code>catalog.json</code> on normal updates); <code>ContractApiVersion</code> is verified before load; <code>+ Import local .Module.dll…</code> accepts only native <code>*.Module.dll</code> plugins (no external <code>.exe</code> fallback); launching a module whose standalone <code>.exe</code> is already running triggers the non-destructive <em>Move into SnapDeck / Keep Standalone</em> handover prompt cleanly.</li>
@@ -872,7 +872,7 @@
             <td>2026-12-29</td>
             <td>
               Redesigned <strong>SnapDeck</strong> around <strong>Idea 3 — Pinned <code>48 px</code> Edge Icon Rail +
-              Zero-Shift <code>380 px</code> Unified Dashboard Drawer + Seamless <code>↗ Pop-out</code> / <code>↙ Dock</code></strong>:
+              Anchored <code>380 px</code> Unified Dashboard Drawer + Seamless <code>↗ Pop-out</code> / <code>↙ Dock</code></strong>:
               (1) All installed widgets (AudioRoute, CamTune, CalQuick) dock seamlessly inside ONE unified glass drawer
               with single-widget tabs and an <code>⊞ All Docked</code> stacked/Bento view (§2, §3.1, §3.2);
               (2) Added 1-click <strong><code>↗ Pop-out</code></strong> to detach any widget into a fully independent

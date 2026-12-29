@@ -217,11 +217,11 @@ namespace SnapDeck
                 var builtIn = ModuleUpdater.CreateBuiltInCatalog();
                 Assert(builtIn.Modules.Count == 4, "Built-in catalog contains 4 suite modules");
 
-                // 8. Live WPF layout self-test (rail, drawer, zero-shift, locked-height Settings, themes, peek)
+                // 8. Live WPF layout self-test (rail, drawer, anchored edge, locked-height Settings, themes, peek)
                 var testApp = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 var testSettings = new DeckSettings();
                 SettingsManager.Normalize(testSettings);
-                var win = new MainWindow(testSettings);
+                var win = new MainWindow(testSettings, isSelfTest: true);
                 var (wpfOk, wpfDetails) = win.RunWpfLayoutSelfTest();
                 foreach (var d in wpfDetails)
                 {

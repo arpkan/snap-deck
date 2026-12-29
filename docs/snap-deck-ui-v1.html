@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapDeck — UI Design v1.4</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --background: #0f1117;
+      --content: #161922;
+      --card: #1d212c;
+      --card-border: #32394a;
+      --border: #2a3040;
+      --foreground: #eef1f7;
+      --muted-foreground: #9aa3b5;
+      --primary: #60cdff;
+      --primary-foreground: #09131c;
+      --success: #6ee7b7;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f5f7fb;
+        --content: #eef2f7;
+        --card: #ffffff;
+        --card-border: #cfd7e6;
+        --border: #d8dee9;
+        --foreground: #161b26;
+        --muted-foreground: #556075;
+        --primary: #0067c0;
+        --primary-foreground: #ffffff;
+        --success: #0f7b4c;
+        --warning: #b45309;
+        --error: #dc2626;
+      }
+    }
+    body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    .tabnums { font-variant-numeric: tabular-nums; }
+
+    /* Unified Windows 11 Fluent Widget Tokens */
+    .win-shell[data-widget-theme="dark"] {
+      --w-card: rgba(25, 28, 36, 0.96);
+      --w-card-border: rgba(255, 255, 255, 0.22);
+      --w-card-top-spec: rgba(255, 255, 255, 0.14);
+      --w-section: rgba(255, 255, 255, 0.055);
+      --w-section-sys: rgba(96, 205, 255, 0.05);
+      --w-section-border: rgba(255, 255, 255, 0.11);
+      --w-control: #20242e;
+      --w-control-border: #2f3648;
+      --w-text: #eef1f7;
+      --w-muted: #9aa3b5;
+      --w-weekend: #a5b4fc;
+      --w-switch-off: #20242e;
+      --w-switch-border-off: rgba(255, 255, 255, 0.28);
+      --w-switch-knob-off: #b5bece;
+      --w-accent: #60cdff;
+      --w-accent-fg: #09131c;
+      --w-accent-bg: rgba(96, 205, 255, 0.17);
+      --w-success: #6ee7b7;
+      --w-success-fg: #082018;
+      --w-success-bg: rgba(110, 231, 183, 0.16);
+      --w-warn: #fbbf24;
+      --w-warn-bg: rgba(251, 191, 36, 0.16);
+      --w-error: #f87171;
+      --w-error-bg: rgba(239, 68, 68, 0.18);
+      --w-popover: rgba(26, 31, 44, 0.98);
+      --w-scrim: rgba(9, 12, 18, 0.58);
+      --w-toast: rgba(22, 42, 56, 0.97);
+      --w-hover: rgba(255, 255, 255, 0.10);
+      --w-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+    }
+    .win-shell[data-widget-theme="light"] {
+      --w-card: rgba(249, 250, 253, 0.97);
+      --w-card-border: rgba(22, 27, 38, 0.14);
+      --w-card-top-spec: rgba(255, 255, 255, 0.95);
+      --w-section: rgba(22, 27, 38, 0.035);
+      --w-section-sys: rgba(0, 103, 192, 0.055);
+      --w-section-border: rgba(22, 27, 38, 0.10);
+      --w-control: #ffffff;
+      --w-control-border: #cfd7e6;
+      --w-text: #161b26;
+      --w-muted: #5a657b;
+      --w-weekend: #6366f1;
+      --w-switch-off: #e2e7f0;
+      --w-switch-border-off: rgba(90, 101, 123, 0.40);
+      --w-switch-knob-off: #5a657b;
+      --w-accent: #0067c0;
+      --w-accent-fg: #ffffff;
+      --w-accent-bg: rgba(0, 103, 192, 0.12);
+      --w-success: #0f7b4c;
+      --w-success-fg: #ffffff;
+      --w-success-bg: rgba(15, 123, 76, 0.12);
+      --w-warn: #b45309;
+      --w-warn-bg: rgba(180, 83, 9, 0.11);
+      --w-error: #c42b1c;
+      --w-error-bg: rgba(196, 43, 28, 0.11);
+      --w-popover: rgba(255, 255, 255, 0.98);
+      --w-scrim: rgba(15, 23, 42, 0.28);
+      --w-toast: rgba(24, 34, 48, 0.96);
+      --w-hover: rgba(0, 0, 0, 0.05);
+      --w-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+    }
+
+    .win-card {
+      background: var(--w-card);
+      border: 1px solid var(--w-card-border);
+      box-shadow: inset 0 1px 0 var(--w-card-top-spec), var(--w-shadow);
+      color: var(--w-text);
+    }
+    .btn-semantic { position: relative; overflow: hidden; transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease; }
+    .btn-semantic::after { content: ""; position: absolute; inset: 0; background: transparent; pointer-events: none; transition: background 0.14s ease; }
+    .btn-semantic:hover::after { background: var(--w-hover); }
+
+    .widget-scroll::-webkit-scrollbar { width: 6px; }
+    .widget-scroll::-webkit-scrollbar-track { background: transparent; }
+    .widget-scroll::-webkit-scrollbar-thumb { background: rgba(154,163,181,0.35); border-radius: 999px; }
+    .widget-scroll::-webkit-scrollbar-thumb:hover { background: rgba(96,205,255,0.65); }
+
+    .desktop-stage {
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(99, 102, 241, 0.16), transparent 45%),
+        radial-gradient(circle at 82% 82%, rgba(96, 205, 255, 0.14), transparent 48%);
+    }
+
+    .fluent-switch { width: 38px; height: 20px; border-radius: 999px; position: relative; transition: background 0.16s ease, border-color 0.16s ease; cursor: pointer; flex-shrink: 0; }
+    .fluent-switch-knob { width: 14px; height: 14px; border-radius: 999px; position: absolute; top: 2px; transition: left 0.16s ease, background 0.16s ease; }
+
+    @keyframes popUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .pop-up { animation: popUp 0.14s ease-out; }
+
+    .resize-handle { position: absolute; z-index: 25; touch-action: none; }
+    .resize-handle-w { top: 12px; bottom: 14px; left: -4px; width: 9px; cursor: ew-resize; }
+    .resize-handle-e { top: 12px; bottom: 14px; right: -4px; width: 9px; cursor: ew-resize; }
+    .resize-handle-s { left: 14px; right: 14px; bottom: -4px; height: 9px; cursor: ns-resize; }
+    .resize-handle-se {
+      right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize;
+      display: flex; align-items: flex-end; justify-content: flex-end; padding: 3px;
+      color: var(--w-muted); opacity: 0.5; transition: opacity 0.14s ease, color 0.14s ease;
+    }
+    .resize-handle-se:hover, .win-card.is-resizing .resize-handle-se { opacity: 1; color: var(--w-accent); }
+    .win-card.is-resizing { border-color: var(--w-accent); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">SnapDeck — Interactive UI Design (v1.4)</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + Unified Drawer + ↗ Pop-out</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one zero-shift Unified Dashboard Drawer</strong> behind a slim <strong class="text-[var(--foreground)]">48 px Edge Icon Rail</strong> — and click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> on any widget to float it as an independent app (or <strong class="text-[var(--foreground)]">↙ Dock</strong> it right back!).
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+          <a href="./snap-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v1.4 →</a>
+          <span class="text-xs text-[var(--muted-foreground)]">·</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Try switching rail icons, clicking <code>↗ Pop-out</code> / <code>↙ Dock</code>, or toggling <code>⊞ All Docked</code>!</span>
+        </div>
+      </div>
+
+      <!-- Widget Theme Control -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="text-xs text-[var(--muted-foreground)]">Suite Theme:</span>
+        <div class="inline-flex rounded-xl p-1 bg-[var(--card)] border border-[var(--border)]">
+          <button id="theme-dark" onclick="setWidgetTheme('dark')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Dark</button>
+          <button id="theme-light" onclick="setWidgetTheme('light')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Light</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scenarios -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Scenarios:</span>
+      <button data-scenario="single" onclick="applyScenario('single')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Docked Widget (AudioRoute)</button>
+      <button data-scenario="all" onclick="applyScenario('all')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">⊞ All Docked View</button>
+      <button data-scenario="popout" onclick="applyScenario('popout')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">↗ Pop-Out Hybrid Mode</button>
+      <button data-scenario="collapsed" onclick="applyScenario('collapsed')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Collapsed 48 px Rail</button>
+      <button data-scenario="peek" onclick="applyScenario('peek')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Auto-Hide Peek (6 px)</button>
+      <button data-scenario="settings" onclick="applyScenario('settings')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Settings &amp; Modules</button>
+      <button onclick="resetDemo()" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">Reset Demo</button>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Simulated Windows 11 Desktop Stage (Popped-Out Floating Windows + Zero-Shift Unified Drawer + Pinned 48 px Edge Rail) -->
+      <div class="lg:col-span-8 space-y-4">
+        <div id="desktop-stage" class="desktop-stage rounded-2xl border border-[var(--border)] bg-[var(--content)] p-4 sm:p-5 flex flex-col gap-4 overflow-x-auto">
+
+          <!-- Stage Controls -->
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+              <span>Rail Edge:</span>
+              <button onclick="setPinnedEdge('Right')" data-edge="Right" class="edge-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer transition">Right Edge (← Drawer)</button>
+              <button onclick="setPinnedEdge('Left')" data-edge="Left" class="edge-btn px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer transition">Left Edge (Drawer →)</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="setDrawerPreset(380, null)" class="size-preset-btn px-2 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition cursor-pointer" data-preset="default">380 × Auto</button>
+              <button onclick="setDrawerPreset(460, null)" class="size-preset-btn px-2 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition cursor-pointer" data-preset="wide">460 Wide</button>
+              <span id="size-readout" class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]"></span>
+            </div>
+          </div>
+
+          <!-- Desktop Arena: Popped-out windows float freely on the desktop while the 48 px Rail stays anchored motionless on the screen edge! -->
+          <div id="win-shell" class="win-shell w-full min-h-[370px] flex items-start justify-between gap-4 py-1" data-widget-theme="dark">
+
+            <!-- Free Desktop Area hosting any Popped-Out Independent Floating Windows -->
+            <div id="popout-desktop-area" class="flex-1 min-w-[180px] flex flex-wrap items-start gap-3 content-start"></div>
+
+            <!-- SnapDeck Edge Dock Assembly: [Unified Drawer] + [48 px Edge Rail] (Rail stays strictly anchored!) -->
+            <div id="rail-assembly" class="flex items-start gap-2 shrink-0">
+
+              <!-- ZERO-SHIFT UNIFIED DASHBOARD DRAWER (380 px default) -->
+              <div id="unified-drawer" class="win-card flex flex-col max-w-full rounded-[14px] p-3 relative select-none shrink-0 pop-up" style="width:380px;">
+                <div id="drawer-outer-resize" class="resize-handle resize-handle-w" onpointerdown="startResize(event, 'w')" title="Drag outer edge to resize Unified Drawer width"></div>
+                <div class="resize-handle resize-handle-s" onpointerdown="startResize(event, 's')" ondblclick="resetDrawerHeight()" title="Drag bottom edge to resize height · Double-click for Auto-fit"></div>
+
+                <!-- Unified Drawer Header -->
+                <div id="drawer-header" class="flex items-center justify-between gap-1.5 mb-2 pb-2 shrink-0" style="border-bottom:1px solid var(--w-section-border);"></div>
+
+                <!-- Unified Drawer Body (Single Module, All Docked, or Settings) -->
+                <div id="drawer-body" class="widget-scroll flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5" style="max-height:330px;"></div>
+
+                <!-- ZERO-SHIFT FLOATING OVERLAY POPOVER + CLICK-AWAY SCRIM (Catalog / Updates / Scene Editor — 0 px shift!) -->
+                <div id="modal-overlay" class="hidden absolute inset-0 z-30 rounded-[14px] flex items-center justify-center p-3"
+                  style="background:var(--w-scrim);" onclick="if(event.target===this) closeModal();"></div>
+
+                <!-- Floating Non-Resizing Toast -->
+                <div id="toast-overlay" class="hidden absolute left-2.5 right-2.5 bottom-2.5 z-40 pop-up">
+                  <div class="rounded-lg px-3 py-1.5 text-xs shadow-lg truncate"
+                    style="background:var(--w-toast);border:1px solid var(--w-accent);color:#eef1f7;" id="toast-msg"></div>
+                </div>
+              </div>
+
+              <!-- PERMANENT 48 px PINNED EDGE ICON RAIL (Zero-Shift Anchor!) -->
+              <div id="edge-rail" class="win-card w-[48px] rounded-[14px] py-2 px-1.5 flex flex-col items-center gap-1.5 select-none shrink-0 relative">
+                <!-- Drag grip -->
+                <div class="w-6 h-1.5 rounded-full cursor-move mb-0.5 opacity-40 hover:opacity-80" style="background:var(--w-muted);" title="Drag rail along screen edge"></div>
+                <!-- Dynamic Rail Buttons -->
+                <div id="rail-buttons" class="flex flex-col items-center gap-1.5 w-full"></div>
+              </div>
+
+              <!-- Optional 6 px Auto-Hide Peek Handle -->
+              <div id="peek-handle" class="hidden items-center justify-center py-20 shrink-0">
+                <button onclick="setPeekTucked(false)" onmouseenter="setPeekTucked(false)" title="Hover or click to reveal SnapDeck Rail (Ctrl+Alt+D)"
+                  class="rounded-full cursor-pointer transition"
+                  style="width:7px;height:76px;background:var(--w-accent);box-shadow:0 0 14px var(--w-accent);opacity:0.88;"></button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Single Unified System Tray Strip -->
+          <div class="w-full pt-1 flex justify-end">
+            <div class="w-full max-w-[380px] flex items-center justify-between px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+              <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2">
+                <span class="font-medium text-[var(--foreground)]">Single Unified Tray</span>
+                <span id="tray-status-note" class="text-xs"></span>
+              </div>
+              <div class="relative">
+                <button onclick="toggleTrayMenu()" title="Click to open SnapDeck tray menu"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer relative">
+                  <svg class="w-5 h-5" viewBox="0 0 100 100">
+                    <defs>
+                      <linearGradient id="sd-tray-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="52%" stop-color="#db2777"/><stop offset="100%" stop-color="#9d174d"/></linearGradient>
+                    </defs>
+                    <rect x="44" y="9" width="46" height="46" rx="14" fill="url(#sd-tray-b)"/>
+                    <path d="M60 22 H77 V39 M76 23 L60 39" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="10" y="30" width="62" height="60" rx="18" fill="#fdf2f8" fill-opacity="0.93" stroke="#ffffff" stroke-width="2.2"/>
+                    <rect x="21" y="44" width="18" height="33" rx="6" fill="#0f172a" fill-opacity="0.88"/>
+                    <rect x="44" y="44" width="17" height="14" rx="5" fill="#db2777"/>
+                    <rect x="44" y="63" width="17" height="14" rx="5" fill="#0f172a" fill-opacity="0.42"/>
+                  </svg>
+                  <span id="tray-update-dot" class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[var(--card)]" style="background:#fbbf24;"></span>
+                </button>
+                <div id="tray-menu" class="hidden absolute right-0 bottom-10 z-40 w-60 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-2xl p-1.5 text-xs space-y-0.5"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Right: Interactive Walkthrough -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Interactive Walkthrough</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Click to inspect</span>
+          </div>
+          <div id="callout-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Document Change Log -->
+    <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v1.4</span>
+      </div>
+      <div class="space-y-2 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.4 · 2026-12-29</span>
+          <span class="text-[var(--muted-foreground)]">Added live <strong class="text-[var(--foreground)]">TimePulse</strong> (<code>Ctrl+Alt+T</code> · 3 world clocks with weather + proportional Emerald timer dial) as the 4th real suite module on the Edge Rail, Focus scene, and <code>arpkan</code> Module Catalog, and updated the SnapDeck icon to <strong class="text-[var(--foreground)]">Option D3 — Ruby Magenta Pop-Out Deck</strong>.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.3 · 2026-12-29</span>
+          <span class="text-[var(--muted-foreground)]">Tightened to <strong class="text-[var(--foreground)]">strictly native <code>*.Module.dll</code> plugins</strong> (removed half-functional <code>.exe</code> fallback picker) with zero-maintenance <code>catalog.json</code> → GitHub <code>releases/latest</code> auto-update checks, 1-click <code>+ Import local .Module.dll…</code>, and the finalized <strong class="text-[var(--foreground)]">Option D — Rose Coral Pop-Out Deck</strong> icon across rail, header, and tray.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.2 · 2026-12-29</span>
+          <span class="text-[var(--muted-foreground)]">Upgraded the zero-shift <strong class="text-[var(--foreground)]">+ Module Catalog</strong> popover with remote <code>catalog.json</code> zero-rebuild discovery, <strong class="text-[var(--foreground)]">+ Import local file…</strong> (<code>*.Module.dll</code> or non-destructive fallback <code>*.exe</code>), <strong class="text-[var(--foreground)]">100% portable <code>DataDir</code> linking</strong> badges, and an interactive <strong class="text-[var(--foreground)]">Pre-Existing Running App Handover</strong> prompt.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.1 · 2026-12-29</span>
+          <span class="text-[var(--muted-foreground)]">Redesigned <strong class="text-[var(--foreground)]">SnapDeck</strong> to <strong class="text-[var(--foreground)]">Idea 3 — Pinned 48 px Edge Icon Rail + Zero-Shift 380 px Unified Dashboard Drawer + Seamless ↗ Pop-out / ↙ Dock</strong>: click any widget on the rail to open it inside one shared glass frame (or <code>⊞ All Docked</code> to view them stacked together), click <code>↗ Pop-out</code> to float any widget as a fully independent desktop app, and click <code>↙ Dock</code> to snap it straight back in.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.0 · 2026-12-29</span>
+          <span class="text-[var(--muted-foreground)]">Initial Option A Compact Vertical Deck concept prototype.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+<script>
+  const SVG = {
+    snapdeck: `<svg class="w-5 h-5" viewBox="0 0 100 100"><defs><linearGradient id="sd-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="52%" stop-color="#db2777"/><stop offset="100%" stop-color="#9d174d"/></linearGradient></defs><rect x="44" y="9" width="46" height="46" rx="14" fill="url(#sd-r)"/><path d="M60 22 H77 V39 M76 23 L60 39" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="30" width="62" height="60" rx="18" fill="#fdf2f8" fill-opacity="0.93" stroke="#ffffff" stroke-width="2.2"/><rect x="21" y="44" width="18" height="33" rx="6" fill="#0f172a" fill-opacity="0.88"/><rect x="44" y="44" width="17" height="14" rx="5" fill="#db2777"/><rect x="44" y="63" width="17" height="14" rx="5" fill="#0f172a" fill-opacity="0.42"/></svg>`,
+    audio: `<svg class="w-5 h-5" viewBox="0 0 100 100"><rect x="24" y="10" width="64" height="62" rx="18" fill="#0ea5e9"/><rect x="10" y="24" width="72" height="62" rx="18" fill="#e0f2fe" fill-opacity="0.93"/><path d="M30 47h10l12-11v34L40 59H30z" fill="#0f172a"/><path d="M59 45c4 4 4 12 0 16" stroke="#0284c7" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`,
+    cam: `<svg class="w-5 h-5" viewBox="0 0 100 100"><rect x="24" y="10" width="64" height="62" rx="18" fill="#10b981"/><rect x="10" y="24" width="72" height="62" rx="18" fill="#ecfdf5" fill-opacity="0.93"/><circle cx="46" cy="55" r="16" fill="#0f172a"/><circle cx="46" cy="55" r="7" fill="#34d399"/></svg>`,
+    cal: `<svg class="w-5 h-5" viewBox="0 0 100 100"><rect x="24" y="10" width="64" height="62" rx="18" fill="#6366f1"/><rect x="10" y="24" width="72" height="62" rx="18" fill="#f5f3ff" fill-opacity="0.93"/><rect x="20" y="34" width="52" height="10" rx="5" fill="#0f172a"/><circle cx="34" cy="60" r="6" fill="#0284c7"/><circle cx="56" cy="72" r="6" fill="#10b981"/></svg>`,
+    timepulse: `<svg class="w-5 h-5" viewBox="0 0 100 100"><defs><linearGradient id="tp-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><rect x="26" y="10" width="63" height="62" rx="19" fill="url(#tp-b)"/><rect x="10" y="24" width="72" height="62" rx="18" fill="#fffbeb" fill-opacity="0.93"/><circle cx="46" cy="55" r="20" fill="none" stroke="#0284c7" stroke-width="6"/><path d="M46 43v12l8 4" stroke="#0f172a" stroke-width="5.5" fill="none" stroke-linecap="round"/><circle cx="46" cy="55" r="4.5" fill="#f97316"/></svg>`,
+    lumi: `<svg class="w-5 h-5" viewBox="0 0 100 100"><rect x="24" y="10" width="64" height="62" rx="18" fill="#0d9488"/><rect x="10" y="24" width="72" height="62" rx="18" fill="#f0fdfa" fill-opacity="0.93"/><rect x="26" y="40" width="40" height="8" rx="4" fill="#0f172a"/><rect x="26" y="54" width="28" height="8" rx="4" fill="#0d9488"/></svg>`,
+    pin: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8c0 .8-.5 1.4-1.1 1.7l-1.8.9c-.7.4-1.1 1.1-1.1 1.8V16h14v-.8c0-.7-.4-1.4-1.1-1.8l-1.8-.9c-.6-.3-1.1-.9-1.1-1.7V6l1-1V4H8v1l1 1z"/></svg>`,
+    gear: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+    min: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 12h12"/></svg>`,
+    popout: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M10 14L20 4"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>`,
+    dock: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14H4v-6"/><path d="M14 4L4 14"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>`
+  };
+
+  const CALLOUTS = [
+    {
+      id: 'rail', tag: 'Spec §2.1',
+      title: 'Zero-Shift 48 px Pinned Edge Icon Rail',
+      desc: 'Hugs your Right or Left monitor edge. Clicking any icon expands ONE unified drawer inward without shifting the rail by a single pixel; click again to collapse.',
+      action: () => applyScenario('single')
+    },
+    {
+      id: 'popout', tag: 'Spec §3.3',
+      title: '1-Click ↗ Pop-out & ↙ Dock Back',
+      desc: 'Detach AudioRoute, CamTune, or CalQuick into a fully independent floating app window anytime (preserving live state!), and click ↙ Dock to re-attach it cleanly.',
+      action: () => applyScenario('popout')
+    },
+    {
+      id: 'all-docked', tag: 'Spec §3.2',
+      title: '⊞ All Docked Stacked View & Scenes',
+      desc: 'View and control all docked widgets together inside one scrollable dashboard with Meeting / Focus / All scene filters.',
+      action: () => applyScenario('all')
+    },
+    {
+      id: 'peek', tag: 'Spec §2.2',
+      title: 'Optional 6 px Edge Auto-Hide Peek',
+      desc: 'Tuck the 48 px rail into a sleek glowing 6 px edge handle when unfocused; hover or press Ctrl+Alt+D to slide back out.',
+      action: () => applyScenario('peek')
+    },
+    {
+      id: 'modules', tag: 'Spec §4 · §7.2–7.4',
+      title: 'Native .Module.dll Catalog + Portable DataDir Handover',
+      desc: 'Strictly native .Module.dll plugins via catalog.json → GitHub releases/latest (zero edits on normal updates, zero half-functional .exe fallback); links pre-existing portable <app>-settings.json directly without moving your .exe.',
+      action: () => { applyScenario('settings'); openModal('catalog'); }
+    }
+  ];
+
+  let state = {};
+  let toastTimer = null;
+
+  function initState() {
+    state = {
+      widgetTheme: 'dark',
+      themePref: 'Auto',
+      pinnedEdge: 'Right',
+      activeTab: 'audioroute', // null (collapsed) | 'all' | 'audioroute' | 'camtune' | 'calquick' | 'settings'
+      allFilter: 'all', // 'all' | 'meeting' | 'focus'
+      autoHidePeek: false,
+      peekTucked: false,
+      collapseOnBlur: false,
+      pinnedTop: true,
+      startup: true,
+      hotkeys: true,
+      scale: 100,
+      drawerWidth: 380,
+      drawerHeight: null,
+      modal: null, // null | 'catalog' | 'import' | 'handover'
+      handoverPendingId: null,
+      trayMenuOpen: false,
+      activeCallout: null,
+      audioOut: 'Poly BT700',
+      audioVol: 72,
+      camPreset: 'Day',
+      camExposure: -4,
+      calSelDay: 29,
+      tpRunning: true,
+      tpPreset: '15m Sprint',
+      modules: [
+        { id: 'audioroute', name: 'AudioRoute', hk: 'Ctrl+Alt+M', ver: 'v2.6', installed: true,  poppedOut: false, updateVer: null,   color: '#60cdff', badge: 'Playing',       icon: SVG.audio,     desc: 'Audio routing & per-app volume',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
+        { id: 'camtune',    name: 'CamTune',    hk: 'Ctrl+Alt+N', ver: 'v2.1', installed: true,  poppedOut: false, updateVer: 'v2.2', color: '#6ee7b7', badge: 'Update',        icon: SVG.cam,       desc: 'Webcam lighting & live preview',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
+        { id: 'calquick',   name: 'CalQuick',   hk: 'Ctrl+Alt+K', ver: 'v1.6', installed: true,  poppedOut: false, updateVer: null,   color: '#a78bfa', badge: '8m · Design',   icon: SVG.cal,       desc: 'Month glance, quick-add & holidays',         dataDir: 'Linked: C:\\Widget\\CalQuick',   mode: 'ModuleDll' },
+        { id: 'timepulse',  name: 'TimePulse',  hk: 'Ctrl+Alt+T', ver: 'v1.0', installed: true,  poppedOut: false, updateVer: null,   color: '#fb923c', badge: '10:48 · Sprint',icon: SVG.timepulse, desc: '3 world clocks with weather & visual timer', dataDir: 'Linked: C:\\Widget\\TimePulse',  mode: 'ModuleDll' },
+        { id: 'clipvault',  name: 'ClipVault',  hk: 'Ctrl+Alt+V', ver: 'v1.0', installed: false, poppedOut: false, updateVer: null,   color: '#2dd4bf', badge: null,            icon: SVG.lumi,      desc: 'Portable clipboard history & snippets',      dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll', preExistingRunning: true, preExistingDir: 'C:\\Apps\\ClipVault' }
+      ]
+    };
+  }
+
+  function showToast(msg) {
+    const box = document.getElementById('toast-overlay');
+    if (!box) return;
+    document.getElementById('toast-msg').textContent = msg;
+    box.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+  }
+
+  function setWidgetTheme(t) { state.widgetTheme = t; state.themePref = t === 'dark' ? 'Dark' : 'Light'; render(); }
+  function setPinnedEdge(e) { state.pinnedEdge = e; state.peekTucked = false; render(); showToast(`Rail pinned to ${e} edge`); }
+  function setPeekTucked(v) { state.peekTucked = v; if (v) { state.activeTab = null; state.autoHidePeek = true; } render(); }
+  function openModal(m) { state.modal = m; renderModal(); }
+  function closeModal() { state.modal = null; renderModal(); }
+
+  function clickRailTab(id) {
+    state.peekTucked = false;
+    state.modal = null;
+    const mod = state.modules.find(m => m.id === id);
+    if (mod && mod.poppedOut) {
+      showToast(`${mod.name} is popped out — click ↙ Dock to return it`);
+      render();
+      return;
+    }
+    state.activeTab = (state.activeTab === id) ? null : id;
+    render();
+  }
+
+  function popOutModule(id) {
+    const mod = state.modules.find(m => m.id === id);
+    if (!mod || !mod.installed) return;
+    mod.poppedOut = true;
+    if (state.activeTab === id) {
+      const nextDocked = state.modules.find(m => m.installed && !m.poppedOut);
+      state.activeTab = nextDocked ? nextDocked.id : 'all';
+    }
+    render();
+    showToast(`Popped out ${mod.name} as standalone window`);
+  }
+
+  function dockBackModule(id) {
+    const mod = state.modules.find(m => m.id === id);
+    if (!mod) return;
+    mod.poppedOut = false;
+    state.activeTab = id;
+    state.peekTucked = false;
+    render();
+    showToast(`Docked ${mod.name} back into SnapDeck`);
+  }
+
+  function dockAllBack() {
+    state.modules.forEach(m => m.poppedOut = false);
+    state.activeTab = 'all';
+    render();
+    showToast('Docked all windows back into SnapDeck');
+  }
+
+  function installOrUpdateModule(id) {
+    const m = state.modules.find(x => x.id === id);
+    if (!m) return;
+    if (!m.installed) {
+      if (m.preExistingRunning) {
+        state.handoverPendingId = id;
+        state.modal = 'handover';
+        renderModal();
+        return;
+      }
+      m.installed = true;
+      showToast(`Installed signed ${m.name}.Module.dll (${m.ver})`);
+    } else if (m.updateVer) {
+      m.ver = m.updateVer; m.updateVer = null; m.badge = 'Ready';
+      showToast(`Updated ${m.name} to signed ${m.ver}`);
+    }
+    render();
+  }
+
+  function completeHandover(moveIntoDeck) {
+    const m = state.modules.find(x => x.id === state.handoverPendingId);
+    state.handoverPendingId = null;
+    state.modal = 'catalog';
+    if (!m) { render(); return; }
+    if (moveIntoDeck) {
+      m.installed = true;
+      m.preExistingRunning = false;
+      m.dataDir = `Linked: ${m.preExistingDir}`;
+      showToast(`Moved ${m.name} into SnapDeck · Linked ${m.preExistingDir}\\${m.id}-settings.json (exe untouched)`);
+    } else {
+      showToast(`Kept ${m.name}.exe running standalone`);
+    }
+    render();
+  }
+
+  function simulateLocalImport() {
+    const m = state.modules.find(x => x.id === 'clipvault');
+    if (m) { m.installed = true; m.preExistingRunning = false; m.dataDir = 'Portable: SnapDeck\\'; m.mode = 'ModuleDll'; }
+    state.modal = null;
+    state.activeTab = 'clipvault';
+    render();
+    showToast('Imported ClipVault.Module.dll into modules\\ (Docked + Pop-out ready)');
+  }
+
+  function applyScenario(name) {
+    state.trayMenuOpen = false;
+    state.modal = null;
+    state.peekTucked = false;
+    if (name === 'single') {
+      state.modules.forEach(m => m.poppedOut = false);
+      state.activeTab = 'audioroute';
+    } else if (name === 'all') {
+      state.modules.forEach(m => m.poppedOut = false);
+      state.activeTab = 'all'; state.allFilter = 'all';
+    } else if (name === 'popout') {
+      state.modules.forEach(m => m.poppedOut = (m.id === 'calquick'));
+      state.activeTab = 'audioroute';
+    } else if (name === 'collapsed') {
+      state.activeTab = null;
+    } else if (name === 'peek') {
+      state.autoHidePeek = true; state.peekTucked = true; state.activeTab = null;
+    } else if (name === 'settings') {
+      state.activeTab = 'settings';
+    }
+    render();
+  }
+
+  function resetDemo() { initState(); render(); }
+
+  function setDrawerPreset(w, h) {
+    state.drawerWidth = Math.max(340, Math.min(540, w));
+    state.drawerHeight = h;
+    if (!state.activeTab) state.activeTab = 'audioroute';
+    render();
+  }
+  function resetDrawerHeight() { if (state.drawerHeight !== null) { state.drawerHeight = null; render(); showToast('Drawer height reset to Auto-fit'); } }
+
+  // Interactive Drawer Resizing
+  let resizeSession = null;
+  function startResize(e, mode) {
+    e.preventDefault(); e.stopPropagation();
+    const card = document.getElementById('unified-drawer');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    resizeSession = { mode, startX: e.clientX, startY: e.clientY, startW: Math.round(r.width), startH: Math.round(r.height), pointerId: e.pointerId, target: e.currentTarget };
+    card.classList.add('is-resizing');
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+    window.addEventListener('pointermove', onResizeMove);
+    window.addEventListener('pointerup', onResizeEnd);
+  }
+  function onResizeMove(e) {
+    if (!resizeSession) return;
+    const { mode, startX, startY, startW, startH } = resizeSession;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if (mode === 'w') state.drawerWidth = Math.round(Math.max(340, Math.min(540, startW - dx)));
+    if (mode === 'e') state.drawerWidth = Math.round(Math.max(340, Math.min(540, startW + dx)));
+    if (mode === 's') state.drawerHeight = Math.round(Math.max(260, Math.min(480, startH + dy)));
+    applyDrawerSize();
+  }
+  function onResizeEnd() {
+    if (!resizeSession) return;
+    const card = document.getElementById('unified-drawer');
+    if (card) card.classList.remove('is-resizing');
+    try { resizeSession.target.releasePointerCapture(resizeSession.pointerId); } catch (_) {}
+    resizeSession = null;
+    window.removeEventListener('pointermove', onResizeMove);
+    window.removeEventListener('pointerup', onResizeEnd);
+  }
+  function applyDrawerSize() {
+    const drw = document.getElementById('unified-drawer');
+    if (drw) {
+      drw.style.width = `${state.drawerWidth}px`;
+      drw.style.height = state.drawerHeight !== null ? `${state.drawerHeight}px` : '';
+    }
+    const ro = document.getElementById('size-readout');
+    if (ro) {
+      ro.textContent = state.peekTucked ? 'Peek: 6 px' : (!state.activeTab ? 'Rail: 48 px' : `Rail 48 + Drawer ${state.drawerWidth} px`);
+    }
+  }
+
+  // Native Module Mini-Bodies (Docked OR Popped-Out share the exact same live UI!)
+  function renderModuleBody(id, compact = false) {
+    if (id === 'audioroute') {
+      const outs = ['Poly BT700', 'DELL U3425', 'Speakers'];
+      return `
+        <div class="rounded-[10px] p-2.5 space-y-2" style="background:var(--w-section-sys);border:1px solid var(--w-section-border);">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold" style="color:var(--w-accent);">System Default Output</span>
+            <span class="font-mono tabnums text-[11px]" style="color:var(--w-muted);">${state.audioVol}%</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${outs.map(o => {
+              const act = state.audioOut === o;
+              return `<button onclick="state.audioOut='${o}';render();" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer"
+                style="background:${act ? 'var(--w-accent)' : 'var(--w-control)'};border:1px solid ${act ? 'var(--w-accent)' : 'var(--w-control-border)'};color:${act ? 'var(--w-accent-fg)' : 'var(--w-text)'};">${o}</button>`;
+            }).join('')}
+          </div>
+          <input type="range" min="0" max="100" value="${state.audioVol}" oninput="state.audioVol=Number(this.value);render();" class="w-full accent-sky-400 cursor-pointer" />
+          ${compact ? '' : `
+            <div class="pt-1.5 space-y-1" style="border-top:1px solid var(--w-section-border);">
+              <div class="flex items-center justify-between text-[11px] px-2 py-1.5 rounded-lg" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+                <span class="font-medium">Firefox · <span style="color:var(--w-success);">Playing</span></span>
+                <span style="color:var(--w-accent);">Poly BT700 · 80%</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] px-2 py-1.5 rounded-lg" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+                <span class="font-medium">Microsoft Teams · <span style="color:var(--w-muted);">Idle</span></span>
+                <span style="color:var(--w-muted);">Follow System</span>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+    if (id === 'camtune') {
+      const presets = ['Day', 'Warm', 'Evening', 'Studio'];
+      return `
+        <div class="rounded-[10px] p-2.5 space-y-2" style="background:var(--w-section);border:1px solid var(--w-section-border);">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold" style="color:var(--w-success);">NexiGo HelloCam</span>
+            <span class="text-[11px]" style="color:var(--w-muted);">Preset: ${state.camPreset}</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1">
+            ${presets.map(p => {
+              const act = state.camPreset === p;
+              return `<button onclick="state.camPreset='${p}';render();" class="btn-semantic py-1 rounded-md text-[11px] font-medium cursor-pointer"
+                style="background:${act ? 'var(--w-accent-bg)' : 'var(--w-control)'};border:1px solid ${act ? 'var(--w-accent)' : 'var(--w-control-border)'};color:${act ? 'var(--w-accent)' : 'var(--w-text)'};">${p}</button>`;
+            }).join('')}
+          </div>
+          ${compact ? '' : `
+            <div class="space-y-1.5 pt-1 text-[11px]" style="color:var(--w-muted);">
+              <div class="flex items-center gap-2"><span class="w-16">Exposure</span><input type="range" min="-8" max="0" value="${state.camExposure}" oninput="state.camExposure=Number(this.value);render();" class="flex-1 accent-emerald-400" /><span class="w-6 text-right font-mono tabnums">${state.camExposure}</span></div>
+              <div class="flex items-center gap-2"><span class="w-16">Brightness</span><input type="range" min="0" max="100" value="54" class="flex-1 accent-sky-400" /><span class="w-6 text-right font-mono tabnums">54</span></div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+    if (id === 'calquick') {
+      const days = [28,29,30,31,1,2,3];
+      return `
+        <div class="rounded-[10px] p-2.5 space-y-2" style="background:var(--w-section-sys);border:1px solid var(--w-section-border);">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-[30px] h-[28px] rounded-[6px] overflow-hidden inline-flex flex-col shrink-0" style="background:var(--w-control);border:1px solid #facc15;">
+                <span class="h-[9px] text-[7px] font-bold flex items-center justify-center" style="background:#facc15;color:#09131c;">MON</span>
+                <span class="flex-1 text-[11px] font-bold tabnums flex items-center justify-center">29</span>
+              </span>
+              <div class="leading-none">
+                <div class="text-[13px] font-bold">December</div>
+                <div class="text-[9.5px] tabnums mt-0.5" style="color:var(--w-muted);letter-spacing:0.14em;">2026</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10.5px]">
+              <span class="inline-flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#60cdff;"></i>Outlook</span>
+              <span class="inline-flex items-center gap-1"><i class="w-1.5 h-1.5 rounded-full inline-block" style="background:#fb7185;"></i>DE</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-0.5 text-center text-[10.5px] tabnums">
+            ${['Mo','Tu','We','Th','Fr','Sa','Su'].map((w,i)=>`<span style="color:${i>=5?'var(--w-weekend)':'var(--w-muted)'};opacity:${i>=5?0.9:0.7};">${w}</span>`).join('')}
+            ${days.map((d,i) => {
+              const out = d < 10;
+              const sel = !out && d === state.calSelDay;
+              return `<button ${out?'disabled':`onclick="state.calSelDay=${d};render();"`} class="py-1 rounded-md cursor-pointer ${sel?'font-semibold':''}"
+                style="background:${sel?'var(--w-accent)':'transparent'};color:${sel?'var(--w-accent-fg)':(out?'var(--w-muted)':(i>=5?'var(--w-weekend)':'var(--w-text)'))};opacity:${out?0.35:1};">${d}</button>`;
+            }).join('')}
+          </div>
+          ${compact ? '' : `<div class="px-2.5 py-1.5 rounded-lg text-[11px]" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-muted);">Quick add Dec ${state.calSelDay}: Dentist 14:30 1h…</div>`}
+        </div>
+      `;
+    }
+    if (id === 'timepulse') {
+      const presets = ['5m Break', '15m Sprint', '25m Focus', '45m Deep'];
+      return `
+        <div class="rounded-[10px] p-2.5 space-y-2" style="background:var(--w-section);border:1px solid var(--w-section-border);">
+          <div class="grid grid-cols-3 gap-1.5 text-[10.5px]">
+            <div class="rounded-lg p-1.5" style="background:var(--w-control);border:1px solid var(--w-accent);">
+              <div class="flex justify-between"><span class="font-semibold truncate">Berlin</span><span style="color:var(--w-muted);">Loc</span></div>
+              <div class="text-[14px] font-bold tabnums leading-tight mt-0.5">12:25</div>
+              <div style="color:var(--w-muted);">☀ 2°</div>
+            </div>
+            <div class="rounded-lg p-1.5" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+              <div class="flex justify-between"><span class="font-semibold truncate">Bangkok</span><span style="color:var(--w-muted);">+6h</span></div>
+              <div class="text-[14px] font-bold tabnums leading-tight mt-0.5">18:25</div>
+              <div style="color:var(--w-muted);">☾ 31°</div>
+            </div>
+            <div class="rounded-lg p-1.5" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+              <div class="flex justify-between"><span class="font-semibold truncate">San Fran</span><span style="color:var(--w-muted);">−9h</span></div>
+              <div class="text-[14px] font-bold tabnums leading-tight mt-0.5">03:25</div>
+              <div style="color:var(--w-muted);">≡ 11°</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 pt-0.5">
+            <div class="w-14 h-14 rounded-full flex flex-col items-center justify-center shrink-0" style="border:4px solid var(--w-success);background:var(--w-success-bg);">
+              <span class="text-[12px] font-bold tabnums leading-none">10:48</span>
+              <span class="text-[9px] font-medium mt-0.5" style="color:var(--w-success);">${state.tpRunning ? 'Sprint' : 'Paused'}</span>
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-center gap-1.5">
+                <button onclick="state.tpRunning=!state.tpRunning;render();" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer" style="background:var(--w-success-bg);border:1px solid var(--w-success);color:var(--w-success);">${state.tpRunning ? '❚❚ Pause' : '▶ Start'}</button>
+                <button onclick="showToast('+1m added to TimePulse');" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);">+1m</button>
+              </div>
+              ${compact ? '' : `<div class="flex flex-wrap gap-1">${presets.map(p => `<button onclick="state.tpPreset='${p}';render();" class="btn-semantic px-1.5 py-0.5 rounded text-[10px] cursor-pointer" style="background:${state.tpPreset===p?'var(--w-accent-bg)':'var(--w-control)'};border:1px solid ${state.tpPreset===p?'var(--w-accent)':'var(--w-section-border)'};color:${state.tpPreset===p?'var(--w-accent)':'var(--w-text)'};">${p}</button>`).join('')}</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="rounded-[10px] p-2.5 space-y-1.5" style="background:var(--w-section);border:1px solid var(--w-section-border);">
+        <div class="flex items-center justify-between text-xs"><span class="font-semibold" style="color:#2dd4bf;">ClipVault · Recent Snippets</span><span class="text-[10.5px]" style="color:var(--w-muted);">3 pinned</span></div>
+        <div class="px-2 py-1 rounded text-[11px] font-mono truncate" style="background:var(--w-control);border:1px solid var(--w-section-border);">https://github.com/arpkan/snap-deck</div>
+      </div>
+    `;
+  }
+
+  function renderFluentSwitch(label, sublabel, checked, onClickExpr) {
+    return `
+      <button onclick="${onClickExpr}" class="w-full flex items-center justify-between gap-2 py-1.5 px-1 text-left cursor-pointer">
+        <div class="min-w-0">
+          <div class="text-xs font-medium" style="color:var(--w-text);">${label}</div>
+          ${sublabel ? `<div class="text-[10.5px]" style="color:var(--w-muted);">${sublabel}</div>` : ''}
+        </div>
+        <span class="fluent-switch" style="background:${checked ? 'var(--w-accent)' : 'var(--w-switch-off)'};border:1px solid ${checked ? 'var(--w-accent)' : 'var(--w-switch-border-off)'};">
+          <span class="fluent-switch-knob" style="left:${checked ? '20px' : '2px'};background:${checked ? 'var(--w-accent-fg)' : 'var(--w-switch-knob-off)'};"></span>
+        </span>
+      </button>
+    `;
+  }
+
+  function renderRail() {
+    const installed = state.modules.filter(m => m.installed);
+    const allAct = state.activeTab === 'all';
+    const setAct = state.activeTab === 'settings';
+    const activeEdgeBar = state.pinnedEdge === 'Right' ? 'right-0 rounded-l' : 'left-0 rounded-r';
+
+    const modBtns = installed.map(m => {
+      const act = state.activeTab === m.id && !m.poppedOut;
+      const dotCol = m.updateVer ? 'var(--w-warn)' : 'var(--w-success)';
+      return `
+        <button onclick="clickRailTab('${m.id}')" title="${m.name} (${m.poppedOut ? 'Popped out — click ↙ Dock on window' : m.hk})"
+          class="btn-semantic relative w-9 h-9 rounded-[9px] flex items-center justify-center cursor-pointer"
+          style="background:${act ? 'var(--w-accent-bg)' : (m.poppedOut ? 'var(--w-section)' : 'transparent')};border:1px solid ${act ? m.color : (m.poppedOut ? 'var(--w-section-border)' : 'transparent')};">
+          ${m.icon}
+          ${act ? `<span class="absolute ${activeEdgeBar} top-2 bottom-2 w-[2.5px]" style="background:${m.color};"></span>` : ''}
+          ${m.poppedOut
+            ? `<span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full text-[8px] font-bold flex items-center justify-center" style="background:var(--w-accent);color:var(--w-accent-fg);">↗</span>`
+            : `<span class="absolute bottom-0.5 right-0.5 w-[7px] h-[7px] rounded-full" style="background:${dotCol};border:1.5px solid var(--w-card);"></span>`
+          }
+        </button>
+      `;
+    }).join('');
+
+    document.getElementById('rail-buttons').innerHTML = `
+      <button onclick="clickRailTab('all')" title="All Docked View (Ctrl+Alt+D)"
+        class="btn-semantic relative w-9 h-9 rounded-[9px] flex items-center justify-center cursor-pointer"
+        style="background:${allAct ? 'var(--w-accent-bg)' : 'transparent'};border:1px solid ${allAct ? 'var(--w-accent)' : 'transparent'};">
+        ${SVG.snapdeck}
+        ${allAct ? `<span class="absolute ${activeEdgeBar} top-2 bottom-2 w-[2.5px]" style="background:var(--w-accent);"></span>` : ''}
+      </button>
+      <div class="w-6 h-px" style="background:var(--w-section-border);"></div>
+      ${modBtns}
+      <button onclick="if(!state.activeTab) state.activeTab='all'; openModal('catalog');" title="Install / Update Widget Modules"
+        class="btn-semantic w-8 h-7 rounded-lg text-sm font-semibold flex items-center justify-center cursor-pointer"
+        style="background:var(--w-section);border:1px solid var(--w-section-border);color:var(--w-muted);">+</button>
+      <div class="w-6 h-px my-0.5" style="background:var(--w-section-border);"></div>
+      <button onclick="state.pinnedTop=!state.pinnedTop;showToast(state.pinnedTop?'Pinned Always on Top':'Unpinned');render();" title="Always on Top"
+        class="btn-semantic w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
+        style="background:${state.pinnedTop ? 'var(--w-accent-bg)' : 'transparent'};border:1px solid ${state.pinnedTop ? 'var(--w-accent)' : 'transparent'};color:${state.pinnedTop ? 'var(--w-accent)' : 'var(--w-muted)'};">${SVG.pin}</button>
+      <button onclick="clickRailTab('settings')" title="SnapDeck Settings"
+        class="btn-semantic w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
+        style="background:${setAct ? 'var(--w-accent-bg)' : 'transparent'};border:1px solid ${setAct ? 'var(--w-accent)' : 'transparent'};color:${setAct ? 'var(--w-accent)' : 'var(--w-muted)'};">${SVG.gear}</button>
+      <button onclick="state.activeTab=null;state.trayMenuOpen=true;showToast('Collapsed to System Tray (Ctrl+Alt+D)');render();" title="Hide to Tray (Ctrl+Alt+D)"
+        class="btn-semantic w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
+        style="color:var(--w-muted);">${SVG.min}</button>
+    `;
+  }
+
+  function renderDrawer() {
+    const drw = document.getElementById('unified-drawer');
+    const hdr = document.getElementById('drawer-header');
+    const body = document.getElementById('drawer-body');
+    const handle = document.getElementById('drawer-outer-resize');
+
+    const open = !state.peekTucked && state.activeTab !== null;
+    drw.classList.toggle('hidden', !open);
+    drw.classList.toggle('flex', open);
+    handle.className = `resize-handle ${state.pinnedEdge === 'Right' ? 'resize-handle-w' : 'resize-handle-e'}`;
+    handle.setAttribute('onpointerdown', `startResize(event, '${state.pinnedEdge === 'Right' ? 'w' : 'e'}')`);
+    if (!open) return;
+
+    if (state.activeTab === 'all') {
+      hdr.innerHTML = `
+        <div class="flex items-center gap-2 min-w-0">
+          ${SVG.snapdeck}
+          <span class="text-[13px] font-semibold">SnapDeck · All Docked</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="openModal('catalog')" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-accent);">+ Modules</button>
+          <button onclick="state.activeTab=null;render();" title="Collapse to 48 px Rail" class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center text-xs cursor-pointer" style="color:var(--w-muted);">✕</button>
+        </div>
+      `;
+      const installed = state.modules.filter(m => m.installed).filter(m => {
+        if (state.allFilter === 'meeting') return m.id === 'audioroute' || m.id === 'camtune';
+        if (state.allFilter === 'focus') return m.id === 'calquick' || m.id === 'timepulse';
+        return true;
+      });
+      body.innerHTML = `
+        <div class="grid grid-cols-3 gap-1.5">
+          ${[{id:'all',l:'All'},{id:'meeting',l:'Meeting'},{id:'focus',l:'Focus'}].map(f => {
+            const act = state.allFilter === f.id;
+            return `<button onclick="state.allFilter='${f.id}';render();" class="btn-semantic py-1 rounded-md text-[11px] font-medium cursor-pointer"
+              style="background:${act?'var(--w-accent-bg)':'var(--w-control)'};border:1px solid ${act?'var(--w-accent)':'var(--w-control-border)'};color:${act?'var(--w-accent)':'var(--w-text)'};">${f.l}</button>`;
+          }).join('')}
+        </div>
+        <div class="space-y-2">
+          ${installed.map(m => m.poppedOut ? `
+            <div class="rounded-[10px] px-2.5 py-2 flex items-center justify-between gap-2 text-xs" style="background:var(--w-control);border:1px dashed ${m.color};">
+              <div class="flex items-center gap-2 min-w-0">${m.icon}<span class="font-semibold truncate">${m.name}</span><span class="text-[10.5px]" style="color:var(--w-muted);">Popped out</span></div>
+              <button onclick="dockBackModule('${m.id}')" class="btn-semantic px-2 py-0.5 rounded-md text-[11px] font-semibold cursor-pointer shrink-0" style="background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);">↙ Dock</button>
+            </div>
+          ` : `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between px-0.5 text-[11px]">
+                <button onclick="clickRailTab('${m.id}')" class="font-semibold cursor-pointer hover:underline" style="color:${m.color};">${m.name}</button>
+                <button onclick="popOutModule('${m.id}')" title="Pop out ${m.name} as standalone floating app" class="btn-semantic inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10.5px] cursor-pointer" style="color:var(--w-muted);">↗ Pop-out</button>
+              </div>
+              ${renderModuleBody(m.id, true)}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else if (state.activeTab === 'settings') {
+      const presets = [{v:100,l:'100% Normal'},{v:125,l:'125% Touch'},{v:145,l:'145% Large'}];
+      hdr.innerHTML = `
+        <div class="flex items-center gap-2">
+          <button onclick="state.activeTab='all';render();" class="btn-semantic px-2 py-0.5 rounded-md text-xs cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">← Back</button>
+          <span class="text-xs font-semibold tracking-wide" style="color:var(--w-muted);">SETTINGS</span>
+        </div>
+        <button onclick="state.activeTab=null;render();" class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center text-xs cursor-pointer" style="color:var(--w-muted);">✕</button>
+      `;
+      body.innerHTML = `
+        <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold" style="color:var(--w-accent);">MODULES &amp; POP-OUT</span>
+            <button onclick="openModal('catalog')" class="font-semibold cursor-pointer" style="color:var(--w-accent);">+ Catalog / Updates</button>
+          </div>
+          ${state.modules.filter(m => m.installed).map(m => `
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5 min-w-0">${m.icon}<span class="font-medium truncate">${m.name}</span><span class="text-[10.5px]" style="color:var(--w-muted);">${m.ver}</span></div>
+              <button onclick="${m.poppedOut ? `dockBackModule('${m.id}')` : `popOutModule('${m.id}')`}" class="btn-semantic px-2 py-0.5 rounded-md text-[10.5px] font-medium cursor-pointer"
+                style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-text);">${m.poppedOut ? '↙ Dock' : '↗ Pop-out'}</button>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="rounded-[9px] px-2.5 py-1.5 space-y-0.5" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+          ${renderFluentSwitch('Edge Auto-Hide Peek', 'Tuck 48 px rail to 6 px edge handle when idle', state.autoHidePeek, "state.autoHidePeek=!state.autoHidePeek;render();")}
+          <div class="h-px" style="background:var(--w-section-border);"></div>
+          ${renderFluentSwitch('Collapse on Click-Outside', 'Auto-close drawer when switching apps', state.collapseOnBlur, "state.collapseOnBlur=!state.collapseOnBlur;render();")}
+          <div class="h-px" style="background:var(--w-section-border);"></div>
+          ${renderFluentSwitch('Start with Windows', '', state.startup, "state.startup=!state.startup;render();")}
+          <div class="h-px" style="background:var(--w-section-border);"></div>
+          ${renderFluentSwitch('Global Hotkey', 'Ctrl+Alt+D show / hide (+ M/N/K routing)', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
+        </div>
+
+        <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold" style="color:var(--w-accent);">APPEARANCE</span>
+            <span style="color:var(--w-muted);">${state.themePref === 'Auto' ? (state.widgetTheme === 'light' ? 'Windows Light' : 'Windows Dark') : state.themePref}</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${['Auto','Dark','Light'].map(t => {
+              const act = state.themePref === t;
+              return `<button onclick="state.themePref='${t}';state.widgetTheme='${t==='Light'?'light':'dark'}';render();" class="btn-semantic py-1 rounded-md text-xs cursor-pointer ${act?'font-semibold':''}" style="background:${act?'var(--w-accent-bg)':'var(--w-section)'};border:1px solid ${act?'var(--w-accent)':'var(--w-section-border)'};color:${act?'var(--w-accent)':'var(--w-muted)'};">${t}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    } else {
+      const m = state.modules.find(x => x.id === state.activeTab);
+      if (!m) return;
+      hdr.innerHTML = `
+        <div class="flex items-center gap-2 min-w-0">
+          ${m.icon}
+          <span class="text-[13px] font-semibold truncate">${m.name}</span>
+          ${m.updateVer ? `<button onclick="installOrUpdateModule('${m.id}')" class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer" style="background:var(--w-warn-bg);color:var(--w-warn);border:1px solid var(--w-warn);">${m.updateVer}</button>` : ''}
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="popOutModule('${m.id}')" title="Pop out ${m.name} into an independent floating app window"
+            class="btn-semantic inline-flex items-center gap-1 px-2 h-8 rounded-lg text-[11px] font-medium cursor-pointer"
+            style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-accent);">
+            ${SVG.popout}<span>Pop-out</span>
+          </button>
+          <button onclick="state.activeTab=null;render();" title="Collapse to 48 px Rail"
+            class="btn-semantic w-8 h-8 rounded-lg flex items-center justify-center text-xs cursor-pointer"
+            style="color:var(--w-muted);">✕</button>
+        </div>
+      `;
+      body.innerHTML = renderModuleBody(m.id, false);
+    }
+  }
+
+  function renderPopouts() {
+    const area = document.getElementById('popout-desktop-area');
+    const popped = state.modules.filter(m => m.installed && m.poppedOut);
+    if (!popped.length) {
+      area.innerHTML = `
+        <div class="w-full h-[260px] rounded-xl border border-dashed flex flex-col items-center justify-center gap-2 p-4 text-center text-xs"
+          style="border-color:var(--w-section-border);color:var(--w-muted);">
+          <span class="font-semibold" style="color:var(--w-text);">Free Desktop Area</span>
+          <span>Click <strong style="color:var(--w-accent);">↗ Pop-out</strong> on any docked widget to float it here as an independent app window!</span>
+        </div>
+      `;
+      return;
+    }
+    area.innerHTML = popped.map(m => `
+      <div class="win-card rounded-[14px] p-3 w-full max-w-[300px] space-y-2 pop-up" style="border-color:${m.color};">
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            ${m.icon}
+            <span class="text-[13px] font-semibold truncate">${m.name}</span>
+            <span class="text-[9.5px] px-1.5 py-0.5 rounded-full" style="background:var(--w-section);color:var(--w-muted);">Floating</span>
+          </div>
+          <button onclick="dockBackModule('${m.id}')" title="Dock ${m.name} back into SnapDeck"
+            class="btn-semantic inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] font-semibold cursor-pointer shrink-0"
+            style="background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);">
+            ${SVG.dock}<span>Dock</span>
+          </button>
+        </div>
+        ${renderModuleBody(m.id, false)}
+      </div>
+    `).join('');
+  }
+
+  function renderModal() {
+    const host = document.getElementById('modal-overlay');
+    if (!host) return;
+    host.classList.toggle('hidden', !state.modal);
+    if (!state.modal) { host.innerHTML = ''; return; }
+
+    if (state.modal === 'handover') {
+      const m = state.modules.find(x => x.id === state.handoverPendingId) || state.modules[3];
+      host.innerHTML = `
+        <div class="w-full rounded-[12px] p-3 space-y-2.5 shadow-2xl pop-up text-xs" style="background:var(--w-popover);border:1px solid var(--w-warn);">
+          <div class="flex items-center justify-between pb-1.5" style="border-bottom:1px solid var(--w-section-border);">
+            <span class="font-semibold" style="color:var(--w-warn);">Pre-Existing Standalone App Detected</span>
+            <button onclick="state.modal='catalog';renderModal();" class="btn-semantic w-5 h-5 rounded flex items-center justify-center cursor-pointer" style="color:var(--w-muted);">✕</button>
+          </div>
+          <p class="leading-relaxed" style="color:var(--w-text);">
+            <strong>${m.name}.exe</strong> is already running standalone in <code>${m.preExistingDir}</code>.
+          </p>
+          <div class="rounded-lg p-2 space-y-1 text-[11px]" style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-muted);">
+            <div>• Original <code>${m.name}.exe</code> stays untouched (never moved or deleted)</div>
+            <div>• Links directly to <code>${m.preExistingDir}\\${m.id}-settings.json</code> (single source of truth)</div>
+            <div>• Closes standalone instance &amp; disables duplicate auto-start</div>
+          </div>
+          <div class="flex items-center justify-end gap-1.5 pt-1">
+            <button onclick="completeHandover(false)" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">Keep Standalone</button>
+            <button onclick="completeHandover(true)" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer" style="background:var(--w-accent);color:var(--w-accent-fg);">Move into SnapDeck</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (state.modal === 'import') {
+      host.innerHTML = `
+        <div class="w-full rounded-[12px] p-3 space-y-2.5 shadow-2xl pop-up text-xs" style="background:var(--w-popover);border:1px solid var(--w-card-border);">
+          <div class="flex items-center justify-between pb-1.5" style="border-bottom:1px solid var(--w-section-border);">
+            <span class="font-semibold" style="color:var(--w-text);">Import Local .Module.dll</span>
+            <button onclick="state.modal='catalog';renderModal();" class="btn-semantic w-5 h-5 rounded flex items-center justify-center cursor-pointer" style="color:var(--w-muted);">←</button>
+          </div>
+          <p class="text-[11px]" style="color:var(--w-muted);">For offline or local dev builds — SnapDeck loads native <code>*.Module.dll</code> plugins only so every rail item is 100% dockable &amp; pop-out ready:</p>
+          <button onclick="simulateLocalImport()" class="w-full text-left p-2.5 rounded-lg cursor-pointer transition" style="background:var(--w-control);border:1px solid var(--w-accent);">
+            <div class="font-semibold" style="color:var(--w-accent);">Browse for *.Module.dll…</div>
+            <div class="text-[10.5px]" style="color:var(--w-muted);">Copies into modules\\ · Verifies ContractApiVersion = 1</div>
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    host.innerHTML = `
+      <div class="w-full rounded-[12px] p-3 space-y-2.5 shadow-2xl pop-up text-xs" style="background:var(--w-popover);border:1px solid var(--w-card-border);">
+        <div class="flex items-center justify-between pb-1.5" style="border-bottom:1px solid var(--w-section-border);">
+          <div>
+            <div class="font-semibold" style="color:var(--w-text);">Module Catalog &amp; Signed Updates</div>
+            <div class="text-[10px]" style="color:var(--w-muted);">catalog.json → GitHub releases/latest · Native .Module.dll only</div>
+          </div>
+          <button onclick="closeModal()" class="btn-semantic w-5 h-5 rounded flex items-center justify-center cursor-pointer" style="color:var(--w-muted);">✕</button>
+        </div>
+        <div class="space-y-1.5">
+          ${state.modules.map(m => `
+            <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+              <div class="flex items-center gap-2 min-w-0">
+                ${m.icon}
+                <div class="min-w-0">
+                  <div class="font-semibold truncate flex items-center gap-1.5">
+                    <span>${m.name}</span>
+                    ${m.installed ? `<span class="text-[9.5px] font-normal px-1.5 py-0.2 rounded" style="background:var(--w-section);color:var(--w-muted);">${m.dataDir}</span>` : ''}
+                  </div>
+                  <div class="text-[10.5px] truncate" style="color:var(--w-muted);">${m.desc}</div>
+                </div>
+              </div>
+              ${!m.installed
+                ? `<button onclick="installOrUpdateModule('${m.id}')" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer shrink-0" style="background:var(--w-accent);color:var(--w-accent-fg);">+ Install</button>`
+                : m.updateVer
+                  ? `<button onclick="installOrUpdateModule('${m.id}')" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer shrink-0" style="background:var(--w-warn-bg);border:1px solid var(--w-warn);color:var(--w-warn);">Update ${m.updateVer}</button>`
+                  : `<span class="text-[10.5px] px-2 shrink-0" style="color:var(--w-success);">✓ ${m.ver}</span>`
+              }
+            </div>
+          `).join('')}
+        </div>
+        <div class="pt-1.5 flex items-center justify-between gap-2" style="border-top:1px solid var(--w-section-border);">
+          <button onclick="openModal('import')" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-accent);">+ Import local .Module.dll…</button>
+          <span class="text-[10px]" style="color:var(--w-muted);">100% Portable</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleTrayMenu() { state.trayMenuOpen = !state.trayMenuOpen; render(); }
+
+  function renderTray() {
+    const updates = state.modules.filter(m => m.installed && m.updateVer).length;
+    const poppedCount = state.modules.filter(m => m.installed && m.poppedOut).length;
+    document.getElementById('tray-update-dot').classList.toggle('hidden', updates === 0);
+    document.getElementById('tray-status-note').textContent = poppedCount ? `· ${poppedCount} popped out` : (updates ? `· ${updates} module update` : '· 1 tray icon for whole suite');
+    const menu = document.getElementById('tray-menu');
+    menu.classList.toggle('hidden', !state.trayMenuOpen);
+    if (!state.trayMenuOpen) return;
+    menu.innerHTML = `
+      <button onclick="state.trayMenuOpen=false;state.peekTucked=false;state.activeTab='all';render();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] font-semibold cursor-pointer">Open All Docked (Ctrl+Alt+D)</button>
+      <div class="h-px bg-[var(--border)] my-1"></div>
+      ${state.modules.filter(m => m.installed).map(m => `
+        <button onclick="state.trayMenuOpen=false;clickRailTab('${m.id}');" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] cursor-pointer flex justify-between">
+          <span>${m.name}</span><span class="text-[var(--muted-foreground)]">${m.poppedOut ? '↗ Popped' : m.hk}</span>
+        </button>
+      `).join('')}
+      ${poppedCount ? `<button onclick="state.trayMenuOpen=false;dockAllBack();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] text-[var(--primary)] font-medium cursor-pointer">↙ Dock All Popped-Out Windows</button>` : ''}
+      <div class="h-px bg-[var(--border)] my-1"></div>
+      <button onclick="state.trayMenuOpen=false;if(!state.activeTab)state.activeTab='all';openModal('catalog');" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] cursor-pointer">Module Catalog &amp; Updates</button>
+      <button onclick="state.trayMenuOpen=false;showToast('Quit SnapDeck');" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] text-[var(--error)] font-medium cursor-pointer">Exit SnapDeck</button>
+    `;
+  }
+
+  function renderCallouts() {
+    document.getElementById('callout-list').innerHTML = CALLOUTS.map(c => {
+      const act = state.activeCallout === c.id;
+      return `
+        <button onclick="state.activeCallout='${c.id}';CALLOUTS.find(x=>x.id==='${c.id}').action();renderCallouts();"
+          class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${act ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--border)] bg-transparent hover:bg-[var(--content)]'}">
+          <div class="flex items-center justify-between gap-2 mb-0.5">
+            <span class="text-xs font-semibold text-[var(--foreground)]">${c.title}</span>
+            <span class="px-1.5 py-0.5 rounded text-xs font-medium shrink-0 bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]">${c.tag}</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${c.desc}</p>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function render() {
+    const dBtn = document.getElementById('theme-dark');
+    const lBtn = document.getElementById('theme-light');
+    dBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${state.widgetTheme === 'dark' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+    lBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${state.widgetTheme === 'light' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+
+    document.querySelectorAll('.edge-btn').forEach(b => {
+      const act = b.dataset.edge === state.pinnedEdge;
+      b.style.borderColor = act ? 'var(--primary)' : '';
+      b.style.color = act ? 'var(--primary)' : '';
+    });
+
+    const shell = document.getElementById('win-shell');
+    const assembly = document.getElementById('rail-assembly');
+    shell.setAttribute('data-widget-theme', state.widgetTheme);
+    shell.style.flexDirection = state.pinnedEdge === 'Right' ? 'row' : 'row-reverse';
+    assembly.style.flexDirection = state.pinnedEdge === 'Right' ? 'row' : 'row-reverse';
+
+    const rail = document.getElementById('edge-rail');
+    const peek = document.getElementById('peek-handle');
+    rail.classList.toggle('hidden', state.peekTucked);
+    rail.classList.toggle('flex', !state.peekTucked);
+    peek.classList.toggle('hidden', !state.peekTucked);
+    peek.classList.toggle('flex', state.peekTucked);
+
+    const anyPopped = state.modules.some(m => m.installed && m.poppedOut);
+    document.querySelectorAll('.scenario-btn').forEach(btn => {
+      const s = btn.dataset.scenario;
+      const match = (s === 'single' && state.activeTab === 'audioroute' && !anyPopped)
+        || (s === 'all' && state.activeTab === 'all' && !anyPopped)
+        || (s === 'popout' && anyPopped)
+        || (s === 'collapsed' && !state.activeTab && !state.peekTucked)
+        || (s === 'peek' && state.peekTucked)
+        || (s === 'settings' && state.activeTab === 'settings');
+      btn.className = match
+        ? 'scenario-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] transition cursor-pointer'
+        : 'scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer';
+    });
+
+    renderRail();
+    renderDrawer();
+    renderPopouts();
+    renderModal();
+    renderTray();
+    renderCallouts();
+    applyDrawerSize();
+  }
+
+  initState();
+  render();
+</script>
+</body>
+</html>

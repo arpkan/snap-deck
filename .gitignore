@@ -1,0 +1,17 @@
+bin/
+obj/
+dist/
+modules/
+*.exe
+*.pdb
+*.dll
+*.bak*
+snapdeck-settings.json
+*-settings.json
+*-cache.json
+*-tokens.bin
+*-imports/
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini

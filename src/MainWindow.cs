@@ -1436,10 +1436,12 @@ namespace SnapDeck
             int targetIdx = _railReorderTargetIndex;
             CancelRailReorder();
 
-            if (wasDragging && targetIdx >= 0)
+            if (wasDragging)
             {
+                _suppressNextRailClick = false;
                 e.Handled = true;
-                ReorderModuleToIndex(mod, targetIdx);
+                if (targetIdx >= 0)
+                    ReorderModuleToIndex(mod, targetIdx);
             }
         }
 
@@ -1448,7 +1450,9 @@ namespace SnapDeck
             if (_railReorderSourceBtn != null)
             {
                 _railReorderSourceBtn.Opacity = 1.0;
-                if (_railReorderSourceBtn.IsMouseCaptured) _railReorderSourceBtn.ReleaseMouseCapture();
+                // Only release capture if our reorder drag actually started; never steal ButtonBase's own click capture!
+                if (_railReorderDragging && _railReorderSourceBtn.IsMouseCaptured)
+                    _railReorderSourceBtn.ReleaseMouseCapture();
             }
             _railModulesPanel.Children.Remove(_railDropIndicator);
             _railDropIndicator.Visibility = Visibility.Collapsed;
@@ -3527,6 +3531,23 @@ namespace SnapDeck
                 {
                     var cqSet = cq.EnsureSettingsView();
                     Check(cqSet is Grid g && g.Children.Count >= 2, "SD-04: CalQuick embedded Settings hosts its own modal overlay scrim");
+                }
+
+                // Verify normal click on rail module icon opens that module (regression test for CancelRailReorder capture bug)
+                if (_modules.Count >= 1)
+                {
+                    CollapseDrawer();
+                    UpdateLayout();
+                    if (_railModuleControls.TryGetValue(_modules[0].Id, out var firstRailCtrl))
+                    {
+                        var peer = new System.Windows.Automation.Peers.ButtonAutomationPeer(firstRailCtrl.Btn);
+                        var inv = peer.GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke) as System.Windows.Automation.Provider.IInvokeProvider;
+                        inv?.Invoke();
+                        Dispatcher.Invoke(() => { }, DispatcherPriority.Input);
+                        UpdateLayout();
+                    }
+                    Check(IsDrawerVisible && string.Equals(_settings.ActiveRailTab, _modules[0].Id, StringComparison.OrdinalIgnoreCase),
+                        $"Clicking rail icon for {_modules[0].DisplayName} opens its docked view");
                 }
 
                 // Verify module arranging & A-Z sorting

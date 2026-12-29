@@ -12,7 +12,7 @@
     <RootNamespace>SnapDeck</RootNamespace>
     <AssemblyTitle>SnapDeck</AssemblyTitle>
     <Product>SnapDeck</Product>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Description>Lightweight native Windows 11 pinned 48 px edge icon rail, unified dashboard drawer, and pop-out host for the SnapDeck widget suite.</Description>
     <ApplicationIcon>assets\snapdeck.ico</ApplicationIcon>
     <RuntimeIdentifiers>win-arm64;win-x64</RuntimeIdentifiers>

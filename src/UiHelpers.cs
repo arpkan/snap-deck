@@ -395,8 +395,60 @@ namespace SnapDeck
       </ControlTemplate>
     </Setter.Value>
   </Setter>
+  <Style.Triggers>
+    <Trigger Property='Orientation' Value='Horizontal'>
+      <Setter Property='Width' Value='Auto'/>
+      <Setter Property='MinWidth' Value='0'/>
+      <Setter Property='Height' Value='8'/>
+      <Setter Property='MinHeight' Value='8'/>
+      <Setter Property='Template'>
+        <Setter.Value>
+          <ControlTemplate TargetType='ScrollBar'>
+            <Grid Background='Transparent'>
+              <Track x:Name='PART_Track' IsDirectionReversed='False'>
+                <Track.Thumb>
+                  <Thumb>
+                    <Thumb.Template>
+                      <ControlTemplate TargetType='Thumb'>
+                        <Border x:Name='ThumbBd' CornerRadius='3.5' Margin='2,1,2,1'
+                                Background='{DynamicResource BrushScrollThumb}'/>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property='IsMouseOver' Value='True'>
+                            <Setter TargetName='ThumbBd' Property='Background' Value='{DynamicResource BrushScrollThumbHover}'/>
+                          </Trigger>
+                          <Trigger Property='IsDragging' Value='True'>
+                            <Setter TargetName='ThumbBd' Property='Background' Value='{DynamicResource BrushScrollThumbDrag}'/>
+                          </Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Trigger>
+  </Style.Triggers>
 </Style>";
             return (Style)System.Windows.Markup.XamlReader.Parse(xaml);
+        }
+
+        /// <summary>
+        /// Registers the slim Fluent ScrollBar style globally on both the host Window and
+        /// Application.Current.Resources so every ScrollViewer inside SnapDeck and every
+        /// dynamically hosted *.Module.dll (AudioRoute, CamTune, CalQuick, TimePulse) uses
+        /// the exact matching Dark/Light themed scrollbar instead of the classic Windows bar.
+        /// </summary>
+        public static void ApplyGlobalSlimScrollBarStyle(Window window)
+        {
+            var style = CreateSlimScrollBarStyle();
+            window.Resources[typeof(ScrollBar)] = style;
+            if (Application.Current != null)
+            {
+                Application.Current.Resources[typeof(ScrollBar)] = style;
+            }
         }
 
         public static ScrollViewer CreateSlimScrollViewer()

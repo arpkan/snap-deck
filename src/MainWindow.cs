@@ -472,6 +472,7 @@ namespace SnapDeck
             };
             Closing += OnWindowClosing;
 
+            UiHelpers.ApplyGlobalSlimScrollBarStyle(this);
             ApplyTheme(_isLightTheme);
             RebuildHorizontalOrder();
             DiscoverAndLoadAllModules();

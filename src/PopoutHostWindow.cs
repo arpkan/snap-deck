@@ -336,6 +336,7 @@ namespace SnapDeck
             _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(2300) };
             _toastTimer.Tick += (_, _) => HideToast();
 
+            UiHelpers.ApplyGlobalSlimScrollBarStyle(this);
             ThemePalette.ApplyToResources(Resources, isLightTheme);
             AttachViews();
             UpdateBadge(instance.Badge);

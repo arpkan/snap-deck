@@ -60,9 +60,6 @@ namespace SnapDeck
 
         // Dragging state for rail
         private bool _isDraggingRail;
-        private Point _dragStartScreen;
-        private int _dragStartWinX;
-        private int _dragStartWinY;
 
         // UI Elements
         private readonly Grid _rootGrid;
@@ -168,13 +165,13 @@ namespace SnapDeck
             // 2. Permanent 48 px Pinned Edge Icon Rail
             var railStack = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(0, 6, 0, 6) };
 
-            // Top drag grip
+            // Top drag grip (22 DIP tall for easy grabbing)
             var gripBorder = new Border
             {
-                Height = 16,
+                Height = 22,
                 Background = Brushes.Transparent,
                 Cursor = Cursors.SizeAll,
-                ToolTip = "Drag to reposition SnapDeck (snaps to Left/Right monitor edge)"
+                ToolTip = "Drag to move SnapDeck (snaps to Left/Right monitor edge)"
             };
             var gripDots = new StackPanel
             {
@@ -184,14 +181,11 @@ namespace SnapDeck
             };
             for (int i = 0; i < 3; i++)
             {
-                var dot = new Ellipse { Width = 3, Height = 3, Margin = new Thickness(1.5, 0, 1.5, 0), Opacity = 0.55 };
+                var dot = new Ellipse { Width = 3.5, Height = 3.5, Margin = new Thickness(1.5, 0, 1.5, 0), Opacity = 0.65 };
                 dot.SetResourceReference(Shape.FillProperty, "BrushTextSecondary");
                 gripDots.Children.Add(dot);
             }
             gripBorder.Child = gripDots;
-            gripBorder.MouseLeftButtonDown += OnRailGripMouseDown;
-            gripBorder.MouseMove += OnRailGripMouseMove;
-            gripBorder.MouseLeftButtonUp += OnRailGripMouseUp;
             railStack.Children.Add(gripBorder);
 
             // All Docked button
@@ -255,6 +249,7 @@ namespace SnapDeck
             };
             _railBorder.SetResourceReference(Border.BackgroundProperty, "BrushCardBg");
             _railBorder.SetResourceReference(Border.BorderBrushProperty, "BrushCardBorder");
+            _railBorder.MouseLeftButtonDown += OnWindowDragSurfaceMouseDown;
 
             // 3. Optional Secondary Sidecar Drawer (300 DIP)
             _sideDrawerContent = new ContentControl { Focusable = false };
@@ -277,7 +272,14 @@ namespace SnapDeck
             _drawerContentGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Header
             _drawerContentGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Body
 
-            _drawerHeaderGrid = new Grid { Height = 44, Margin = new Thickness(14, 6, 10, 2) };
+            _drawerHeaderGrid = new Grid
+            {
+                Height = 44,
+                Margin = new Thickness(14, 6, 10, 2),
+                Background = Brushes.Transparent,
+                Cursor = Cursors.SizeAll
+            };
+            _drawerHeaderGrid.MouseLeftButtonDown += OnWindowDragSurfaceMouseDown;
             _drawerHeaderGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             _drawerHeaderGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
@@ -376,7 +378,7 @@ namespace SnapDeck
             _drawerResizeEdgeThumb.DragDelta += OnDrawerEdgeResizeDelta;
             _drawerResizeEdgeThumb.DragCompleted += (_, _) => SaveSettings();
             Panel.SetZIndex(_drawerResizeEdgeThumb, 25);
-            Grid.SetRowSpan(_drawerResizeEdgeThumb, 2);
+            Grid.SetRow(_drawerResizeEdgeThumb, 1);
 
             _drawerResizeBottomThumb = new Thumb
             {
@@ -390,7 +392,7 @@ namespace SnapDeck
             _drawerResizeBottomThumb.DragDelta += OnDrawerBottomResizeDelta;
             _drawerResizeBottomThumb.DragCompleted += (_, _) => SaveSettings();
             Panel.SetZIndex(_drawerResizeBottomThumb, 25);
-            Grid.SetRowSpan(_drawerResizeBottomThumb, 2);
+            Grid.SetRow(_drawerResizeBottomThumb, 1);
 
             _drawerContentGrid.Children.Add(_drawerResizeEdgeThumb);
             _drawerContentGrid.Children.Add(_drawerResizeBottomThumb);
@@ -2634,75 +2636,79 @@ namespace SnapDeck
 
         #region Dragging, Magnetic Edge Snap & Drawer Resizing
 
-        private void OnRailGripMouseDown(object sender, MouseButtonEventArgs e)
+        private static bool IsInteractiveDragExclusion(DependencyObject? source, DependencyObject boundary)
+        {
+            DependencyObject? cur = source;
+            while (cur != null && cur != boundary)
+            {
+                if (cur is ButtonBase || cur is TextBoxBase || cur is Slider || cur is Thumb)
+                    return true;
+                if (cur is Border b && b.Cursor == Cursors.Hand)
+                    return true;
+                cur = VisualTreeHelper.GetParent(cur);
+            }
+            return false;
+        }
+
+        private void OnWindowDragSurfaceMouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.LeftButton != MouseButtonState.Pressed) return;
+            if (sender is DependencyObject boundary && IsInteractiveDragExclusion(e.OriginalSource as DependencyObject, boundary))
+                return;
+
+            _isDraggingRail = true;
+            _peekCollapseTimer.Stop();
+            try
+            {
+                DragMove();
+            }
+            catch { }
+            finally
+            {
+                _isDraggingRail = false;
+                FinishDragSnapAndPersist();
+            }
+            e.Handled = true;
+        }
+
+        private void FinishDragSnapAndPersist()
+        {
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
             if (hwnd == IntPtr.Zero || !UiHelpers.GetWindowRect(hwnd, out var r)) return;
-            UiHelpers.GetCursorPos(out var pt);
-            _dragStartScreen = new Point(pt.X, pt.Y);
-            _dragStartWinX = r.Left;
-            _dragStartWinY = r.Top;
-            _isDraggingRail = true;
-            ((UIElement)sender).CaptureMouse();
-        }
 
-        private void OnRailGripMouseMove(object sender, MouseEventArgs e)
-        {
-            if (!_isDraggingRail) return;
-            UiHelpers.GetCursorPos(out var pt);
-            int nx = _dragStartWinX + (pt.X - (int)_dragStartScreen.X);
-            int ny = _dragStartWinY + (pt.Y - (int)_dragStartScreen.Y);
-            UiHelpers.MoveWindowAtomicPx(this, nx, ny);
-        }
+            var mi = UiHelpers.GetMonitorInfoForWindow(this);
+            var dpi = UiHelpers.GetWindowDpi(this);
+            int padPx = (int)Math.Round(ShadowPad * _uiScale * dpi.DpiScaleX);
+            int snapPx = (int)Math.Round(EdgeSnapThresholdDip * _uiScale * dpi.DpiScaleX);
 
-        private void OnRailGripMouseUp(object sender, MouseButtonEventArgs e)
-        {
-            if (!_isDraggingRail) return;
-            _isDraggingRail = false;
-            ((UIElement)sender).ReleaseMouseCapture();
+            int visualLeft = r.Left + padPx;
+            int visualRight = r.Right - padPx;
+            int targetX = r.Left;
+            string newEdge = _settings.PinnedEdge;
 
-            IntPtr hwnd = new WindowInteropHelper(this).Handle;
-            if (hwnd != IntPtr.Zero && UiHelpers.GetWindowRect(hwnd, out var r))
+            if (Math.Abs(mi.rcWork.Right - visualRight) <= snapPx)
             {
-                var mi = UiHelpers.GetMonitorInfoForWindow(this);
-                var dpi = UiHelpers.GetWindowDpi(this);
-                int padPx = (int)Math.Round(ShadowPad * _uiScale * dpi.DpiScaleX);
-                int snapPx = (int)Math.Round(EdgeSnapThresholdDip * _uiScale * dpi.DpiScaleX);
-
-                int visualLeft = r.Left + padPx;
-                int visualRight = r.Right - padPx;
-                int targetX = r.Left;
-                string newEdge = _settings.PinnedEdge;
-
-                if (Math.Abs(mi.rcWork.Right - visualRight) <= snapPx ||
-                    (visualRight > (mi.rcWork.Left + mi.rcWork.Right) / 2 && Math.Abs(visualLeft - mi.rcWork.Left) > snapPx))
-                {
-                    if (Math.Abs(mi.rcWork.Right - visualRight) <= snapPx)
-                    {
-                        targetX = mi.rcWork.Right - (r.Width - padPx);
-                        newEdge = "Right";
-                    }
-                }
-                if (Math.Abs(visualLeft - mi.rcWork.Left) <= snapPx)
-                {
-                    targetX = mi.rcWork.Left - padPx;
-                    newEdge = "Left";
-                }
-
-                int targetY = Math.Clamp(r.Top, mi.rcWork.Top - padPx, Math.Max(mi.rcWork.Top - padPx, mi.rcWork.Bottom - 200));
-                UiHelpers.MoveWindowAtomicPx(this, targetX, targetY);
-
-                if (!string.Equals(newEdge, _settings.PinnedEdge, StringComparison.OrdinalIgnoreCase))
-                {
-                    _settings.PinnedEdge = newEdge;
-                    RebuildHorizontalOrder();
-                }
-
-                PersistRailAnchorFromCurrentRect();
-                ApplyScaleForCurrentMonitor();
-                SaveSettings();
+                targetX = mi.rcWork.Right - (r.Width - padPx);
+                newEdge = "Right";
             }
+            else if (Math.Abs(visualLeft - mi.rcWork.Left) <= snapPx)
+            {
+                targetX = mi.rcWork.Left - padPx;
+                newEdge = "Left";
+            }
+
+            int targetY = Math.Clamp(r.Top, mi.rcWork.Top - padPx, Math.Max(mi.rcWork.Top - padPx, mi.rcWork.Bottom - 200));
+            UiHelpers.MoveWindowAtomicPx(this, targetX, targetY);
+
+            if (!string.Equals(newEdge, _settings.PinnedEdge, StringComparison.OrdinalIgnoreCase))
+            {
+                _settings.PinnedEdge = newEdge;
+                RebuildHorizontalOrder();
+            }
+
+            PersistRailAnchorFromCurrentRect();
+            ApplyScaleForCurrentMonitor();
+            SaveSettings();
         }
 
         private void OnDrawerEdgeResizeDelta(object sender, DragDeltaEventArgs e)

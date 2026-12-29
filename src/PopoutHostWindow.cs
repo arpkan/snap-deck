@@ -56,10 +56,6 @@ namespace SnapDeck
         private bool _sideDrawerOnLeft = true;
         private bool _settingsOpen;
         private bool _suppressDockOnClose;
-        private bool _isDragging;
-        private Point _dragStartScreen;
-        private int _dragStartWinX;
-        private int _dragStartWinY;
 
         public LoadedModuleInstance ModuleInstance => _instance;
 
@@ -634,31 +630,13 @@ namespace SnapDeck
                 }
             }
 
-            IntPtr hwnd = new WindowInteropHelper(this).Handle;
-            if (hwnd == IntPtr.Zero || !UiHelpers.GetWindowRect(hwnd, out var r)) return;
-            UiHelpers.GetCursorPos(out var pt);
-            _dragStartScreen = new Point(pt.X, pt.Y);
-            _dragStartWinX = r.Left;
-            _dragStartWinY = r.Top;
-            _isDragging = true;
-            ((UIElement)sender).CaptureMouse();
-        }
-
-        private void OnHeaderMouseMove(object sender, MouseEventArgs e)
-        {
-            if (!_isDragging) return;
-            UiHelpers.GetCursorPos(out var pt);
-            int nx = _dragStartWinX + (pt.X - (int)_dragStartScreen.X);
-            int ny = _dragStartWinY + (pt.Y - (int)_dragStartScreen.Y);
-            UiHelpers.MoveWindowAtomicPx(this, nx, ny);
-        }
-
-        private void OnHeaderMouseUp(object sender, MouseButtonEventArgs e)
-        {
-            if (!_isDragging) return;
-            _isDragging = false;
-            ((UIElement)sender).ReleaseMouseCapture();
+            try { DragMove(); } catch { }
             PersistBounds();
+            e.Handled = true;
         }
+
+        private void OnHeaderMouseMove(object sender, MouseEventArgs e) { }
+
+        private void OnHeaderMouseUp(object sender, MouseButtonEventArgs e) { }
     }
 }

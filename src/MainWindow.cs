@@ -70,16 +70,15 @@ namespace SnapDeck
             new Dictionary<string, (Ellipse, Button)>(StringComparer.OrdinalIgnoreCase);
         private int _appliedDrawerLeftShiftPx;
 
-        // Dragging state for rail & module icon reordering
+        // Dragging state for rail & live swap-as-you-drag module icon reordering
         private bool _isDraggingRail;
         private bool _isRestoringPosition;
         private LoadedModuleInstance? _railReorderMod;
         private Button? _railReorderSourceBtn;
         private Point _railReorderStartPt;
         private bool _railReorderDragging;
+        private bool _railReorderChanged;
         private bool _suppressNextRailClick;
-        private int _railReorderTargetIndex = -1;
-        private readonly Border _railDropIndicator;
 
         // UI Elements
         private readonly Grid _rootGrid;
@@ -218,16 +217,8 @@ namespace SnapDeck
 
             railStack.Children.Add(CreateRailSeparator());
 
-            // Installed module icons stack + drag-reorder drop indicator
+            // Installed module icons stack (supports live drag-to-reorder)
             _railModulesPanel = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(0, 2, 0, 2) };
-            _railDropIndicator = new Border
-            {
-                Height = 2.5,
-                CornerRadius = new CornerRadius(1.25),
-                Margin = new Thickness(7, 1, 7, 1),
-                Visibility = Visibility.Collapsed
-            };
-            _railDropIndicator.SetResourceReference(Border.BackgroundProperty, "BrushAccent");
             railStack.Children.Add(_railModulesPanel);
 
             // + Catalog & Updates button with optional update dot
@@ -1301,6 +1292,7 @@ namespace SnapDeck
             if (!string.IsNullOrWhiteSpace(mod.DefaultHotkey)) tip += $" ({mod.DefaultHotkey})";
             if (mod.IsPoppedOut) tip += " • Popped Out";
             if (!string.IsNullOrWhiteSpace(mod.Badge.Tooltip)) tip += $"\n{mod.Badge.Tooltip}";
+            tip += "\nDrag up/down to reorder";
             return tip;
         }
 
@@ -1376,7 +1368,7 @@ namespace SnapDeck
             _railReorderSourceBtn = btn;
             _railReorderStartPt = e.GetPosition(_railModulesPanel);
             _railReorderDragging = false;
-            _railReorderTargetIndex = -1;
+            _railReorderChanged = false;
         }
 
         private void OnRailModulePreviewMouseMove(MouseEventArgs e)
@@ -1384,95 +1376,72 @@ namespace SnapDeck
             if (_railReorderMod == null || _railReorderSourceBtn == null) return;
             if (e.LeftButton != MouseButtonState.Pressed)
             {
-                CancelRailReorder();
+                FinishRailReorder(commit: _railReorderChanged);
                 return;
             }
 
             Point pos = e.GetPosition(_railModulesPanel);
             if (!_railReorderDragging)
             {
-                if (Math.Abs(pos.Y - _railReorderStartPt.Y) < 6.0) return;
+                if (Math.Abs(pos.Y - _railReorderStartPt.Y) < 4.0) return;
                 _railReorderDragging = true;
                 _suppressNextRailClick = true;
-                _railReorderSourceBtn.Opacity = 0.5;
-                _railReorderSourceBtn.CaptureMouse();
+                _railReorderSourceBtn.Opacity = 0.82;
+                _railReorderSourceBtn.Cursor = Cursors.SizeNS;
+                _railReorderSourceBtn.BorderThickness = new Thickness(1.5);
+                _railReorderSourceBtn.SetResourceReference(Control.BorderBrushProperty, "BrushAccent");
+                if (!_railReorderSourceBtn.IsMouseCaptured) _railReorderSourceBtn.CaptureMouse();
             }
 
-            // Determine insertion index based on vertical position within _railModulesPanel
-            int btnCount = _modules.Count;
-            int targetIdx = btnCount;
-            int visualSlot = 0;
-            foreach (UIElement child in _railModulesPanel.Children)
-            {
-                if (ReferenceEquals(child, _railDropIndicator)) continue;
-                if (child is FrameworkElement fe)
-                {
-                    Point topLeft = fe.TranslatePoint(new Point(0, 0), _railModulesPanel);
-                    double midY = topLeft.Y + fe.ActualHeight / 2.0;
-                    if (pos.Y < midY)
-                    {
-                        targetIdx = visualSlot;
-                        break;
-                    }
-                }
-                visualSlot++;
-            }
+            // Live swap-as-you-drag: move the existing Button in-place so capture never breaks
+            double slotH = Math.Max(34.0, _railReorderSourceBtn.ActualHeight + 4.0);
+            int curIdx = _modules.IndexOf(_railReorderMod);
+            int targetIdx = Math.Clamp((int)Math.Floor(pos.Y / slotH), 0, _modules.Count - 1);
 
-            if (targetIdx != _railReorderTargetIndex)
+            if (curIdx >= 0 && targetIdx != curIdx)
             {
-                _railReorderTargetIndex = targetIdx;
-                _railModulesPanel.Children.Remove(_railDropIndicator);
-                int clamped = Math.Clamp(targetIdx, 0, _railModulesPanel.Children.Count);
-                _railDropIndicator.Visibility = Visibility.Visible;
-                _railModulesPanel.Children.Insert(clamped, _railDropIndicator);
+                _modules.RemoveAt(curIdx);
+                _modules.Insert(targetIdx, _railReorderMod);
+                _railModulesPanel.Children.Remove(_railReorderSourceBtn);
+                _railModulesPanel.Children.Insert(targetIdx, _railReorderSourceBtn);
+                _railReorderChanged = true;
             }
         }
 
         private void OnRailModulePreviewMouseUp(MouseButtonEventArgs e)
         {
             if (_railReorderMod == null) return;
-            var mod = _railReorderMod;
             bool wasDragging = _railReorderDragging;
-            int targetIdx = _railReorderTargetIndex;
-            CancelRailReorder();
+            bool changed = _railReorderChanged;
+            FinishRailReorder(commit: changed);
 
             if (wasDragging)
             {
                 _suppressNextRailClick = false;
                 e.Handled = true;
-                if (targetIdx >= 0)
-                    ReorderModuleToIndex(mod, targetIdx);
             }
         }
 
-        private void CancelRailReorder()
+        private void FinishRailReorder(bool commit)
         {
             if (_railReorderSourceBtn != null)
             {
                 _railReorderSourceBtn.Opacity = 1.0;
+                _railReorderSourceBtn.Cursor = Cursors.Hand;
+                _railReorderSourceBtn.BorderThickness = new Thickness(0);
                 // Only release capture if our reorder drag actually started; never steal ButtonBase's own click capture!
                 if (_railReorderDragging && _railReorderSourceBtn.IsMouseCaptured)
                     _railReorderSourceBtn.ReleaseMouseCapture();
             }
-            _railModulesPanel.Children.Remove(_railDropIndicator);
-            _railDropIndicator.Visibility = Visibility.Collapsed;
             _railReorderMod = null;
             _railReorderSourceBtn = null;
             _railReorderDragging = false;
-            _railReorderTargetIndex = -1;
-        }
+            _railReorderChanged = false;
 
-        private void ReorderModuleToIndex(LoadedModuleInstance mod, int insertSlotIndex)
-        {
-            int curIdx = _modules.IndexOf(mod);
-            if (curIdx < 0) return;
-            int dest = insertSlotIndex > curIdx ? insertSlotIndex - 1 : insertSlotIndex;
-            dest = Math.Clamp(dest, 0, _modules.Count - 1);
-            if (dest == curIdx) return;
-
-            _modules.RemoveAt(curIdx);
-            _modules.Insert(dest, mod);
-            PersistModuleOrderAndRefresh();
+            if (commit)
+            {
+                PersistModuleOrderAndRefresh();
+            }
         }
 
         private void MoveModuleOrder(LoadedModuleInstance mod, int delta)

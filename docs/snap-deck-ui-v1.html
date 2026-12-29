@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnapDeck — UI Design v1.4</title>
+  <title>SnapDeck — UI Design v1.5</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -151,16 +151,16 @@
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">SnapDeck — Interactive UI Design (v1.4)</h1>
-          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + Unified Drawer + ↗ Pop-out</span>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">SnapDeck — Interactive UI Design (v1.5)</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + Unified Drawer + ↗ Pop-out · App v1.1.2</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
-          Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one anchored Unified Dashboard Drawer</strong> behind a slim <strong class="text-[var(--foreground)]">48 px Edge Icon Rail</strong> — and click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> on any widget to float it as an independent app (or <strong class="text-[var(--foreground)]">↙ Dock</strong> it right back!).
+          Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one anchored Unified Dashboard Drawer</strong> behind a slim <strong class="text-[var(--foreground)]">48 px Edge Icon Rail</strong> (with live drag-to-reorder icons) — and click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> on any widget to float it as an independent app (or <strong class="text-[var(--foreground)]">↙ Dock</strong> it right back!).
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./snap-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v1.4 →</a>
+          <a href="./snap-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v1.6 →</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
-          <span class="text-xs text-[var(--muted-foreground)]">Try switching rail icons, clicking <code>↗ Pop-out</code> / <code>↙ Dock</code>, or toggling <code>⊞ All Docked</code>!</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Try switching rail icons, dragging icons to reorder, clicking <code>↗ Pop-out</code> / <code>↙ Dock</code>, or toggling <code>⊞ All Docked</code>!</span>
         </div>
       </div>
 
@@ -304,11 +304,15 @@
     <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Current: v1.4</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v1.5</span>
       </div>
       <div class="space-y-2 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.4 · 2026-12-29</span>
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.5 · 2026-12-29</span>
+          <span class="text-[var(--muted-foreground)]">Synced interactive UI design with shipped <strong class="text-[var(--foreground)]">SnapDeck v1.1.2</strong> &amp; Spec v1.6: added live swap-as-you-drag side-rail icon reordering, <code>↑</code>/<code>↓</code> &amp; <code>Sort A–Z</code> controls, updated live module versions (<strong class="text-[var(--foreground)]">AudioRoute v2.9.2</strong>, <strong class="text-[var(--foreground)]">CamTune v2.5.2</strong>, <strong class="text-[var(--foreground)]">CalQuick v1.11.0</strong>, <strong class="text-[var(--foreground)]">TimePulse v1.2.2</strong>), pure-portable storage, <code>Esc</code> priority dismissal, keyboard focus ring, global themed scrollbars, and embedded module host-ownership callouts.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.4 · 2026-12-29</span>
           <span class="text-[var(--muted-foreground)]">Added live <strong class="text-[var(--foreground)]">TimePulse</strong> (<code>Ctrl+Alt+T</code> · 3 world clocks with weather + proportional Emerald timer dial) as the 4th real suite module on the Edge Rail, Focus scene, and <code>arpkan</code> Module Catalog, and updated the SnapDeck icon to <strong class="text-[var(--foreground)]">Option D3 — Ruby Magenta Pop-Out Deck</strong>.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
@@ -349,21 +353,27 @@
   const CALLOUTS = [
     {
       id: 'rail', tag: 'Spec §2.1',
-      title: 'Pinned 48 px Edge Icon Rail',
-      desc: 'Hugs your Right or Left monitor edge. Clicking any icon expands ONE unified drawer inward without shifting the rail by a single pixel; click again to collapse.',
+      title: 'Pinned 48 px Edge Rail + Live Drag-to-Reorder',
+      desc: 'Hugs your Right or Left monitor edge with a 3×18 active screen-edge bar. Press and drag any app icon vertically (≥ 4 px) to swap positions live under the cursor—instantly syncing ⊞ All Docked and the tray menu.',
       action: () => applyScenario('single')
     },
     {
       id: 'popout', tag: 'Spec §3.3',
       title: '1-Click ↗ Pop-out & ↙ Dock Back',
-      desc: 'Detach AudioRoute, CamTune, or CalQuick into a fully independent floating app window anytime (preserving live state!), and click ↙ Dock to re-attach it cleanly.',
+      desc: 'Detach AudioRoute, CamTune, CalQuick, or TimePulse into an independent floating app window anytime (preserving live state & exact pixel coordinates!), and click ↙ Dock to re-attach cleanly.',
       action: () => applyScenario('popout')
     },
     {
       id: 'all-docked', tag: 'Spec §3.2',
-      title: '⊞ All Docked Stacked View & Scenes',
-      desc: 'View and control all docked widgets together inside one scrollable dashboard with Meeting / Focus / All scene filters.',
+      title: '⊞ All Docked View, Arrange & Scenes',
+      desc: 'View and control all docked widgets together inside one scrollable dashboard with Meeting / Focus / All scene filters and ↑/↓ card arrange buttons (plus 2-column Bento layout when expanded ≥ 640 px).',
       action: () => applyScenario('all')
+    },
+    {
+      id: 'ux-a11y', tag: 'Spec §2.2 · §3.1',
+      title: 'Esc Priority Dismissal & Host Ownership',
+      desc: 'Press Esc to step out cleanly (modal → Settings → collapse drawer). Embedded modules inherit global slim themed scrollbars and hide standalone Quit/Startup/UI Size/Appearance controls in favor of SnapDeck Settings.',
+      action: () => applyScenario('settings')
     },
     {
       id: 'peek', tag: 'Spec §2.2',
@@ -373,8 +383,8 @@
     },
     {
       id: 'modules', tag: 'Spec §4 · §7.2–7.4',
-      title: 'Native .Module.dll Catalog + Portable DataDir Handover',
-      desc: 'Strictly native .Module.dll plugins via catalog.json → GitHub releases/latest (zero edits on normal updates, zero half-functional .exe fallback); links pre-existing portable <app>-settings.json directly without moving your .exe.',
+      title: 'Native .Module.dll Catalog + Pure-Portable DataDir',
+      desc: 'Strictly native .Module.dll plugins via catalog.json → GitHub releases/latest; pure-portable <app>-settings.json beside SnapDeck.exe (zero %APPDATA% fallback) or linked directly to pre-existing standalone folders.',
       action: () => { applyScenario('settings'); openModal('catalog'); }
     }
   ];
@@ -394,6 +404,8 @@
       collapseOnBlur: false,
       pinnedTop: true,
       startup: true,
+      startMinimized: false,
+      requireSigned: false,
       hotkeys: true,
       scale: 100,
       drawerWidth: 380,
@@ -410,11 +422,11 @@
       tpRunning: true,
       tpPreset: '15m Sprint',
       modules: [
-        { id: 'audioroute', name: 'AudioRoute', hk: 'Ctrl+Alt+M', ver: 'v2.6', installed: true,  poppedOut: false, updateVer: null,   color: '#60cdff', badge: 'Playing',       icon: SVG.audio,     desc: 'Audio routing & per-app volume',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
-        { id: 'camtune',    name: 'CamTune',    hk: 'Ctrl+Alt+N', ver: 'v2.1', installed: true,  poppedOut: false, updateVer: 'v2.2', color: '#6ee7b7', badge: 'Update',        icon: SVG.cam,       desc: 'Webcam lighting & live preview',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
-        { id: 'calquick',   name: 'CalQuick',   hk: 'Ctrl+Alt+K', ver: 'v1.6', installed: true,  poppedOut: false, updateVer: null,   color: '#a78bfa', badge: '8m · Design',   icon: SVG.cal,       desc: 'Month glance, quick-add & holidays',         dataDir: 'Linked: C:\\Widget\\CalQuick',   mode: 'ModuleDll' },
-        { id: 'timepulse',  name: 'TimePulse',  hk: 'Ctrl+Alt+T', ver: 'v1.0', installed: true,  poppedOut: false, updateVer: null,   color: '#fb923c', badge: '10:48 · Sprint',icon: SVG.timepulse, desc: '3 world clocks with weather & visual timer', dataDir: 'Linked: C:\\Widget\\TimePulse',  mode: 'ModuleDll' },
-        { id: 'clipvault',  name: 'ClipVault',  hk: 'Ctrl+Alt+V', ver: 'v1.0', installed: false, poppedOut: false, updateVer: null,   color: '#2dd4bf', badge: null,            icon: SVG.lumi,      desc: 'Portable clipboard history & snippets',      dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll', preExistingRunning: true, preExistingDir: 'C:\\Apps\\ClipVault' }
+        { id: 'audioroute', name: 'AudioRoute', hk: 'Ctrl+Alt+M', ver: 'v2.9.2',  installed: true,  poppedOut: false, updateVer: null,   color: '#60cdff', badge: 'Playing',        icon: SVG.audio,     desc: 'Audio routing & per-app volume',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
+        { id: 'camtune',    name: 'CamTune',    hk: 'Ctrl+Alt+N', ver: 'v2.5.2',  installed: true,  poppedOut: false, updateVer: null,   color: '#6ee7b7', badge: 'LIVE',           icon: SVG.cam,       desc: 'Webcam lighting & live preview',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
+        { id: 'calquick',   name: 'CalQuick',   hk: 'Ctrl+Alt+K', ver: 'v1.11.0', installed: true,  poppedOut: false, updateVer: null,   color: '#a78bfa', badge: '8m · Design',    icon: SVG.cal,       desc: 'Month glance, quick-add & holidays',         dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
+        { id: 'timepulse',  name: 'TimePulse',  hk: 'Ctrl+Alt+T', ver: 'v1.2.2',  installed: true,  poppedOut: false, updateVer: null,   color: '#fb923c', badge: '10:48 · Sprint', icon: SVG.timepulse, desc: '3 world clocks with weather & visual timer', dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
+        { id: 'clipvault',  name: 'ClipVault',  hk: 'Ctrl+Alt+V', ver: 'v1.0.0',  installed: false, poppedOut: false, updateVer: null,   color: '#2dd4bf', badge: null,             icon: SVG.lumi,      desc: 'Portable clipboard history & snippets',      dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll', preExistingRunning: true, preExistingDir: 'C:\\Apps\\ClipVault' }
       ]
     };
   }
@@ -434,7 +446,100 @@
   function openModal(m) { state.modal = m; renderModal(); }
   function closeModal() { state.modal = null; renderModal(); }
 
+  function moveModule(id, delta) {
+    const installedIndices = state.modules.map((m, idx) => m.installed ? idx : -1).filter(i => i >= 0);
+    const pos = installedIndices.findIndex(idx => state.modules[idx].id === id);
+    if (pos < 0) return;
+    const targetPos = pos + delta;
+    if (targetPos < 0 || targetPos >= installedIndices.length) return;
+    const a = installedIndices[pos], b = installedIndices[targetPos];
+    [state.modules[a], state.modules[b]] = [state.modules[b], state.modules[a]];
+    render();
+    showToast(`Moved ${state.modules[b].name} ${delta < 0 ? 'up' : 'down'}`);
+  }
+
+  function sortModulesAZ() {
+    const installed = state.modules.filter(m => m.installed).sort((a, b) => a.name.localeCompare(b.name));
+    const uninstalled = state.modules.filter(m => !m.installed);
+    state.modules = [...installed, ...uninstalled];
+    render();
+    showToast('Sorted modules A–Z');
+  }
+
+  // Live swap-as-you-drag vertical reordering on the 48 px Side Rail (≥ 4 px threshold)
+  let railDrag = null;
+  let suppressNextRailClick = false;
+  function startRailDrag(e, id) {
+    if (e.button !== 0) return;
+    railDrag = { id, startY: e.clientY, dragging: false, moved: false };
+    window.addEventListener('pointermove', onRailDragMove);
+    window.addEventListener('pointerup', onRailDragEnd);
+    window.addEventListener('pointercancel', onRailDragEnd);
+  }
+  function onRailDragMove(e) {
+    if (!railDrag) return;
+    if (!railDrag.dragging && Math.abs(e.clientY - railDrag.startY) >= 4) {
+      railDrag.dragging = true;
+      document.body.style.cursor = 'ns-resize';
+      const el = document.querySelector(`[data-rail-mod="${railDrag.id}"]`);
+      if (el) el.style.outline = '2px solid var(--w-accent)';
+    }
+    if (!railDrag.dragging) return;
+    const btns = Array.from(document.querySelectorAll('[data-rail-mod]'));
+    const curIdx = btns.findIndex(b => b.dataset.railMod === railDrag.id);
+    if (curIdx < 0) return;
+    if (curIdx > 0) {
+      const prevRect = btns[curIdx - 1].getBoundingClientRect();
+      if (e.clientY < prevRect.top + prevRect.height * 0.6) {
+        const prevId = btns[curIdx - 1].dataset.railMod;
+        const ia = state.modules.findIndex(m => m.id === railDrag.id);
+        const ib = state.modules.findIndex(m => m.id === prevId);
+        if (ia >= 0 && ib >= 0) {
+          [state.modules[ia], state.modules[ib]] = [state.modules[ib], state.modules[ia]];
+          railDrag.moved = true;
+          render();
+          const el = document.querySelector(`[data-rail-mod="${railDrag.id}"]`);
+          if (el) el.style.outline = '2px solid var(--w-accent)';
+        }
+        return;
+      }
+    }
+    if (curIdx < btns.length - 1) {
+      const nextRect = btns[curIdx + 1].getBoundingClientRect();
+      if (e.clientY > nextRect.top + nextRect.height * 0.4) {
+        const nextId = btns[curIdx + 1].dataset.railMod;
+        const ia = state.modules.findIndex(m => m.id === railDrag.id);
+        const ib = state.modules.findIndex(m => m.id === nextId);
+        if (ia >= 0 && ib >= 0) {
+          [state.modules[ia], state.modules[ib]] = [state.modules[ib], state.modules[ia]];
+          railDrag.moved = true;
+          render();
+          const el = document.querySelector(`[data-rail-mod="${railDrag.id}"]`);
+          if (el) el.style.outline = '2px solid var(--w-accent)';
+        }
+      }
+    }
+  }
+  function onRailDragEnd() {
+    if (!railDrag) return;
+    const wasDragging = railDrag.dragging;
+    const didMove = railDrag.moved;
+    const draggedName = state.modules.find(m => m.id === railDrag.id)?.name || '';
+    railDrag = null;
+    document.body.style.cursor = '';
+    window.removeEventListener('pointermove', onRailDragMove);
+    window.removeEventListener('pointerup', onRailDragEnd);
+    window.removeEventListener('pointercancel', onRailDragEnd);
+    if (wasDragging) {
+      suppressNextRailClick = true;
+      setTimeout(() => { suppressNextRailClick = false; }, 60);
+      render();
+      if (didMove) showToast(`Reordered ${draggedName} on rail (synced to All Docked & tray)`);
+    }
+  }
+
   function clickRailTab(id) {
+    if (suppressNextRailClick) return;
     state.peekTucked = false;
     state.modal = null;
     const mod = state.modules.find(m => m.id === id);
@@ -755,11 +860,11 @@
       const act = state.activeTab === m.id && !m.poppedOut;
       const dotCol = m.updateVer ? 'var(--w-warn)' : 'var(--w-success)';
       return `
-        <button onclick="clickRailTab('${m.id}')" title="${m.name} (${m.poppedOut ? 'Popped out — click ↙ Dock on window' : m.hk})"
+        <button data-rail-mod="${m.id}" onpointerdown="startRailDrag(event, '${m.id}')" onclick="clickRailTab('${m.id}')" title="${m.name} (${m.poppedOut ? 'Popped out — click ↙ Dock on window' : m.hk}) · Drag vertically to reorder"
           class="btn-semantic relative w-9 h-9 rounded-[9px] flex items-center justify-center cursor-pointer"
-          style="background:${act ? 'var(--w-accent-bg)' : (m.poppedOut ? 'var(--w-section)' : 'transparent')};border:1px solid ${act ? m.color : (m.poppedOut ? 'var(--w-section-border)' : 'transparent')};">
+          style="touch-action:none;background:${act ? 'var(--w-accent-bg)' : (m.poppedOut ? 'var(--w-section)' : 'transparent')};border:1px solid ${act ? m.color : (m.poppedOut ? 'var(--w-section-border)' : 'transparent')};">
           ${m.icon}
-          ${act ? `<span class="absolute ${activeEdgeBar} top-2 bottom-2 w-[2.5px]" style="background:${m.color};"></span>` : ''}
+          ${act ? `<span class="absolute ${activeEdgeBar} top-2 bottom-2 w-[3px]" style="background:${m.color};"></span>` : ''}
           ${m.poppedOut
             ? `<span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full text-[8px] font-bold flex items-center justify-center" style="background:var(--w-accent);color:var(--w-accent-fg);">↗</span>`
             : `<span class="absolute bottom-0.5 right-0.5 w-[7px] h-[7px] rounded-full" style="background:${dotCol};border:1.5px solid var(--w-card);"></span>`
@@ -840,7 +945,11 @@
             <div class="space-y-1">
               <div class="flex items-center justify-between px-0.5 text-[11px]">
                 <button onclick="clickRailTab('${m.id}')" class="font-semibold cursor-pointer hover:underline" style="color:${m.color};">${m.name}</button>
-                <button onclick="popOutModule('${m.id}')" title="Pop out ${m.name} as standalone floating app" class="btn-semantic inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10.5px] cursor-pointer" style="color:var(--w-muted);">↗ Pop-out</button>
+                <div class="flex items-center gap-0.5">
+                  <button onclick="moveModule('${m.id}',-1)" title="Move ${m.name} up" class="btn-semantic w-5 h-5 rounded text-[10px] cursor-pointer" style="color:var(--w-muted);">↑</button>
+                  <button onclick="moveModule('${m.id}',1)" title="Move ${m.name} down" class="btn-semantic w-5 h-5 rounded text-[10px] cursor-pointer" style="color:var(--w-muted);">↓</button>
+                  <button onclick="popOutModule('${m.id}')" title="Pop out ${m.name} as standalone floating app" class="btn-semantic inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10.5px] cursor-pointer" style="color:var(--w-muted);">↗ Pop-out</button>
+                </div>
               </div>
               ${renderModuleBody(m.id, true)}
             </div>
@@ -859,16 +968,25 @@
       body.innerHTML = `
         <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold" style="color:var(--w-accent);">MODULES &amp; POP-OUT</span>
-            <button onclick="openModal('catalog')" class="font-semibold cursor-pointer" style="color:var(--w-accent);">+ Catalog / Updates</button>
+            <span class="font-semibold" style="color:var(--w-accent);">INSTALLED MODULES</span>
+            <span class="text-[10.5px]" style="color:var(--w-muted);">Drag rail or use ↑↓</span>
           </div>
           ${state.modules.filter(m => m.installed).map(m => `
-            <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center justify-between gap-1.5 text-xs">
               <div class="flex items-center gap-1.5 min-w-0">${m.icon}<span class="font-medium truncate">${m.name}</span><span class="text-[10.5px]" style="color:var(--w-muted);">${m.ver}</span></div>
-              <button onclick="${m.poppedOut ? `dockBackModule('${m.id}')` : `popOutModule('${m.id}')`}" class="btn-semantic px-2 py-0.5 rounded-md text-[10.5px] font-medium cursor-pointer"
-                style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-text);">${m.poppedOut ? '↙ Dock' : '↗ Pop-out'}</button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="moveModule('${m.id}',-1)" title="Move up" class="btn-semantic w-6 h-6 rounded-md text-[10.5px] cursor-pointer" style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-muted);">↑</button>
+                <button onclick="moveModule('${m.id}',1)" title="Move down" class="btn-semantic w-6 h-6 rounded-md text-[10.5px] cursor-pointer" style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-muted);">↓</button>
+                <button onclick="${m.poppedOut ? `dockBackModule('${m.id}')` : `popOutModule('${m.id}')`}" class="btn-semantic px-2 py-0.5 rounded-md text-[10.5px] font-medium cursor-pointer"
+                  style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-text);">${m.poppedOut ? '↙ Dock' : '↗ Pop-out'}</button>
+              </div>
             </div>
           `).join('')}
+          <div class="grid grid-cols-3 gap-1.5 pt-1" style="border-top:1px solid var(--w-section-border);">
+            <button onclick="openModal('catalog')" class="btn-semantic py-1 rounded-md text-[10.5px] font-semibold cursor-pointer" style="background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);">Catalog &amp; Updates</button>
+            <button onclick="openModal('import')" class="btn-semantic py-1 rounded-md text-[10.5px] font-medium cursor-pointer" style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-text);">Import .dll…</button>
+            <button onclick="sortModulesAZ()" class="btn-semantic py-1 rounded-md text-[10.5px] font-medium cursor-pointer" style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-text);">Sort A–Z</button>
+          </div>
         </div>
 
         <div class="rounded-[9px] px-2.5 py-1.5 space-y-0.5" style="background:var(--w-control);border:1px solid var(--w-section-border);">
@@ -878,7 +996,24 @@
           <div class="h-px" style="background:var(--w-section-border);"></div>
           ${renderFluentSwitch('Start with Windows', '', state.startup, "state.startup=!state.startup;render();")}
           <div class="h-px" style="background:var(--w-section-border);"></div>
-          ${renderFluentSwitch('Global Hotkey', 'Ctrl+Alt+D show / hide (+ M/N/K routing)', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
+          ${renderFluentSwitch('Start Minimized to Tray', 'Launch quietly in system tray without popping open', state.startMinimized, "state.startMinimized=!state.startMinimized;render();")}
+          <div class="h-px" style="background:var(--w-section-border);"></div>
+          ${renderFluentSwitch('Require Signed Modules Only', 'Verify WinVerifyTrust Authenticode signatures', state.requireSigned, "state.requireSigned=!state.requireSigned;render();")}
+          <div class="h-px" style="background:var(--w-section-border);"></div>
+          ${renderFluentSwitch('Global Hotkey', 'Ctrl+Alt+D show / hide (+ M/N/K/T routing)', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
+        </div>
+
+        <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold" style="color:var(--w-accent);">UI SIZE · Display 1</span>
+            <span class="font-mono tabnums" style="color:var(--w-muted);">${state.scale}%</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${presets.map(p => {
+              const act = state.scale === p.v;
+              return `<button onclick="state.scale=${p.v};showToast('UI Size set to ${p.l}');render();" class="btn-semantic py-1 rounded-md text-[10.5px] cursor-pointer ${act?'font-semibold':''}" style="background:${act?'var(--w-accent-bg)':'var(--w-section)'};border:1px solid ${act?'var(--w-accent)':'var(--w-section-border)'};color:${act?'var(--w-accent)':'var(--w-muted)'};">${p.l}</button>`;
+            }).join('')}
+          </div>
         </div>
 
         <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
@@ -1125,6 +1260,15 @@
     renderCallouts();
     applyDrawerSize();
   }
+
+  // Priority-ordered Esc dismissal (Spec §2.2): modal -> tray menu -> Settings -> collapse drawer
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (state.modal) { closeModal(); showToast('Closed overlay (Esc)'); return; }
+    if (state.trayMenuOpen) { state.trayMenuOpen = false; render(); return; }
+    if (state.activeTab === 'settings') { state.activeTab = 'all'; render(); showToast('Returned from Settings (Esc)'); return; }
+    if (state.activeTab) { state.activeTab = null; render(); showToast('Collapsed drawer to 48 px rail (Esc)'); }
+  });
 
   initState();
   render();

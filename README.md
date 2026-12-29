@@ -51,6 +51,7 @@ Instead of juggling four separate floating windows and four system tray icons, S
 
 - **Permanent `48 px` Pinned Edge Icon Rail**
   - Magnetically snaps (`18 DIP`) to the **Right** or **Left** work-area edge on any monitor.
+  - **Live Swap-as-You-Drag Reordering:** Press and drag any app icon vertically directly on the side rail to reorder apps live (or use right-click *Move Up / Move Down / Sort A–Z*, `⊞ All Docked` `↑`/`↓` buttons, or Settings).
   - Shows live `7×7` status micro-dots (active timer, muted mic, upcoming meeting alert) and `↗` pop-out badges.
   - Optional **`6 px` Edge Auto-Hide Peek** collapses the rail into a sleek translucent edge pill when unfocused and expands smoothly on hover or `Ctrl+Alt+D`.
 - **Anchored Unified Dashboard Drawer (`340–760 DIP`, default `380 DIP`)**

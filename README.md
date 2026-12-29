@@ -91,7 +91,15 @@ Global deck toggle hotkey: **`Ctrl+Alt+D`** (shows/hides SnapDeck or expands fro
 2. Place `SnapDeck.exe` in any portable folder (e.g. `Programs\SnapDeck.exe`) and run it.
 3. Click **`+`** on the rail to install any combination of suite modules from GitHub Releases—or drop `*.Module.dll` files directly into the `modules\` folder beside `SnapDeck.exe`.
 
-> **SmartScreen note:** Releases are currently unsigned while free open-source code signing (SignPath Foundation) is being set up. Every binary and `.Module.dll` is published with verifiable `SHA256SUMS.txt` checksums generated directly by GitHub Actions. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+**Uninstall:** Turn off *Start with Windows* in Settings (if enabled), quit SnapDeck from the tray icon, and delete `SnapDeck.exe`, `snapdeck-settings.json`, and the `modules\` folder.
+
+---
+
+## Code Signing
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+Every release binary and `.Module.dll` is built automatically from tagged commits by public GitHub Actions workflows with verifiable `SHA256SUMS.txt` checksums. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for signing scope, release approval roles, and privacy details.
 
 ---
 

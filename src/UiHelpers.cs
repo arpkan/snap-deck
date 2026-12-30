@@ -468,6 +468,46 @@ namespace SnapDeck
             }
         }
 
+        /// <summary>Invisible resize edge that shows a thin accent line while hovered or dragged.</summary>
+        public static ControlTemplate CreateResizeEdgeTemplate(bool vertical)
+        {
+            var line = new FrameworkElementFactory(typeof(Border)) { Name = "Line" };
+            line.SetValue(vertical ? FrameworkElement.WidthProperty : FrameworkElement.HeightProperty, 2.0);
+            line.SetValue(Border.CornerRadiusProperty, new CornerRadius(1));
+            line.SetValue(FrameworkElement.MarginProperty, vertical ? new Thickness(0, 12, 0, 20) : new Thickness(20, 0, 20, 0));
+            line.SetValue(UIElement.OpacityProperty, 0.0);
+            line.SetResourceReference(Border.BackgroundProperty, "BrushAccent");
+            return CreateHoverThumbTemplate(line, 0.8);
+        }
+
+        /// <summary>Diagonal corner grip, shown in whichever bottom corner is away from the rail.</summary>
+        public static ControlTemplate CreateResizeCornerTemplate(bool bottomLeft)
+        {
+            var lines = new FrameworkElementFactory(typeof(Path)) { Name = "Line" };
+            lines.SetValue(Path.DataProperty, Geometry.Parse(bottomLeft ? "M6,4 L20,18 M6,11 L13,18" : "M18,4 L4,18 M18,11 L11,18"));
+            lines.SetValue(Shape.StrokeThicknessProperty, 2.0);
+            lines.SetValue(Shape.StrokeStartLineCapProperty, PenLineCap.Round);
+            lines.SetValue(Shape.StrokeEndLineCapProperty, PenLineCap.Round);
+            lines.SetValue(UIElement.OpacityProperty, 0.8);
+            lines.SetResourceReference(Shape.StrokeProperty, "BrushAccent");
+            return CreateHoverThumbTemplate(lines, 1.0);
+        }
+
+        private static ControlTemplate CreateHoverThumbTemplate(FrameworkElementFactory mark, double activeOpacity)
+        {
+            var root = new FrameworkElementFactory(typeof(Grid));
+            root.SetValue(Panel.BackgroundProperty, Brushes.Transparent);
+            root.AppendChild(mark);
+            var template = new ControlTemplate(typeof(Thumb)) { VisualTree = root };
+            foreach (var prop in new[] { UIElement.IsMouseOverProperty, Thumb.IsDraggingProperty })
+            {
+                var trigger = new Trigger { Property = prop, Value = true };
+                trigger.Setters.Add(new Setter(UIElement.OpacityProperty, activeOpacity, "Line"));
+                template.Triggers.Add(trigger);
+            }
+            return template;
+        }
+
         public static ScrollViewer CreateSlimScrollViewer()
         {
             var sv = new ScrollViewer
@@ -592,6 +632,36 @@ namespace SnapDeck
         {
             var p = CreateVectorIcon("M 2,2 L 6.5,2 L 6.5,6.5 L 2,6.5 Z M 9.5,2 L 14,2 L 14,6.5 L 9.5,6.5 Z M 2,9.5 L 6.5,9.5 L 6.5,14 L 2,14 Z M 9.5,9.5 L 14,9.5 L 14,14 L 9.5,14 Z", size, 1.4);
             p.SetResourceReference(Shape.StrokeProperty, "BrushTextPrimary");
+            return p;
+        }
+
+        public static Path CreateBookmarkIcon(double size = 13)
+        {
+            var p = CreateVectorIcon("M 3,1.5 L 13,1.5 L 13,14.5 L 8,10.5 L 3,14.5 Z", size, 1.4);
+            p.SetResourceReference(Shape.StrokeProperty, "BrushTextSecondary");
+            return p;
+        }
+
+        /// <summary>A small board outline divided into 1, 2 or 3 columns.</summary>
+        public static Path CreateColumnsIcon(int columns, double size = 13)
+        {
+            string dividers = columns switch { 2 => " M 8,2.5 L 8,13.5", 3 => " M 5.9,2.5 L 5.9,13.5 M 10.1,2.5 L 10.1,13.5", _ => "" };
+            var p = CreateVectorIcon("M 1.5,2.5 L 14.5,2.5 L 14.5,13.5 L 1.5,13.5 Z" + dividers, size, 1.3);
+            p.SetResourceReference(Shape.StrokeProperty, "BrushTextSecondary");
+            return p;
+        }
+
+        public static Path CreateChevronIcon(bool up, double size = 10)
+        {
+            var p = CreateVectorIcon(up ? "M 2,10.5 L 8,5 L 14,10.5" : "M 2,5 L 8,10.5 L 14,5", size, 1.6);
+            p.SetResourceReference(Shape.StrokeProperty, "BrushTextSecondary");
+            return p;
+        }
+
+        public static Path CreateFolderIcon(double size = 13)
+        {
+            var p = CreateVectorIcon("M 1.5,3 L 6,3 L 7.5,5 L 14.5,5 L 14.5,13 L 1.5,13 Z", size, 1.4);
+            p.SetResourceReference(Shape.StrokeProperty, "BrushTextSecondary");
             return p;
         }
 

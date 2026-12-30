@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using SnapDeck.Contracts;
 
@@ -32,10 +33,12 @@ namespace SnapDeck
         public double X { get; set; }
         public double Y { get; set; }
         public double? Width { get; set; }
+        /// <summary>Column width when saved; it tells which column X was in after the drawer width changes.</summary>
+        public double? ColumnWidth { get; set; }
 
         public CanvasCardPos() { }
         public CanvasCardPos(double x, double y, double? width = null) { X = x; Y = y; Width = width; }
-        public CanvasCardPos Clone() => new CanvasCardPos(X, Y, Width);
+        public CanvasCardPos Clone() => new CanvasCardPos(X, Y, Width) { ColumnWidth = ColumnWidth };
     }
 
     public sealed class DashboardPreset
@@ -46,18 +49,51 @@ namespace SnapDeck
         public bool IsBuiltIn { get; set; }
         public string LayoutMode { get; set; } = "Bento2Col"; // "Auto" | "Stack1Col" | "Bento2Col" | "Board3Col"
         public double DrawerWidthDip { get; set; } = 720.0;
+        /// <summary>Height chosen for this preset; null means the default height.</summary>
+        public double? DrawerHeightDip { get; set; }
         public List<string> ModuleIds { get; set; } = new List<string>();
         public Dictionary<string, int> CardSpans { get; set; } =
             new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, CanvasCardPos> CardCanvasPositions { get; set; } =
             new Dictionary<string, CanvasCardPos>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>Column count that CardCanvasPositions belongs to; null in layouts saved by older versions.</summary>
+        public int? CanvasColumns { get; set; }
+        /// <summary>Card positions for the column counts not in use, keyed "2" or "3".</summary>
+        public Dictionary<string, Dictionary<string, CanvasCardPos>> SavedColumnLayouts { get; set; } =
+            new Dictionary<string, Dictionary<string, CanvasCardPos>>();
         public List<string> FullModuleIds { get; set; } = new List<string>();
+
+        /// <summary>Switches to the layout remembered for this column count, or to an empty one that gets packed afresh.</summary>
+        public void UseCanvasColumns(int cols)
+        {
+            if (cols < 2 || CanvasColumns == cols) return;
+            if (CanvasColumns is int previous)
+            {
+                if (CardCanvasPositions.Count > 0) SavedColumnLayouts[previous.ToString()] = CardCanvasPositions;
+                CardCanvasPositions = SavedColumnLayouts.Remove(cols.ToString(), out var saved)
+                    ? saved
+                    : new Dictionary<string, CanvasCardPos>(StringComparer.OrdinalIgnoreCase);
+            }
+            CanvasColumns = cols;
+        }
+
+        public static Dictionary<string, CanvasCardPos> CopyPositions(
+            Dictionary<string, CanvasCardPos> source, ICollection<string>? onlyIds = null)
+        {
+            var copy = new Dictionary<string, CanvasCardPos>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in source)
+            {
+                if (kv.Value != null && (onlyIds == null || onlyIds.Contains(kv.Key, StringComparer.OrdinalIgnoreCase)))
+                    copy[kv.Key.ToLowerInvariant()] = kv.Value.Clone();
+            }
+            return copy;
+        }
+
+        public Dictionary<string, Dictionary<string, CanvasCardPos>> CopySavedColumnLayouts(ICollection<string>? onlyIds = null) =>
+            SavedColumnLayouts.ToDictionary(kv => kv.Key, kv => CopyPositions(kv.Value, onlyIds));
 
         public DashboardPreset Clone()
         {
-            var posCopy = new Dictionary<string, CanvasCardPos>(StringComparer.OrdinalIgnoreCase);
-            foreach (var kv in CardCanvasPositions)
-                posCopy[kv.Key] = kv.Value.Clone();
             return new DashboardPreset
             {
                 Id = Id,
@@ -66,9 +102,12 @@ namespace SnapDeck
                 IsBuiltIn = IsBuiltIn,
                 LayoutMode = LayoutMode,
                 DrawerWidthDip = DrawerWidthDip,
+                DrawerHeightDip = DrawerHeightDip,
                 ModuleIds = new List<string>(ModuleIds),
                 CardSpans = new Dictionary<string, int>(CardSpans, StringComparer.OrdinalIgnoreCase),
-                CardCanvasPositions = posCopy,
+                CardCanvasPositions = CopyPositions(CardCanvasPositions),
+                CanvasColumns = CanvasColumns,
+                SavedColumnLayouts = CopySavedColumnLayouts(),
                 FullModuleIds = new List<string>(FullModuleIds)
             };
         }
@@ -79,6 +118,9 @@ namespace SnapDeck
         public string Id { get; set; } = string.Empty;
         public bool Enabled { get; set; } = true;
         public string? DataDir { get; set; }
+        /// <summary>Drawer size chosen for this app's own view; null width means the shared default, null height means fit to content.</summary>
+        public double? DrawerWidthDip { get; set; }
+        public double? DrawerHeightDip { get; set; }
         public bool IsPoppedOut { get; set; }
         public int PopoutLeftPx { get; set; }
         public int PopoutTopPx { get; set; }
@@ -97,7 +139,9 @@ namespace SnapDeck
         public string PinnedEdge { get; set; } = "Right"; // "Right" | "Left"
         public bool EdgeAutoHidePeek { get; set; }
         public bool CollapseOnOutsideClick { get; set; }
+        /// <summary>Width of the Settings page, and of apps that have not been resized yet.</summary>
         public double DrawerWidthDip { get; set; } = 380.0;
+        /// <summary>One height for every view, from versions before 1.3. Normalize moves it to each view and clears it.</summary>
         public double? DrawerCustomHeightDip { get; set; }
         public string? ActiveRailTab { get; set; } = "all"; // null | "all" | <moduleId>
         public string ActiveDashboardPresetId { get; set; } = "all";

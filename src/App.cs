@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Windows;
@@ -188,6 +189,17 @@ namespace SnapDeck
                 Assert(s.Modules.Count == 1 && s.Modules[0].Id == "timepulse" && Math.Abs(s.Modules[0].PopoutWidthDip - 760.0) < 0.01,
                     "Normalize deduplicates modules and clamps PopoutWidthDip");
 
+                var oldSizes = new DeckSettings { DrawerWidthDip = 456, DrawerCustomHeightDip = 480 };
+                oldSizes.Modules.Add(new ModuleEntry { Id = "calquick" });
+                oldSizes.Modules.Add(new ModuleEntry { Id = "camtune", DrawerWidthDip = 5000, DrawerHeightDip = 620 });
+                oldSizes.DashboardPresets.Add(new DashboardPreset { Id = "all", Name = "All" });
+                SettingsManager.Normalize(oldSizes);
+                SettingsManager.Normalize(oldSizes);
+                Assert(oldSizes.DrawerCustomHeightDip == null && oldSizes.DashboardPresets.First(p => p.Id == "all").DrawerHeightDip == 480 &&
+                       oldSizes.Modules[0].DrawerHeightDip == 480 && oldSizes.Modules[0].DrawerWidthDip == null &&
+                       oldSizes.Modules[1].DrawerHeightDip == 620 && oldSizes.Modules[1].DrawerWidthDip == 760,
+                    "Normalize moves the old shared drawer height to each deck and keeps sizes already set per deck");
+
                 // 4. Startup visibility truth table
                 Assert(ShouldStartHidden(true, true), "StartMinimized=true + LastVisible=true -> hidden");
                 Assert(ShouldStartHidden(true, false), "StartMinimized=true + LastVisible=false -> hidden");
@@ -218,6 +230,20 @@ namespace SnapDeck
                 // 7. Built-in catalog integrity
                 var builtIn = ModuleUpdater.CreateBuiltInCatalog();
                 Assert(builtIn.Modules.Count == 4, "Built-in catalog contains 4 suite modules");
+
+                // 7b. Board column geometry
+                var boxes = CanvasLayout.Stack(new List<CardBox> { new("top", 0, 0, 336, 100), new("low", 0, 112, 336, 100), new("far", 0, 600, 336, 100), new("side", 344, 40, 336, 300) });
+                double Y(List<CardBox> set, string id) => set.First(b => b.Id == id).Y;
+                Assert(Y(boxes, "top") == 0 && Y(boxes, "low") == 108 && Y(boxes, "far") == 216 && Y(boxes, "side") == 0, "CanvasLayout stacks cards upwards with an 8 px gap");
+                var taken = CanvasLayout.Place(new CardBox("drag", 0, 30, 336, 150), boxes);
+                Assert(Y(taken, "drag") == 0 && Y(taken, "top") == 158 && Y(taken, "low") == 266 && Y(taken, "side") == 0, "Landing slot: upper half takes the card's place and pushes its column down");
+                var beneath = CanvasLayout.Place(new CardBox("drag", 344, 200, 336, 80), boxes);
+                Assert(Y(beneath, "side") == 0 && Y(beneath, "drag") == 308 && Y(beneath, "low") == 108, "Landing slot: lower half lands beneath the card");
+                var wide = CanvasLayout.Place(new CardBox("drag", 0, 60, 680, 80), boxes);
+                Assert(Y(wide, "top") == 0 && Y(wide, "drag") == 108 && Y(wide, "side") == 196 && Y(wide, "low") == 196 && CanvasLayout.Stack(wide).All(wide.Contains),
+                    "Landing slot: a wide card fits between cards in both columns and re-stacks the same");
+                Assert(CanvasLayout.ColumnAt(150, 336, 2, 1) == 0 && CanvasLayout.ColumnAt(200, 336, 2, 1) == 1 && CanvasLayout.ColumnAt(700, 336, 3, 2) == 1,
+                    "CanvasLayout.ColumnAt picks the nearest column that fits the card");
 
                 // 8. Live WPF layout self-test (rail, drawer, anchored edge, locked-height Settings, themes, peek)
                 var testApp = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };

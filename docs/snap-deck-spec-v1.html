@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnapDeck — Specification v1.8</title>
+  <title>SnapDeck — Specification v2.2</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,14 +220,14 @@
 <body>
   <div class="container">
     <header>
-      <h1>SnapDeck — Specification v1.8</h1>
+      <h1>SnapDeck — Specification v2.2</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v1.8 · 8 px Free Snap-Grid Canvas)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented (v2.2 · A Size per Deck &amp; Suite Settings)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Layout:</strong> Idea 3 — Pinned 48 px Edge Rail + Unified Drawer + Flexible Bento Presets + Pop-Out</span>
         <span class="badge"><strong>Updated:</strong> 2026-12-29</span>
-        <a class="nav-link primary" href="./snap-deck-ui-v1.html">Interactive UI Design v1.7 →</a>
+        <a class="nav-link primary" href="./snap-deck-ui-v1.html">Interactive UI Design v1.11 →</a>
       </div>
     </header>
 
@@ -339,7 +339,7 @@
         </li>
         <li><strong>Optional Edge Auto-Hide Peek (Off by Default):</strong> When enabled in Settings and the drawer is closed, losing focus after <code>1.2 s</code> tucks the <code>48 px</code> rail into a sleek <code>6 × 72 DIP</code> glowing edge pill flush against the monitor edge. Hovering for <code>180 ms</code>, clicking it, or pressing <code>Ctrl+Alt+D</code> immediately slides the rail back out.</li>
         <li><strong>Keyboard Accessibility &amp; Focus Visuals:</strong> All interactive rail buttons, drawer header buttons, pill buttons, and Fluent toggle switches are keyboard-focusable (<code>Focusable = true</code>) with a crisp <code>BrushFocusRing</code> focus indicator. Pressing <code>Esc</code> dismisses layers in strict priority order: <em>Layer 20 Popover → Module Settings → Deck Settings → Secondary Sidecar → Unified Drawer</em> (and in <code>PopoutHostWindow</code>: <em>Module Settings → Sidecar</em>).</li>
-        <li><strong>Free 2-Axis Drawer Resizing &amp; Per-Monitor Scaling:</strong> The Unified Drawer defaults to <code>380 px</code> wide in Single-Widget &amp; <code>1-Col</code> modes (resizable <code>340–760 px</code>), and expands up to <code>1140 px</code> (clamped inside <code>rcWork</code>) in <code>⊞ All Docked</code> multi-column Board/Bento modes (<code>720 px</code> default for <code>2-Col Bento</code>, <code>980 px</code> default for <code>3-Col Board</code>). Height is <strong>Auto-Fit</strong> by default (resizable <code>280–980 px</code> via the bottom edge, computing from <code>ActualHeight</code> when Auto-Fit is <code>NaN</code>; double-clicking the bottom edge resets cleanly to Auto-Fit). Left-clamped expansions record exact applied pixel shift so closing never drifts horizontally. Per-monitor vector scaling (<code>85%–160%</code>) is remembered per <code>MONITORINFOEX.szDevice</code> and keeps the pinned right edge anchored.</li>
+        <li><strong>Free 2-Axis Drawer Resizing &amp; Per-Monitor Scaling:</strong> The Unified Drawer defaults to <code>380 px</code> wide in Single-Widget &amp; <code>1-Col</code> modes (resizable <code>340–760 px</code>), and expands up to <code>1140 px</code> (clamped inside <code>rcWork</code>) in <code>⊞ All Docked</code> multi-column Board/Bento modes (<code>720 px</code> default for <code>2-Col Bento</code>, <code>980 px</code> default for <code>3-Col Board</code>). Height is <strong>Auto-Fit</strong> by default (resizable <code>280–980 px</code> via the bottom edge or the corner grip, computing from <code>ActualHeight</code> when Auto-Fit is <code>NaN</code>; double-clicking the bottom edge resets cleanly to Auto-Fit). A <code>24 DIP</code> accent-coloured diagonal grip in the free bottom corner (the one away from the rail: bottom-left when pinned Right, bottom-right when pinned Left) resizes width and height together, and the free side and bottom edges show an accent line on hover (v1.9). <strong>Every deck keeps its own size (v2.2):</strong> each All Docked preset and each app's single view reopens at the width and height it was last given (<code>DrawerWidthDip</code> / <code>DrawerHeightDip</code> on the preset or the module entry). An app that was never resized uses the shared default width and fits its content. The Settings page has its own width. The single height shared by older versions is copied to every deck on first start. The rail side has no width handle because the rail holds that edge in place. When a widening drawer meets the left screen edge, the distance the rail had to give way is recorded and given back on shrinking, so the rail never drifts (v2.0 fixes drift when shrinking by more than it had widened). Per-monitor vector scaling (<code>85%–160%</code>) is remembered per <code>MONITORINFOEX.szDevice</code> and keeps the pinned right edge anchored.</li>
         <li><strong>Exact Startup &amp; Session-Ending Position Persistence:</strong> Both <code>MainWindow</code> and <code>PopoutHostWindow</code> use <code>WindowStartupLocation.Manual</code> and restore saved physical pixel coordinates inside <code>Loaded</code> (after <code>SizeToContent</code> measurement), flushing rail and all open pop-out bounds on drag end, hide-to-tray, dock-back, quit, and Windows <code>Application.SessionEnding</code>.</li>
       </ul>
     </section>
@@ -379,7 +379,7 @@
         arrangement:
       </p>
       <ul>
-        <li><strong>4 Instant Layout Modes (Segmented Switcher in Board Bar):</strong>
+        <li><strong>4 Layout Modes (Layout Menu in the Top Bar):</strong> One <code>28 DIP</code> button at the right end of the preset row shows the current mode and opens a menu with the four modes and <code>Tidy cards</code> (v2.1). The menu is an overlay that moves nothing; it closes on a choice, an outside click or <code>Esc</code>. Below <code>460 px</code> drawer width the button shows only its icon.
           <ul>
             <li><strong><code>Auto</code>:</strong> Responsive column count driven smoothly by drawer width (<code>&lt; 560 px</code> → 1-col, <code>560–880 px</code> → 2-col Bento, <code>≥ 880 px</code> → 3-col Board).</li>
             <li><strong><code>1-Col</code> (<code>380 px</code>):</strong> Compact vertical stack for slim sidebar use.</li>
@@ -388,9 +388,13 @@
             <li>Switching modes smoothly adjusts the Unified Drawer width inward from the <code>48 px</code> rail (keeping the rail strictly motionless: <code>DeltaX_rail = 0 px</code>) and remembers the user's preferred width per mode/preset.</li>
           </ul>
         </li>
-        <li><strong>Flexible Per-Card Controls (8 px Free Snap-Grid Canvas, Col-Span &amp; Compact/Full):</strong>
+        <li><strong>Flexible Per-Card Controls (Column Board, Col-Span &amp; Compact/Full):</strong>
           <ul>
-            <li><strong>Free 2D Positioning on an <code>8 px</code> Snap-Grid Canvas (v1.8):</strong> In <code>2-Col Bento</code> and <code>3-Col Board</code> modes, the board runs on a free 2D <code>Canvas</code> with an <strong><code>8 DIP</code> minimum snap unit</strong> (<code>0, 8, 16, 24, 32 px…</code>)—so you can drag any card by its <code>⋮⋮</code> header anywhere on the board with whatever distance you choose (<code>0 px</code> touching, <code>8 px</code> tight Fluent gap, or wide breathing room), with <strong>zero rigid table-row gaps</strong>! While dragging, a subtle <code>16×16</code> dot grid fades in behind the cards and disappears cleanly on drop (<code>Alt + Arrow</code> nudges focused cards by <code>16 px</code>). Initial placement uses tight masonry packing, and a 1-click <strong><code>Tidy</code></strong> button re-packs cards into zero-gap masonry columns anytime.</li>
+            <li><strong>Column Board (v2.0, replaces the v1.8 free canvas):</strong> In <code>2-Col Bento</code> and <code>3-Col Board</code> modes, every card sits on a column start, and cards stack upwards with exactly <code>8 px</code> between them. When a card is moved away or shrinks, the cards below it <strong>move up</strong> within their column; they never change column on their own. Columns fill the board, with equal left and right margins (the scrollbar sits in the right margin). A drawer too narrow for the chosen columns (<code>180 px</code> minimum each) shows fewer. <code>Alt + ←/→</code> moves the focused card one column, <code>Alt + ↑/↓</code> moves it past the next card.</li>
+            <li><strong>One Layout per Column Count (v2.0):</strong> <code>2-Col</code> and <code>3-Col</code> each remember their own arrangement. The first time a column count is used, cards are spread over all its columns, shortest column first.</li>
+            <li><strong>Undo &amp; Tidy (v2.0):</strong> <strong><code>Tidy</code></strong> spreads the cards evenly over the columns. Tidy and card moves show an <code>Undo</code> toast, and <code>Ctrl + Z</code> takes back up to 20 of them (not while typing in a text box). Undo history is not saved.</li>
+            <li><strong>Smooth Drag (v1.9):</strong> The dragged card follows the pointer 1:1 through a <code>RenderTransform</code> (no layout pass per mouse move) and glides into its slot on drop (<code>150 ms</code>, skipped when Windows animations are off). The lifted card gets a solid fill, accent border and light shadow; the drawer's own shadow is paused during the drag. The board background never changes: a thin accent outline marks the landing slot. <code>Esc</code> cancels and restores every card.</li>
+            <li><strong>Landing Slot, No Overlap (v2.0):</strong> The frame always shows the exact final position. The card goes to the nearest column, beneath each card there whose middle its top edge has passed; the rest slide down live and return if it moves on. Within <code>20 DIP</code> of where it started nothing changes. Holding a card within <code>40 DIP</code> of the top or bottom edge scrolls the board. The same stacking covers <code>Alt + Arrow</code>, <code>↔</code> span, Compact / Full, drawer resizing and saved layouts. Saved <code>Y</code> is only an order, so cards pushed by an expanded neighbour return when it collapses.</li>
             <li><strong><code>↔</code> Column Span Toggle (<code>1×</code> / <code>2×</code>):</strong> In <code>2-Col Bento</code> and <code>3-Col Board</code> modes, toggle <code>↔</code> (<code>26×26 DIP</code>) to stretch any card across 2 column widths on the canvas.</li>
             <li><strong>Compact / Full Mode Toggle (<code>⤢</code> / <code>⤡</code>):</strong> Every card in <code>⊞ All Docked</code> defaults to a genuinely usable <strong>Compact</strong> view (never a blind 1-line bar!)—and clicking <code>⤢</code> / <code>⤡</code> (<code>26×26 DIP</code>, or double-clicking the card header) expands that individual card to its <strong>Full</strong> UI right inside the dashboard:
               <ul>
@@ -405,8 +409,8 @@
         </li>
         <li><strong>User-Saved Dashboard Presets (<code>DashboardPresets</code>):</strong>
           <ul>
-            <li><strong>1-Click Preset Pill Strip:</strong> Sits directly at the top of <code>⊞ All Docked</code> with comfortable <code>28 DIP</code> (<code>12 pt</code>) Fluent pills (above a <code>26 DIP</code> 4-mode layout bar) for built-in starter presets—<strong><code>All</code></strong> (all installed modules), <strong><code>Meeting</code></strong> (<code>AudioRoute</code> + <code>CamTune</code>, 2-Col), and <strong><code>Focus</code></strong> (<code>CalQuick</code> + <code>TimePulse</code>, 2-Col)—followed by any user-created presets (with optional 8-color Fluent dot swatch and <code>22×24 DIP</code> <code>×</code> delete) and a <strong><code>+ Save Preset</code></strong> pill.</li>
-            <li><strong>Zero-Shift <code>+ Save Preset</code> Floating Popover (<code>BrushScrimBg</code>):</strong> Saves the current board arrangement under a custom name (e.g., <em>"Morning"</em>, <em>"Call"</em>, <em>"Deep Work"</em>, <em>"Desk Wide"</em>) capturing: <strong>Preset Name</strong>, <strong>Color Dot Swatch</strong>, <strong>Layout Mode</strong>, <strong>Drawer Width</strong>, <strong>Included Modules</strong> (checkboxes so a preset can show any subset of installed modules), <strong>Card Order</strong>, <strong>Per-Card Column Spans (<code>1</code>/<code>2</code>)</strong>, and <strong>Compact / Full Mode per Card (<code>FullModuleIds</code>)</strong>.</li>
+            <li><strong>1-Click Preset Pill Strip:</strong> Sits directly at the top of <code>⊞ All Docked</code> with comfortable <code>28 DIP</code> (<code>12 pt</code>) Fluent pills, in one row with the layout button, for built-in starter presets—<strong><code>All</code></strong> (all installed modules), <strong><code>Meeting</code></strong> (<code>AudioRoute</code> + <code>CamTune</code>, 2-Col), and <strong><code>Focus</code></strong> (<code>CalQuick</code> + <code>TimePulse</code>, 2-Col)—followed by any user-created presets (with optional 8-color Fluent dot swatch and <code>22×24 DIP</code> <code>×</code> delete) and a bookmark button that saves the board as a preset. Many presets wrap onto a second row.</li>
+            <li><strong>Zero-Shift Save Preset Floating Popover (bookmark button) (<code>BrushScrimBg</code>):</strong> Saves the current board arrangement under a custom name (e.g., <em>"Morning"</em>, <em>"Call"</em>, <em>"Deep Work"</em>, <em>"Desk Wide"</em>) capturing: <strong>Preset Name</strong>, <strong>Color Dot Swatch</strong>, <strong>Layout Mode</strong>, <strong>Drawer Width</strong>, <strong>Included Modules</strong> (checkboxes so a preset can show any subset of installed modules), <strong>Card Order</strong>, <strong>Per-Card Column Spans (<code>1</code>/<code>2</code>)</strong>, and <strong>Compact / Full Mode per Card (<code>FullModuleIds</code>)</strong>.</li>
             <li><strong>Instant Recall, In-Place Update &amp; 4.5 s Undo Delete:</strong> Clicking any preset restores its exact layout mode, drawer width, module subset, order, spans, and Compact/Full card modes in one frame. Custom presets can be updated in place (<em>Save Changes</em>) or deleted via <code>×</code> with the suite-standard <strong>4.5 s floating Undo toast</strong>.</li>
           </ul>
         </li>
@@ -443,27 +447,30 @@
         (<code>DeltaY = 0 px</code>, dismiss via scrim click, <code>✕</code>, or <code>Esc</code>):
       </p>
       <ul>
-        <li><strong>Installed Modules &amp; Updates Card:</strong> Lists every installed <code>*.Module.dll</code> with version, <code>Signed</code>/<code>Unsigned</code> badge, active portable <code>DataDir</code>, <code>↑</code> / <code>↓</code> reorder buttons, <code>↗</code> / <code>↙</code> Pop-Out/Dock toggle, <code>Folder</code> DataDir linker, and <code>×</code> remove button — plus a single-row compact action bar (<code>Catalog &amp; Updates</code> · <code>Import .dll…</code> · <code>Sort A–Z</code>).</li>
-        <li><strong>Rail &amp; Behavior Toggles (Fluent <code>38×20</code> switches, <code>#E2E7F0</code> Light off-track):</strong>
+        <li><strong>Header (v2.2):</strong> <code>← Back</code> on the left and a centred <code>SETTINGS</code> title, as in the other four apps; <code>Esc</code> also goes back. Changing a setting redraws the page without moving its scroll position.</li>
+        <li><strong>Page Order (v2.2):</strong> Installed Modules → behaviour toggles → UI Size → Appearance → Safety &amp; Storage → Reset / Quit, all in the same <code>CornerRadius = 9</code> group cards.</li>
+        <li><strong>Installed Modules Card:</strong> One row per installed <code>*.Module.dll</code>: <code>26 DIP</code> app icon, name, and a second line with version and state (<code>Signed</code>, <code>Unsigned</code>, <code>Popped out</code> or <code>Not loaded</code>); the settings folder is in the tooltip. Five <code>26 DIP</code> icon buttons follow: move up, move down, pop out / dock, choose settings folder, remove. A single-row action bar closes the card (<code>Catalog &amp; Updates</code> · <code>Import .dll…</code> · <code>Sort A–Z</code>).</li>
+        <li><strong>Behaviour Toggles (Fluent switches with a short help line, separated by hairlines):</strong>
           <ul>
-            <li><em>Pinned Screen Edge</em> — quick toggle <code>Right Edge</code> | <code>Left Edge</code> (also updates on drag-snap).</li>
-            <li><em>Edge Auto-Hide Peek</em> — tucks the <code>48 px</code> rail to a <code>6 px</code> glowing edge handle when unfocused (default: <code>Off</code>).</li>
-            <li><em>Collapse Drawer on Click-Outside</em> — optional auto-collapse back to the <code>48 px</code> rail when clicking other Windows apps (default: <code>Off</code> so you can keep widgets open while working).</li>
+            <li><em>Pinned Edge</em> — <code>Left</code> | <code>Right</code> (also updates on drag-snap).</li>
+            <li><em>Auto-Hide at Edge</em> — tucks the <code>48 px</code> rail to a <code>6 px</code> edge handle while the drawer is closed (default: <code>Off</code>).</li>
+            <li><em>Collapse on Outside Click</em> — closes the drawer when clicking other Windows apps (default: <code>Off</code> so you can keep widgets open while working).</li>
+            <li><em>Always on Top</em> — same setting as the pin button on the rail.</li>
             <li><em>Start with Windows</em> — manages <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\SnapDeck</code>.</li>
             <li><em>Start Minimized to Tray</em> — when ON, launches hidden in tray (pre-initializing HWND so <code>Ctrl+Alt+D</code> works immediately); when OFF (default), restores the last shown/hidden state (<code>LastWindowVisible</code>, matching AudioRoute, CamTune, CalQuick &amp; TimePulse).</li>
-            <li><em>Require Signed Modules Only</em> — optional strict Authenticode enforcement (SHA-256 checksum verification is always required; <code>WinVerifyTrust</code> always runs and displays a Signed vs. Unsigned badge).</li>
-            <li><em>Global Hotkey</em> — single show/hide shortcut <code>Ctrl+Alt+D</code> (plus individual module hotkeys <code>Ctrl+Alt+M</code> / <code>N</code> / <code>K</code> / <code>T</code> automatically route to the docked drawer OR popped-out window, with an inline amber hotkey-conflict notice if any registration fails).</li>
+            <li><em>Global Hotkeys</em> — show/hide shortcut <code>Ctrl+Alt+D</code> (plus individual module hotkeys <code>Ctrl+Alt+M</code> / <code>N</code> / <code>K</code> / <code>T</code> that route to the docked drawer OR popped-out window, with an inline amber hotkey-conflict notice if any registration fails).</li>
           </ul>
         </li>
         <li><strong>UI Size (This Monitor) Card — Exact Suite Parity (AudioRoute / CamTune / CalQuick / TimePulse):</strong> Dedicated Settings group card (never combined inside Appearance) structured identically across all 5 apps:
           <ol>
             <li><strong>Header Row:</strong> Left-aligned <code>UI SIZE (THIS MONITOR)</code> (<code>10.5 pt</code> SemiBold, <code>BrushAccent</code>) + right-aligned active display label (<code>Display 1</code>, <code>10.5 pt</code>, <code>BrushTextSecondary</code>).</li>
-            <li><strong>Full-Width 3-Column Stepper Row (<code>44 DIP | * | 44 DIP</code>):</strong> <code>[ − ]</code> button (<code>CornerRadius = 7</code>, <code>Ctrl -</code>) · centered bold tabular percentage readout (<code>100%</code>) · <code>[ + ]</code> button (<code>Ctrl +</code>), clamping <code>85%–160%</code>.</li>
+            <li><strong>Full-Width 3-Column Stepper Row (<code>46 DIP | * | 46 DIP</code>, <code>32 DIP</code> high):</strong> <code>[ − ]</code> button (<code>CornerRadius = 7</code>, <code>Ctrl -</code>) · centered bold tabular percentage, a click on it resets to <code>100%</code> (<code>Ctrl 0</code>) · <code>[ + ]</code> button (<code>Ctrl +</code>), in <code>10%</code> steps, clamping <code>85%–160%</code>.</li>
             <li><strong>Equal-Width 3-Column Preset Row (<code>UniformGrid Columns="3"</code>):</strong> <code>100% Normal</code> | <code>125% Touch</code> | <code>145% Large</code> (full-width equal buttons, active highlight in <code>BrushAccentBg</code> / <code>BrushAccent</code>).</li>
           </ol>
         </li>
         <li><strong>Appearance Card — Exact Suite Parity:</strong> Dedicated Settings group card directly below UI Size with left-aligned <code>APPEARANCE</code> (<code>BrushAccent</code>) + right-aligned live resolved status tag (<code>Windows Dark</code> / <code>Windows Light</code> / <code>Dark</code> / <code>Light</code>) above an equal-width 3-column <code>UniformGrid</code> (<code>Auto</code> | <code>Dark</code> | <code>Light</code>) — re-themes the rail, Unified Drawer, and every popped-out widget window live in one click.</li>
-        <li><strong>Utility Row:</strong> <em>Reset Layout &amp; Position</em> (docks rail to Right edge, <code>380 px × Auto-fit</code>) and <em>Quit SnapDeck</em> (<code>BrushError</code>).</li>
+        <li><strong>Safety &amp; Storage Card:</strong> <em>Signed Modules Only</em> (optional strict Authenticode enforcement; SHA-256 checksum verification is always required, and <code>WinVerifyTrust</code> always runs) and the <em>Modules Folder</em> path with an <code>Open</code> button.</li>
+        <li><strong>Utility Row (two equal buttons):</strong> <em>Reset Position &amp; Size</em> (docks rail to Right edge and clears the remembered app sizes and all deck heights) and <em>Quit App</em> (<code>BrushError</code>).</li>
       </ul>
     </section>
 
@@ -763,7 +770,6 @@
   "EdgeAutoHidePeek": false,
   "CollapseOnOutsideClick": false,
   "DrawerWidthDip": 380.0,
-  "DrawerCustomHeightDip": null,
   "ActiveRailTab": "all",
   "ActiveDashboardPresetId": "all",
   "AllDockedLayoutMode": "Bento2Col",
@@ -785,6 +791,7 @@
       "IsBuiltIn": true,
       "LayoutMode": "Bento2Col",
       "DrawerWidthDip": 720.0,
+      "DrawerHeightDip": null,
       "ModuleIds": ["audioroute", "camtune", "calquick", "timepulse"],
       "CardSpans": { "audioroute": 1, "camtune": 1, "calquick": 1, "timepulse": 1 },
       "FullModuleIds": []
@@ -796,6 +803,7 @@
       "IsBuiltIn": true,
       "LayoutMode": "Bento2Col",
       "DrawerWidthDip": 720.0,
+      "DrawerHeightDip": null,
       "ModuleIds": ["audioroute", "camtune"],
       "CardSpans": {},
       "FullModuleIds": ["audioroute", "camtune"]
@@ -807,6 +815,7 @@
       "IsBuiltIn": true,
       "LayoutMode": "Bento2Col",
       "DrawerWidthDip": 720.0,
+      "DrawerHeightDip": null,
       "ModuleIds": ["calquick", "timepulse"],
       "CardSpans": {},
       "FullModuleIds": ["calquick", "timepulse"]
@@ -818,13 +827,16 @@
       "IsBuiltIn": false,
       "LayoutMode": "Bento2Col",
       "DrawerWidthDip": 740.0,
+      "DrawerHeightDip": null,
       "ModuleIds": ["timepulse", "calquick", "audioroute"],
       "CardSpans": { "timepulse": 2 },
       "CardCanvasPositions": {
-        "timepulse":  { "X": 0,   "Y": 0,   "Width": 680 },
-        "calquick":   { "X": 0,   "Y": 160, "Width": 336 },
-        "audioroute": { "X": 344, "Y": 160, "Width": 336 }
+        "timepulse":  { "X": 0,   "Y": 0,   "Width": 714, "ColumnWidth": 353 },
+        "calquick":   { "X": 0,   "Y": 160, "Width": 353, "ColumnWidth": 353 },
+        "audioroute": { "X": 361, "Y": 160, "Width": 353, "ColumnWidth": 353 }
       },
+      "CanvasColumns": 2,
+      "SavedColumnLayouts": {},
       "FullModuleIds": ["timepulse"]
     }
   ],
@@ -833,6 +845,8 @@
       "Id": "audioroute",
       "Enabled": true,
       "DataDir": null,
+      "DrawerWidthDip": null,
+      "DrawerHeightDip": null,
       "IsPoppedOut": false,
       "PopoutLeftPx": 0,
       "PopoutTopPx": 0,
@@ -845,6 +859,8 @@
       "Id": "camtune",
       "Enabled": true,
       "DataDir": null,
+      "DrawerWidthDip": null,
+      "DrawerHeightDip": null,
       "IsPoppedOut": false,
       "PopoutLeftPx": 0,
       "PopoutTopPx": 0,
@@ -857,6 +873,8 @@
       "Id": "calquick",
       "Enabled": true,
       "DataDir": "C:\\Apps\\CalQuick",
+      "DrawerWidthDip": 420.0,
+      "DrawerHeightDip": 560.0,
       "IsPoppedOut": true,
       "PopoutLeftPx": 1820,
       "PopoutTopPx": 420,
@@ -889,7 +907,7 @@
         <li><span class="qa-id">QA-01</span><strong>Native ARM64 &amp; x64 Builds &amp; Dual Standalone Mode:</strong> <code>SnapDeck.exe</code> runs natively with zero NuGet bloat; each widget module builds cleanly as both a standalone <code>.exe</code> (for single-app users) and a <code>modules\*.Module.dll</code> plugin.</li>
         <li><span class="qa-id">QA-02</span><strong>Anchored <code>48 px</code> Edge Rail &amp; Inward Unified Drawer:</strong> Clicking any rail icon expands the <code>380 px</code> Unified Drawer inward (Left when right-docked, Right when left-docked) while keeping the <code>48 px</code> rail strictly motionless (<code>DeltaX_rail = 0 px</code>, <code>DeltaY_rail = 0 px</code>); clicking the active icon again collapses cleanly back to the rail.</li>
         <li><span class="qa-id">QA-03</span><strong>Seamless <code>↗ Pop-out</code> &amp; <code>↙ Dock Back</code> Lifecycle:</strong> Popping out AudioRoute, CamTune, or CalQuick creates an independent floating window (freely draggable, resizable, pinnable, with its own sidecar drawer) without interrupting live audio/camera/calendar state; rail icon shows <code>↗</code> badge; clicking <code>↙ Dock</code> re-attaches seamlessly back inside SnapDeck and persists state across restarts.</li>
-        <li><span class="qa-id">QA-04</span><strong>Flexible <code>⊞ All Docked</code> Grid, Free 2D Drag &amp; User-Saved Dashboard Presets:</strong> Switching between <code>Auto</code> / <code>1-Col</code> / <code>2-Col Bento</code> / <code>3-Col Board</code> reflows docked modules and widens/narrows the drawer inward cleanly (<code>DeltaX_rail = 0 px</code>, clamped inside <code>rcWork</code>) with <code>VerticalAlignment = Top</code>; grabbing any card header drags it freely across rows and columns with live swap-as-you-drag (zero <code>↑</code>/<code>↓</code> arrow buttons cluttering headers, <code>Alt+Arrow</code> keyboard accessible); cards support <code>↔</code> 2-column span toggles and <strong>Compact / Full</strong> mode toggles (<code>⤢</code>/<code>⤡</code>); popped-out modules show compact <code>Focus / ↙ Dock</code> chips; <code>+ Save Preset</code> persists custom board arrangements (subset, order, layout mode, drawer width, spans, <code>FullModuleIds</code>) to <code>snapdeck-settings.json</code> and custom deletes support 4.5 s Undo.</li>
+        <li><span class="qa-id">QA-04</span><strong>Flexible <code>⊞ All Docked</code> Grid, Free 2D Drag &amp; User-Saved Dashboard Presets:</strong> Switching between <code>Auto</code> / <code>1-Col</code> / <code>2-Col Bento</code> / <code>3-Col Board</code> reflows docked modules and widens/narrows the drawer inward cleanly (<code>DeltaX_rail = 0 px</code>, clamped inside <code>rcWork</code>) with <code>VerticalAlignment = Top</code>; grabbing any card header drags it to any column and row; other cards make room and close gaps with no overlap and an <code>8 px</code> gap, with a landing outline and no board background; card moves and <code>Tidy</code> can be undone (<code>1-Col</code> uses live swap-as-you-drag; zero <code>↑</code>/<code>↓</code> arrow buttons cluttering headers, <code>Alt+Arrow</code> keyboard accessible); cards support <code>↔</code> 2-column span toggles and <strong>Compact / Full</strong> mode toggles (<code>⤢</code>/<code>⤡</code>); popped-out modules show compact <code>Focus / ↙ Dock</code> chips; the bookmark button persists custom board arrangements (subset, order, layout mode, drawer width, spans, <code>FullModuleIds</code>) to <code>snapdeck-settings.json</code> and custom deletes support 4.5 s Undo.</li>
         <li><span class="qa-id">QA-05</span><strong>Edge Pinning, Multi-Monitor Clamping &amp; Optional Auto-Hide Peek:</strong> Dragging the rail snaps cleanly to Right/Left edges of any monitor inside <code>rcWork</code>; optional Edge Auto-Hide Peek tucks to a <code>6 px</code> glowing handle on focus loss and expands on hover or <code>Ctrl+Alt+D</code>.</li>
         <li><span class="qa-id">QA-06</span><strong>Floating Overlays &amp; Locked-Height Settings:</strong> Settings, Module Catalog/Updates, and Scene Editor open without moving the layout (<code>DeltaH = 0 px</code>, <code>DeltaY = 0 px</code>) using <code>BrushScrimBg</code> click-away scrims and <code>Esc</code> dismissal.</li>
         <li><span class="qa-id">QA-07</span><strong>Suite Theme &amp; Visual Parity:</strong> Matches AudioRoute v2.10.0, CamTune v2.6.0, CalQuick v1.12.0, and TimePulse v1.3.0 pixel-for-pixel (<code>CornerRadius = 14</code>, <code>32×32 DIP</code> buttons, smooth 8-tooth Fluent gear, <code>3×18</code> active rail edge bar, global slim themed scrollbars, live <code>Windows Dark/Light</code> Appearance tag, dedicated <code>UI SIZE (THIS MONITOR)</code> &amp; <code>APPEARANCE</code> cards, <code>20/5</code> shadows); switching Dark/Light/Auto re-themes the rail, Unified Drawer, and every popped-out window live.</li>
@@ -911,6 +929,51 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.2</code></td>
+            <td>2026-12-30</td>
+            <td>
+              (1) <strong>Each deck remembers its own size</strong> (§3.1): every All Docked preset and every app's single view has its own width and height, applied when switching; replaces the shared <code>DrawerCustomHeightDip</code>;
+              (2) <strong>Settings aligned with the suite</strong> (§4): <code>← Back</code> instead of <code>Done</code>, the same card order, app icons in Installed Modules, <code>10%</code> UI size steps, and no scroll jump after a change;
+              (3) CamTune's camera icon is now its live video button inside SnapDeck, and asking for one app's side panel while another's is open switches to it instead of only closing;
+              (4) When Windows closes SnapDeck, for example at a restart, it no longer starts hidden the next time;
+              (5) Self-tests: <code>125/125</code> PASS with all four modules, <code>97/97</code> without.
+            </td>
+          </tr>
+          <tr>
+            <td><code>v2.1</code></td>
+            <td>2026-12-30</td>
+            <td>
+              <strong>One-row top bar</strong> (§3.2): the layout switcher and <code>Tidy</code> moved into a layout menu at the right of the presets, <code>+ Save Preset</code> became a bookmark button, and the drag hint moved to the card header tooltip, so cards start about <code>35 px</code> higher. Self-tests: <code>116/116</code> PASS with all four modules, <code>88/88</code> without.
+            </td>
+          </tr>
+          <tr>
+            <td><code>v2.0</code></td>
+            <td>2026-12-30</td>
+            <td>
+              Turned the free canvas into a <strong>compacting column board</strong> (§3.2, QA-04):
+              (1) Cards snap to columns and move up when the space above them clears; deliberate gaps are no longer kept;
+              (2) <code>2-Col</code> and <code>3-Col</code> remember separate layouts (<code>CanvasColumns</code>, <code>SavedColumnLayouts</code>), and a new column count uses every column; older saved layouts open in their nearest columns;
+              (3) <code>Undo</code> toast and <code>Ctrl + Z</code> for card moves and Tidy;
+              (4) The board scrolls while a card is held near its top or bottom edge;
+              (5) Equal side margins, and columns fill the full board width;
+              (6) Fixed the rail drifting from the screen edge when the drawer shrank by more than it had widened, for example 2-Col to 3-Col to 1-Col;
+              (7) Self-tests: <code>113/113</code> PASS with all four modules, <code>85/85</code> without.
+            </td>
+          </tr>
+          <tr>
+            <td><code>v1.9</code></td>
+            <td>2026-12-30</td>
+            <td>
+              Reworked <strong><code>⊞ All Docked</code> card dragging</strong> (§3.2, QA-04):
+              (1) Dragged cards follow the pointer 1:1 and glide onto the <code>8 px</code> grid on drop;
+              (2) Push-down collision handling (<code>src/CanvasLayout.cs</code>): cards never overlap during drag, nudge, span, Compact / Full, drawer resize or when loading a saved layout. The minimum gap is now <code>8 px</code> (was <code>0 px</code>);
+              (3) Removed the <code>16×16</code> dot grid in favour of a landing outline and a solid lifted card; <code>Esc</code> cancels a drag;
+              (4) <code>↔</code> no longer resets the board, and <code>CardCanvasPositions</code> gained an optional <code>ColumnWidth</code> so columns stay aligned when the drawer width changes;
+              (5) Fixed the empty strip above short boards (the canvas was centred vertically) and added a corner resize grip with visible edge handles (§2);
+              (6) Added geometry and live drag self-tests that also run without modules installed (<code>100/100 --selftest</code> PASS with all four modules, <code>72/72</code> without).
+            </td>
+          </tr>
           <tr>
             <td><code>v1.8</code></td>
             <td>2026-12-30</td>

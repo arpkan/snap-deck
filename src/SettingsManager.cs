@@ -65,13 +65,8 @@ namespace SnapDeck
                 ? 380.0
                 : Math.Clamp(s.DrawerWidthDip, 340.0, 760.0);
 
-            if (s.DrawerCustomHeightDip.HasValue)
-            {
-                double h = s.DrawerCustomHeightDip.Value;
-                s.DrawerCustomHeightDip = (double.IsNaN(h) || double.IsInfinity(h) || h < 260.0)
-                    ? null
-                    : Math.Clamp(h, 260.0, 1000.0);
-            }
+            double? sharedHeight = CleanDrawerHeight(s.DrawerCustomHeightDip);
+            s.DrawerCustomHeightDip = null;
 
             s.MonitorScalePercent = s.MonitorScalePercent == null
                 ? new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
@@ -106,6 +101,7 @@ namespace SnapDeck
                     p.DrawerWidthDip = (double.IsNaN(p.DrawerWidthDip) || double.IsInfinity(p.DrawerWidthDip) || p.DrawerWidthDip <= 0)
                         ? DefaultWidthForLayoutMode(p.LayoutMode)
                         : Math.Clamp(p.DrawerWidthDip, 340.0, 1140.0);
+                    p.DrawerHeightDip = CleanDrawerHeight(p.DrawerHeightDip) ?? sharedHeight;
                     p.ModuleIds = (p.ModuleIds ?? new List<string>())
                         .Where(x => !string.IsNullOrWhiteSpace(x))
                         .Select(x => x.Trim().ToLowerInvariant())
@@ -121,23 +117,15 @@ namespace SnapDeck
                         }
                     }
                     p.CardSpans = cleanSpans;
-                    var cleanCanvas = new Dictionary<string, CanvasCardPos>(StringComparer.OrdinalIgnoreCase);
-                    if (p.CardCanvasPositions != null)
+                    p.CardCanvasPositions = CleanCanvasPositions(p.CardCanvasPositions);
+                    if (p.CanvasColumns is not (2 or 3)) p.CanvasColumns = null;
+                    var cleanLayouts = new Dictionary<string, Dictionary<string, CanvasCardPos>>();
+                    foreach (string cols in new[] { "2", "3" })
                     {
-                        foreach (var kv in p.CardCanvasPositions)
-                        {
-                            if (!string.IsNullOrWhiteSpace(kv.Key) && kv.Value != null)
-                            {
-                                double cx = double.IsNaN(kv.Value.X) || double.IsInfinity(kv.Value.X) ? 0 : Math.Clamp(kv.Value.X, 0, 2000);
-                                double cy = double.IsNaN(kv.Value.Y) || double.IsInfinity(kv.Value.Y) ? 0 : Math.Clamp(kv.Value.Y, 0, 4000);
-                                double? cw = kv.Value.Width.HasValue && !double.IsNaN(kv.Value.Width.Value) && kv.Value.Width.Value >= 220
-                                    ? Math.Clamp(kv.Value.Width.Value, 220, 1100)
-                                    : null;
-                                cleanCanvas[kv.Key.Trim().ToLowerInvariant()] = new CanvasCardPos(cx, cy, cw);
-                            }
-                        }
+                        if (p.SavedColumnLayouts != null && p.SavedColumnLayouts.TryGetValue(cols, out var layout) && layout?.Count > 0)
+                            cleanLayouts[cols] = CleanCanvasPositions(layout);
                     }
-                    p.CardCanvasPositions = cleanCanvas;
+                    p.SavedColumnLayouts = cleanLayouts;
                     p.FullModuleIds = (p.FullModuleIds ?? new List<string>())
                         .Where(x => !string.IsNullOrWhiteSpace(x))
                         .Select(x => x.Trim().ToLowerInvariant())
@@ -175,6 +163,10 @@ namespace SnapDeck
                 m.PopoutWidthDip = (double.IsNaN(m.PopoutWidthDip) || double.IsInfinity(m.PopoutWidthDip) || m.PopoutWidthDip <= 0)
                     ? 380.0
                     : Math.Clamp(m.PopoutWidthDip, 340.0, 760.0);
+                m.DrawerWidthDip = m.DrawerWidthDip is double dw && double.IsFinite(dw) && dw > 0
+                    ? Math.Clamp(dw, 340.0, 760.0)
+                    : null;
+                m.DrawerHeightDip = CleanDrawerHeight(m.DrawerHeightDip) ?? sharedHeight;
                 if (m.PopoutHeightDip.HasValue)
                 {
                     double ph = m.PopoutHeightDip.Value;
@@ -185,6 +177,26 @@ namespace SnapDeck
                 dedup.Add(m);
             }
             s.Modules = dedup;
+        }
+
+        private static double? CleanDrawerHeight(double? height) =>
+            height is double h && double.IsFinite(h) && h >= 260.0 ? Math.Min(h, 1000.0) : null;
+
+        private static Dictionary<string, CanvasCardPos> CleanCanvasPositions(Dictionary<string, CanvasCardPos>? positions)
+        {
+            static double Within(double v, double max) => double.IsFinite(v) ? Math.Clamp(v, 0, max) : 0;
+            var clean = new Dictionary<string, CanvasCardPos>(StringComparer.OrdinalIgnoreCase);
+            if (positions == null) return clean;
+            foreach (var kv in positions)
+            {
+                if (string.IsNullOrWhiteSpace(kv.Key) || kv.Value == null) continue;
+                double? width = kv.Value.Width is double w && w >= CanvasLayout.MinColumnWidth ? Math.Min(w, 1100) : null;
+                clean[kv.Key.Trim().ToLowerInvariant()] = new CanvasCardPos(Within(kv.Value.X, 2000), Within(kv.Value.Y, 4000), width)
+                {
+                    ColumnWidth = kv.Value.ColumnWidth is double sw && sw >= 100 && sw <= 1100 ? sw : null
+                };
+            }
+            return clean;
         }
 
         public static string NormalizeLayoutMode(string? mode)

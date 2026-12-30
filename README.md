@@ -58,6 +58,8 @@ Instead of juggling four separate floating windows and four system tray icons, S
   - Expanding, collapsing, or resizing the drawer shifts the window atomically via Win32 `SetWindowPos` so the pinned rail never moves (`ΔX = 0 px`).
   - **Single-Widget Mode:** Full native interactive view + optional secondary sidecar drawer (e.g., CamTune Live Preview or CalQuick Day Agenda).
   - **`⊞ All Docked` Mode & Workspace Scenes:** View all docked widgets stacked vertically—or auto-reflowed into a **2-column Bento grid** when widened past `640 DIP`—filtered by customizable scenes (`All`, `Meeting`, `Focus`).
+  - **Drag cards between columns:** the card follows your pointer smoothly and an outline shows exactly where it will land. Other cards make room, then move up to close gaps. `Ctrl+Z` or the Undo button takes back a move or a Tidy, and 2-Col and 3-Col each keep their own layout.
+  - **Every deck keeps its own size:** each All Docked preset and each app opens at the width and height you last gave it.
 - **True Live `↗ Pop-out` & `↙ Dock`**
   - Re-parents the live WPF view into an independent borderless Fluent `PopoutHostWindow` with its own Always-on-Top pin, 2-axis resizing, and physical-pixel position memory—without resetting active timers, camera streams, or audio routes.
 - **In-App Module Catalog, Updates & Standalone Handover**

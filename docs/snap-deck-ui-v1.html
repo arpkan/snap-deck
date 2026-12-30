@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnapDeck — UI Design v1.7</title>
+  <title>SnapDeck — UI Design v1.11</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -151,16 +151,16 @@
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">SnapDeck — Interactive UI Design (v1.7)</h1>
-          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + 8 px Free Snap-Grid Canvas + ↗ Pop-out · App v1.2.1</span>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">SnapDeck — Interactive UI Design (v1.11)</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + Column Board + ↗ Pop-out · App v1.2.1</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
-          Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one anchored Unified Dashboard Drawer</strong> — drag cards freely anywhere on an <strong class="text-[var(--foreground)]">8 px Snap-Grid Canvas</strong> (leave 0 px, 8 px, or custom distance with zero weird row gaps!), save custom <strong class="text-[var(--foreground)]">Dashboard Presets</strong>, or click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> to float any widget!
+          Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one anchored Unified Dashboard Drawer</strong> — drag cards between columns on one <strong class="text-[var(--foreground)]">tidy board</strong> (other cards make room and close gaps, so nothing overlaps), save custom <strong class="text-[var(--foreground)]">Dashboard Presets</strong>, or click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> to float any widget!
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./snap-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v1.8 →</a>
+          <a href="./snap-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.2 →</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
-          <span class="text-xs text-[var(--muted-foreground)]">Try dragging any card header freely on the 8 px snap canvas (dot grid appears while dragging!), clicking <code>Tidy</code>, or saving a custom preset!</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Try dragging any card header (other cards make room and close gaps), clicking <code>Tidy</code>, or saving a custom preset!</span>
         </div>
       </div>
 
@@ -304,9 +304,25 @@
     <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Current: v1.7</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v1.11</span>
       </div>
       <div class="space-y-2 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.11 · 2026-12-30</span>
+          <span class="text-[var(--muted-foreground)]">Synced with Spec v2.2: <strong class="text-[var(--foreground)]">Settings</strong> follows the other apps (order, help lines, app icons, 10% size steps, Safety &amp; Storage card), and each deck keeps its own size.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.10 · 2026-12-30</span>
+          <span class="text-[var(--muted-foreground)]">Synced with Spec v2.1: the column switcher and <code>Tidy</code> moved into one <strong class="text-[var(--foreground)]">layout menu</strong>, and saving a preset is a bookmark button.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.9 · 2026-12-30</span>
+          <span class="text-[var(--muted-foreground)]">Synced with Spec v2.0: cards <strong class="text-[var(--foreground)]">snap to columns and move up</strong> when space clears above them, and <code>2-Col</code> and <code>3-Col</code> keep separate layouts.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.8 · 2026-12-30</span>
+          <span class="text-[var(--muted-foreground)]">Synced with Spec v1.9: dragged cards follow the pointer smoothly, blocked cards are <strong class="text-[var(--foreground)]">pushed down with no overlap</strong>, and a thin landing outline replaces the dot-grid background.</span>
+        </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.7 · 2026-12-30</span>
           <span class="text-[var(--muted-foreground)]">Upgraded <strong class="text-[var(--foreground)]">⊞ All Docked</strong> to the shipped <strong class="text-[var(--foreground)]">8 px Free Snap-Grid Canvas (Spec v1.8)</strong>: drag any card header smoothly anywhere on the board snapping cleanly to <code>8 px</code> units (<code>0 px</code> touching, <code>8 px</code> tight, or custom spacing with zero rigid table-row gaps), subtle <code>16×16</code> dot grid while dragging, 1-click <code>Tidy</code> masonry re-pack, and <code>CardCanvasPositions</code> persisted per preset.</span>
@@ -409,6 +425,8 @@
       activePresetId: 'all',
       allLayoutMode: 'bento', // 'auto' | 'stack' | 'bento' | 'wide'
       cardSpans: { audioroute: 1, camtune: 1, calquick: 1, timepulse: 1 },
+      columnLayouts: {},
+      canvasCols: null,
       canvasPositions: {
         audioroute: { x: 0,   y: 0 },
         camtune:    { x: 296, y: 0 },
@@ -487,6 +505,8 @@
     state.drawerWidth = p.drawerWidth || (p.layoutMode === 'stack' ? 380 : 620);
     state.cardSpans = { ...(p.cardSpans || {}) };
     state.canvasPositions = {};
+    state.columnLayouts = {};
+    state.canvasCols = null;
     Object.entries(p.canvasPositions || {}).forEach(([k, v]) => { state.canvasPositions[k] = { x: v.x, y: v.y }; });
     state.fullModeIds = [...(p.fullModeIds || [])];
     // Reorder installed modules to match preset order first
@@ -535,14 +555,13 @@
 
   function toggleCardSpan(id) {
     state.cardSpans[id] = (state.cardSpans[id] === 2) ? 1 : 2;
-    state.canvasPositions = {};
     render();
   }
 
   function tidyDemoCanvas() {
     state.canvasPositions = {};
     render();
-    showToast('Tidied board to zero-gap 8 px masonry grid');
+    showToast('Board tidied');
   }
 
   function toggleCardDensity(id) {
@@ -558,52 +577,101 @@
   }
 
   let canvasDrag = null;
-  function snap8(v) { return Math.round(v / 8) * 8; }
+  const GAP = 8;
+  function sharesColumn(a, b) { return a.x < b.x + b.w + GAP - 0.01 && b.x < a.x + a.w + GAP - 0.01; }
+
+  // Cards stack upwards in their columns; y only decides the order (mirrors src/CanvasLayout.cs)
+  function settleBoxes(ordered) {
+    const placed = [];
+    ordered.forEach(c => placed.push({ ...c, y: Math.max(0, ...placed.filter(p => sharesColumn(c, p)).map(p => p.y + p.h + GAP)) }));
+    return placed;
+  }
+  function stackBoxes(boxes) { return settleBoxes([...boxes].sort((a, b) => a.y - b.y || a.x - b.x)); }
+
+  // The card goes beneath each card in its columns whose middle its top edge has passed, and above the rest
+  function placeBox(card, others) {
+    const isAbove = o => sharesColumn(card, o) && card.y > o.y + o.h / 2;
+    const top = Math.max(0, ...others.filter(isAbove).map(o => o.y + o.h + GAP));
+    const key = o => sharesColumn(card, o) && !isAbove(o) ? Math.max(top, o.y) : o.y;
+    return settleBoxes([...others.map(o => ({ b: o, k: key(o), r: 1 })), { b: card, k: top, r: 0 }]
+      .sort((a, b) => a.k - b.k || a.r - b.r || a.b.y - b.b.y || a.b.x - b.b.x).map(e => e.b));
+  }
+
+  function columnLeft(surf, x, w) {
+    const pitch = parseFloat(surf.dataset.pitch), cols = parseInt(surf.dataset.cols, 10);
+    const span = Math.round((w + GAP) / pitch);
+    return Math.max(0, Math.min(cols - span, Math.round(x / pitch))) * pitch;
+  }
+
+  function readCanvasBoxes(surf) {
+    return [...surf.querySelectorAll('[data-canvas-card]')].map(el => ({
+      id: el.dataset.canvasCard, el, x: parseFloat(el.style.left), y: parseFloat(el.style.top), w: el.offsetWidth, h: el.offsetHeight
+    }));
+  }
+
+  // Keeps saved positions untouched, so cards return when an expanded neighbour collapses
+  function settleDemoCanvas() {
+    const surf = document.getElementById('free-snap-canvas');
+    if (!surf || canvasDrag) return;
+    const placed = stackBoxes(readCanvasBoxes(surf).map(b => ({ ...b, x: columnLeft(surf, b.x, b.w) })));
+    placed.forEach(b => { b.el.style.left = b.x + 'px'; b.el.style.top = b.y + 'px'; });
+    if (placed.length) surf.style.height = Math.max(...placed.map(b => b.y + b.h)) + 12 + 'px';
+  }
+
+  // Card heights change once fonts and styles arrive
+  window.addEventListener('load', () => { settleDemoCanvas(); document.fonts?.ready.then(settleDemoCanvas); });
 
   function startCanvasCardDrag(e, id) {
     if (e.button !== 0 || e.target.closest('button')) return;
-    const card = document.querySelector(`[data-canvas-card="${id}"]`);
     const surf = document.getElementById('free-snap-canvas');
-    if (!card || !surf) return;
+    if (!surf) return;
+    const boxes = readCanvasBoxes(surf);
+    const self = boxes.find(b => b.id === id);
+    if (!self) return;
     e.preventDefault();
-    const pos = state.canvasPositions[id] || { x: 0, y: 0 };
-    canvasDrag = { id, startX: e.clientX, startY: e.clientY, origX: pos.x, origY: pos.y, card, surf, moved: false };
-    surf.style.backgroundImage = 'radial-gradient(circle, rgba(148,163,184,0.32) 1px, transparent 1px)';
-    surf.style.backgroundSize = '16px 16px';
-    card.style.zIndex = '40';
-    card.style.borderColor = 'var(--w-accent)';
+    canvasDrag = { id, startX: e.clientX, startY: e.clientY, self, rest: boxes, others: stackBoxes(boxes.filter(b => b.id !== id)), surf, moved: false };
     window.addEventListener('pointermove', onCanvasCardMove);
     window.addEventListener('pointerup', endCanvasCardDrag);
   }
   function onCanvasCardMove(e) {
     if (!canvasDrag) return;
-    const dx = e.clientX - canvasDrag.startX;
-    const dy = e.clientY - canvasDrag.startY;
-    if (!canvasDrag.moved && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
-    canvasDrag.moved = true;
-    const maxX = Math.max(0, canvasDrag.surf.clientWidth - canvasDrag.card.offsetWidth);
-    const sx = snap8(Math.max(0, Math.min(maxX, canvasDrag.origX + dx)));
-    const sy = snap8(Math.max(0, canvasDrag.origY + dy));
-    canvasDrag.card.style.left = sx + 'px';
-    canvasDrag.card.style.top = sy + 'px';
-    state.canvasPositions[canvasDrag.id] = { x: sx, y: sy };
-    const needH = sy + canvasDrag.card.offsetHeight + 24;
-    if (needH > parseInt(canvasDrag.surf.style.height || '0', 10)) canvasDrag.surf.style.height = needH + 'px';
+    const d = canvasDrag;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.moved) {
+      if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+      d.moved = true;
+      d.outline = document.createElement('div');
+      d.outline.style.cssText = `position:absolute;box-sizing:border-box;border:1.5px solid var(--w-accent);border-radius:10px;opacity:0.75;pointer-events:none;z-index:1;width:${d.self.w}px;height:${d.self.h}px;`;
+      d.surf.appendChild(d.outline);
+      Object.assign(d.self.el.style, { zIndex: '40', borderColor: 'var(--w-accent)', background: 'linear-gradient(var(--w-section), var(--w-section)), var(--w-card)', boxShadow: '0 3px 14px rgba(0,0,0,0.35)' });
+      d.others.forEach(o => { o.el.style.transition = 'left 150ms ease-out, top 150ms ease-out'; });
+    }
+    const maxX = Math.max(0, d.surf.clientWidth - d.self.w);
+    const x = Math.max(0, Math.min(maxX, d.self.x + dx));
+    const y = Math.max(0, d.self.y + dy);
+    d.self.el.style.left = x + 'px';
+    d.self.el.style.top = y + 'px';
+    const target = { ...d.self, x: columnLeft(d.surf, x, d.self.w), y };
+    const atHome = target.x === d.self.x && Math.abs(y - d.self.y) < 20;
+    d.placed = atHome ? d.rest : placeBox(target, d.others);
+    const slot = d.placed.find(b => b.id === d.id);
+    d.outline.style.left = slot.x + 'px';
+    d.outline.style.top = slot.y + 'px';
+    d.placed.forEach(b => { if (b.id !== d.id) { b.el.style.left = b.x + 'px'; b.el.style.top = b.y + 'px'; } });
+    const needH = Math.max(...d.placed.map(b => b.y + b.h)) + 24;
+    if (needH > parseInt(d.surf.style.height || '0', 10)) d.surf.style.height = needH + 'px';
   }
   function endCanvasCardDrag() {
-    if (!canvasDrag) return;
-    canvasDrag.surf.style.backgroundImage = '';
-    canvasDrag.card.style.zIndex = '2';
-    canvasDrag.card.style.borderColor = 'var(--w-section-border)';
-    const moved = canvasDrag.moved;
-    const id = canvasDrag.id;
+    const d = canvasDrag;
+    if (!d) return;
     canvasDrag = null;
     window.removeEventListener('pointermove', onCanvasCardMove);
     window.removeEventListener('pointerup', endCanvasCardDrag);
-    if (moved) {
-      const p = state.canvasPositions[id];
-      showToast(`Placed at (${p.x} px, ${p.y} px) on 8 px snap grid`);
-    }
+    if (!d.moved) return;
+    d.placed.forEach(b => { state.canvasPositions[b.id] = { x: b.x, y: b.y }; });
+    render();
+    showToast('Card moved');
   }
 
   function adjustScale(delta) {
@@ -1135,7 +1203,6 @@
           <span class="text-[13px] font-semibold truncate">SnapDeck · All Docked</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button onclick="openModal('savePreset')" title="Save current flexible board arrangement as a reusable preset" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer" style="background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);">+ Save Preset</button>
           <button onclick="openModal('catalog')" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">+ Modules</button>
           <button onclick="state.activeTab=null;render();" title="Collapse to 48 px Rail" class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center text-xs cursor-pointer" style="color:var(--w-muted);">✕</button>
         </div>
@@ -1144,24 +1211,30 @@
       const installed = state.modules.filter(m => m.installed && allowedSet.has(m.id));
       const innerW = Math.max(320, state.drawerWidth - 28);
       const gutter = 8;
-      const colW = effectiveCols === 1 ? innerW : Math.floor(((innerW - (effectiveCols - 1) * gutter) / effectiveCols) / 8) * 8;
+      const colW = effectiveCols === 1 ? innerW : Math.floor((innerW - (effectiveCols - 1) * gutter) / effectiveCols);
       if (effectiveCols > 1) {
+        // Each column count keeps its own layout
+        if (state.canvasCols && state.canvasCols !== effectiveCols) {
+          state.columnLayouts[state.canvasCols] = state.canvasPositions;
+          state.canvasPositions = state.columnLayouts[effectiveCols] || {};
+        }
+        state.canvasCols = effectiveCols;
         const colY = Array(effectiveCols).fill(0);
         installed.forEach(m => {
           const cs = (!m.poppedOut && state.cardSpans[m.id] === 2) ? Math.min(2, effectiveCols) : 1;
           const estH = m.poppedOut ? 48 : (state.fullModeIds.includes(m.id) ? 232 : 136);
           if (!state.canvasPositions[m.id]) {
             if (cs >= 2) {
-              const y = snap8(Math.max(...colY));
+              const y = Math.max(...colY);
               state.canvasPositions[m.id] = { x: 0, y };
-              const nextY = snap8(y + estH + gutter);
+              const nextY = y + estH + gutter;
               for (let c = 0; c < effectiveCols; c++) colY[c] = nextY;
             } else {
               let best = 0;
               for (let c = 1; c < effectiveCols; c++) if (colY[c] < colY[best]) best = c;
-              const y = snap8(colY[best]);
-              state.canvasPositions[m.id] = { x: snap8(best * (colW + gutter)), y };
-              colY[best] = snap8(y + estH + gutter);
+              const y = colY[best];
+              state.canvasPositions[m.id] = { x: best * (colW + gutter), y };
+              colY[best] = y + estH + gutter;
             }
           }
         });
@@ -1182,16 +1255,19 @@
                 ${!p.builtIn ? `<span onclick="deleteDashboardPreset(event,'${p.id}')" title="Delete preset" class="ml-0.5 opacity-60 hover:opacity-100">×</span>` : ''}
               </button>`;
             }).join('')}
+            <button onclick="openModal('savePreset')" title="Save this board as a preset" aria-label="Save this board as a preset" class="btn-semantic inline-flex items-center px-1.5 py-1 rounded-md cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-muted);"><svg width="11" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 1.5h10v13l-5-4-5 4z"/></svg></button>
           </div>
           <div class="flex items-center gap-1.5">
-            <div class="inline-flex rounded-md p-0.5 text-[10px]" style="background:var(--w-control);border:1px solid var(--w-section-border);">
-              ${[{id:'auto',l:'Auto'},{id:'stack',l:'1-Col'},{id:'bento',l:'2-Col'},{id:'wide',l:'3-Col'}].map(lm => {
-                const act = state.allLayoutMode === lm.id;
-                return `<button onclick="setAllLayoutMode('${lm.id}')" class="px-1.5 py-0.5 rounded cursor-pointer ${act?'font-semibold':''}"
-                  style="background:${act?'var(--w-accent)':'transparent'};color:${act?'var(--w-accent-fg)':'var(--w-muted)'};">${lm.l}</button>`;
-              }).join('')}
-            </div>
-            ${effectiveCols > 1 ? `<button onclick="tidyDemoCanvas()" title="Auto-pack into zero-gap 8 px masonry columns" class="btn-semantic px-1.5 py-0.5 rounded-md text-[10px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-muted);">Tidy</button>` : ''}
+            <details class="relative" style="order:2;" onkeydown="if(event.key==='Escape')this.open=false">
+              <summary title="Board layout" class="btn-semantic px-2 py-0.5 rounded-md text-[11px] cursor-pointer select-none" style="list-style:none;background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">▥ ${({auto:'Auto',stack:'1-Col',bento:'2-Col',wide:'3-Col'})[state.allLayoutMode]} ▾</summary>
+              <div class="absolute rounded-lg p-1 text-[11px]" style="right:0;top:26px;width:150px;z-index:60;background:var(--w-card);border:1px solid var(--w-section-border);box-shadow:0 4px 16px rgba(0,0,0,0.35);">
+                ${[{id:'auto',l:'Auto'},{id:'stack',l:'1 column'},{id:'bento',l:'2 columns'},{id:'wide',l:'3 columns'}].map(lm => {
+                  const act = state.allLayoutMode === lm.id;
+                  return `<button onclick="setAllLayoutMode('${lm.id}')" class="flex w-full justify-between px-2 py-1 rounded cursor-pointer ${act?'font-semibold':''}" style="background:${act?'var(--w-accent-bg)':'transparent'};color:${act?'var(--w-accent)':'var(--w-text)'};"><span>${lm.l}</span><span>${act?'✓':''}</span></button>`;
+                }).join('')}
+                ${effectiveCols > 1 ? `<button onclick="tidyDemoCanvas()" class="block w-full text-left px-2 py-1 mt-1 cursor-pointer" style="border-top:1px solid var(--w-section-border);color:var(--w-text);">Tidy cards</button>` : ''}
+              </div>
+            </details>
             <div class="inline-flex rounded-md p-0.5 text-[10px]" style="background:var(--w-control);border:1px solid var(--w-section-border);">
               <button onclick="setAllCardDensity(false)" title="Set all cards to Compact view" class="px-1.5 py-0.5 rounded cursor-pointer ${installed.every(m => !state.fullModeIds.includes(m.id))?'font-semibold':''}"
                 style="background:${installed.every(m => !state.fullModeIds.includes(m.id))?'var(--w-accent-bg)':'transparent'};color:${installed.every(m => !state.fullModeIds.includes(m.id))?'var(--w-accent)':'var(--w-muted)'};">Compact</button>
@@ -1201,7 +1277,7 @@
           </div>
         </div>
 
-        <!-- 8 px Free Snap-Grid Canvas (Drag headers freely anywhere; 16x16 dot grid appears while dragging) -->
+        <!-- Column board: cards snap to columns, make room and close gaps -->
         ${effectiveCols === 1 ? `
         <div class="grid grid-cols-1 gap-2">
           ${installed.map(m => {
@@ -1210,7 +1286,7 @@
             return `<div class="space-y-1 rounded-[10px] p-1.5" style="background:var(--w-section);border:1px solid var(--w-section-border);"><div class="flex items-center justify-between gap-1 px-0.5 text-[11px]" ondblclick="toggleCardDensity('${m.id}')"><div class="flex items-center gap-1 min-w-0"><span class="opacity-55">⋮⋮</span><button onclick="clickRailTab('${m.id}')" class="font-semibold cursor-pointer hover:underline truncate" style="color:${m.color};">${m.name}</button></div><div class="flex items-center gap-0.5 shrink-0"><button onclick="toggleCardDensity('${m.id}')" class="btn-semantic px-1 h-5 rounded text-[10px] cursor-pointer" style="color:${isFull?'var(--w-accent)':'var(--w-muted)'};">${isFull ? '⤡' : '⤢'}</button><button onclick="popOutModule('${m.id}')" class="btn-semantic px-1 h-5 rounded text-[10.5px] cursor-pointer" style="color:var(--w-muted);">↗</button></div></div>${renderModuleBody(m.id, !isFull)}</div>`;
           }).join('')}
         </div>` : `
-        <div id="free-snap-canvas" class="relative rounded-lg" style="width:${innerW}px;height:${canvasHeight}px;">
+        <div id="free-snap-canvas" data-cols="${effectiveCols}" data-pitch="${colW + gutter}" class="relative rounded-lg" style="width:${innerW}px;height:${canvasHeight}px;">
           ${installed.map(m => {
             const isSpan2 = state.cardSpans[m.id] === 2;
             const isFull = state.fullModeIds.includes(m.id);
@@ -1227,7 +1303,7 @@
             return `
               <div data-canvas-card="${m.id}" class="absolute space-y-1 rounded-[10px] p-1.5"
                 style="left:${pos.x}px;top:${pos.y}px;width:${cardW}px;z-index:2;background:var(--w-section);border:1px solid var(--w-section-border);">
-                <div onpointerdown="startCanvasCardDrag(event,'${m.id}')" class="flex items-center justify-between gap-1 px-0.5 text-[11px] cursor-grab active:cursor-grabbing select-none" ondblclick="toggleCardDensity('${m.id}')" title="Drag freely anywhere on the 8 px snap grid · Double-click to toggle Compact / Full">
+                <div onpointerdown="startCanvasCardDrag(event,'${m.id}')" class="flex items-center justify-between gap-1 px-0.5 text-[11px] cursor-grab active:cursor-grabbing select-none" ondblclick="toggleCardDensity('${m.id}')" title="Drag to rearrange · Double-click to toggle Compact / Full">
                   <div class="flex items-center gap-1 min-w-0">
                     <span class="opacity-55 hover:opacity-100">⋮⋮</span>
                     <button onclick="clickRailTab('${m.id}')" class="font-semibold cursor-pointer hover:underline truncate" style="color:${m.color};">${m.name}</button>
@@ -1257,7 +1333,7 @@
         <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
           <div class="flex items-center justify-between text-xs">
             <span class="font-semibold" style="color:var(--w-accent);">INSTALLED MODULES</span>
-            <span class="text-[10.5px]" style="color:var(--w-muted);">Drag rail or use ↑↓</span>
+            <span class="text-[10.5px]" style="color:var(--w-muted);">${state.modules.filter(m => m.installed).length} installed</span>
           </div>
           ${state.modules.filter(m => m.installed).map(m => `
             <div class="flex items-center justify-between gap-1.5 text-xs">
@@ -1278,17 +1354,15 @@
         </div>
 
         <div class="rounded-[9px] px-2.5 py-1.5 space-y-0.5" style="background:var(--w-control);border:1px solid var(--w-section-border);">
-          ${renderFluentSwitch('Edge Auto-Hide Peek', 'Tuck 48 px rail to 6 px edge handle when idle', state.autoHidePeek, "state.autoHidePeek=!state.autoHidePeek;render();")}
+          ${renderFluentSwitch('Auto-Hide at Edge', 'Shrink to a thin handle while the drawer is closed', state.autoHidePeek, "state.autoHidePeek=!state.autoHidePeek;render();")}
           <div class="h-px" style="background:var(--w-section-border);"></div>
-          ${renderFluentSwitch('Collapse on Click-Outside', 'Auto-close drawer when switching apps', state.collapseOnBlur, "state.collapseOnBlur=!state.collapseOnBlur;render();")}
+          ${renderFluentSwitch('Collapse on Outside Click', 'Close the drawer when you click elsewhere', state.collapseOnBlur, "state.collapseOnBlur=!state.collapseOnBlur;render();")}
           <div class="h-px" style="background:var(--w-section-border);"></div>
           ${renderFluentSwitch('Start with Windows', '', state.startup, "state.startup=!state.startup;render();")}
           <div class="h-px" style="background:var(--w-section-border);"></div>
-          ${renderFluentSwitch('Start Minimized to Tray', 'Launch quietly in system tray without popping open', state.startMinimized, "state.startMinimized=!state.startMinimized;render();")}
+          ${renderFluentSwitch('Start Minimized to Tray', 'Start hidden in tray; otherwise remember last state', state.startMinimized, "state.startMinimized=!state.startMinimized;render();")}
           <div class="h-px" style="background:var(--w-section-border);"></div>
-          ${renderFluentSwitch('Require Signed Modules Only', 'Verify WinVerifyTrust Authenticode signatures', state.requireSigned, "state.requireSigned=!state.requireSigned;render();")}
-          <div class="h-px" style="background:var(--w-section-border);"></div>
-          ${renderFluentSwitch('Global Hotkey', 'Ctrl+Alt+D show / hide (+ M/N/K/T routing)', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
+          ${renderFluentSwitch('Global Hotkeys', 'Ctrl+Alt+D for SnapDeck, plus one for each module', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
         </div>
 
         <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
@@ -1297,10 +1371,10 @@
             <span style="color:var(--w-muted);">Display 1</span>
           </div>
           <div class="grid grid-cols-[44px_1fr_44px] gap-1.5 items-center">
-            <button onclick="adjustScale(-5)" title="Smaller (Ctrl -)" class="btn-semantic py-1 rounded-[7px] text-sm font-semibold cursor-pointer"
+            <button onclick="adjustScale(-10)" title="Smaller (Ctrl -)" class="btn-semantic py-1 rounded-[7px] text-sm font-semibold cursor-pointer"
               style="background:var(--w-section);border:1px solid var(--w-section-border);color:var(--w-text);">−</button>
             <div class="text-center text-xs font-semibold tabnums" style="color:var(--w-text);">${state.scale}%</div>
-            <button onclick="adjustScale(5)" title="Larger (Ctrl +)" class="btn-semantic py-1 rounded-[7px] text-sm font-semibold cursor-pointer"
+            <button onclick="adjustScale(10)" title="Larger (Ctrl +)" class="btn-semantic py-1 rounded-[7px] text-sm font-semibold cursor-pointer"
               style="background:var(--w-section);border:1px solid var(--w-section-border);color:var(--w-text);">+</button>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
@@ -1322,6 +1396,11 @@
               return `<button onclick="state.themePref='${t}';state.widgetTheme='${t==='Light'?'light':'dark'}';render();" class="btn-semantic py-1 rounded-md text-xs cursor-pointer ${act?'font-semibold':''}" style="background:${act?'var(--w-accent-bg)':'var(--w-section)'};border:1px solid ${act?'var(--w-accent)':'var(--w-section-border)'};color:${act?'var(--w-accent)':'var(--w-muted)'};">${t}</button>`;
             }).join('')}
           </div>
+        </div>
+
+        <div class="rounded-[9px] px-2.5 py-2 space-y-0.5" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+          <div class="text-xs font-semibold" style="color:var(--w-accent);">SAFETY &amp; STORAGE</div>
+          ${renderFluentSwitch('Signed Modules Only', 'Block modules without a valid signature', state.requireSigned, "state.requireSigned=!state.requireSigned;render();")}
         </div>
       `;
     } else {
@@ -1597,6 +1676,7 @@
     renderTray();
     renderCallouts();
     applyDrawerSize();
+    settleDemoCanvas();
   }
 
   // Priority-ordered Esc dismissal (Spec §2.2): modal -> tray menu -> Settings -> collapse drawer

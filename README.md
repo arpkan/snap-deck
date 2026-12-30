@@ -96,11 +96,18 @@ Global deck toggle hotkey: **`Ctrl+Alt+D`** (shows/hides SnapDeck or expands fro
 
 ---
 
-## Code Signing
+## Code Signing & Verification
 
-Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+Official release binaries are built automatically from tagged commits by public GitHub Actions workflows and are currently **unsigned**. On first run, Windows SmartScreen may show an *"Unknown publisher"* warning (choose *More info → Run anyway* only if you downloaded from the official releases page).
 
-Every release binary and `.Module.dll` is built automatically from tagged commits by public GitHub Actions workflows with verifiable `SHA256SUMS.txt` checksums. See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for signing scope, release approval roles, and privacy details.
+Every release includes `SHA256SUMS.txt` and signed [GitHub Artifact Attestations](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds) (SLSA build provenance):
+
+```powershell
+# Verify build provenance with GitHub CLI
+gh attestation verify SnapDeck-win-x64.exe --repo arpkan/snap-deck
+```
+
+See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for verification details, release approval roles, and privacy policy.
 
 ---
 

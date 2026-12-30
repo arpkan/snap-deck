@@ -25,20 +25,17 @@
 Instead of juggling four separate floating windows and four system tray icons, SnapDeck pins a razor-slim **`48 px` Edge Icon Rail** to either side of your monitor, expands an anchored **`380 px` Unified Dashboard Drawer** on demand, and lets you **pop out (`↗`)** any live widget into its own independent floating window—and **dock (`↙`)** it straight back without losing state.
 
 <div align="center">
+  <img src="docs/screenshots/snapdeck-all-light.png" alt="SnapDeck Light Mode — All Docked Dashboard with four widgets in two columns" width="720" /><br/>
+  <sub><strong>All Docked Dashboard (Light Mode)</strong> — Full and compact cards side by side, saved presets, and 1, 2 or 3 columns</sub>
+
   <table>
     <tr>
       <td align="center">
-        <img src="docs/screenshots/snapdeck-single-dark.png" alt="SnapDeck Dark Mode — Pinned Edge Rail and Unified Drawer" width="380" /><br/>
-        <sub><strong>Dark Mode</strong> — 48 px Pinned Edge Rail + Unified Dashboard Drawer</sub>
+        <img src="docs/screenshots/snapdeck-single-dark.png" alt="SnapDeck Dark Mode — Pinned Edge Rail and AudioRoute in the Unified Drawer" width="330" /><br/>
+        <sub><strong>Single App (Dark Mode)</strong> — 48 px Pinned Edge Rail + Unified Dashboard Drawer</sub>
       </td>
       <td align="center">
-        <img src="docs/screenshots/snapdeck-all-light.png" alt="SnapDeck Light Mode — All Docked Dashboard" width="380" /><br/>
-        <sub><strong>Light Mode</strong> — ⊞ All Docked Multi-Widget View & Workspace Scenes</sub>
-      </td>
-    </tr>
-    <tr>
-      <td align="center" colspan="2">
-        <img src="docs/screenshots/snapdeck-catalog-dark.png" alt="SnapDeck Module Catalog & Updates Popover" width="420" /><br/>
+        <img src="docs/screenshots/snapdeck-catalog-dark.png" alt="SnapDeck Module Catalog & Updates Popover" width="430" /><br/>
         <sub><strong>In-App Module Catalog & Updates</strong> — 1-click GitHub Releases install with SHA-256 + Authenticode verification</sub>
       </td>
     </tr>
@@ -51,13 +48,15 @@ Instead of juggling four separate floating windows and four system tray icons, S
 
 - **Permanent `48 px` Pinned Edge Icon Rail**
   - Magnetically snaps (`18 DIP`) to the **Right** or **Left** work-area edge on any monitor.
-  - **Live Swap-as-You-Drag Reordering:** Press and drag any app icon vertically directly on the side rail to reorder apps live (or use right-click *Move Up / Move Down / Sort A–Z*, `⊞ All Docked` `↑`/`↓` buttons, or Settings).
+  - **Live Swap-as-You-Drag Reordering:** Press and drag any app icon vertically directly on the side rail to reorder apps live (or right-click for *Move Up on Rail / Move Down on Rail / Sort Apps A–Z*, or use Settings).
   - Shows live `7×7` status micro-dots (active timer, muted mic, upcoming meeting alert) and `↗` pop-out badges.
   - Optional **`6 px` Edge Auto-Hide Peek** collapses the rail into a sleek translucent edge pill when unfocused and expands smoothly on hover or `Ctrl+Alt+D`.
-- **Anchored Unified Dashboard Drawer (`340–760 DIP`, default `380 DIP`)**
+- **Anchored Unified Dashboard Drawer (default `380 DIP`; up to `760 DIP` for one app, `1140 DIP` for the dashboard)**
   - Expanding, collapsing, or resizing the drawer shifts the window atomically via Win32 `SetWindowPos` so the pinned rail never moves (`ΔX = 0 px`).
   - **Single-Widget Mode:** Full native interactive view + optional secondary sidecar drawer (e.g., CamTune Live Preview or CalQuick Day Agenda).
-  - **`⊞ All Docked` Mode & Workspace Scenes:** View all docked widgets stacked vertically—or auto-reflowed into a **2-column Bento grid** when widened past `640 DIP`—filtered by customizable scenes (`All`, `Meeting`, `Focus`).
+  - **`⊞ All Docked` Dashboard:** See all docked widgets on one board in **1, 2 or 3 columns**, or let *Auto* fit the columns to the width.
+  - **Full or Compact Cards:** Shrink a card to its most-used controls or show the whole widget, one card at a time.
+  - **Dashboard Presets:** Switch between *All*, *Meeting* and *Focus*, or click the bookmark to save your own mix of widgets, layout and size.
   - **Drag cards between columns:** the card follows your pointer smoothly and an outline shows exactly where it will land. Other cards make room, then move up to close gaps. `Ctrl+Z` or the Undo button takes back a move or a Tidy, and 2-Col and 3-Col each keep their own layout.
   - **Every deck keeps its own size:** each All Docked preset and each app opens at the width and height you last gave it.
 - **True Live `↗ Pop-out` & `↙ Dock`**
@@ -77,7 +76,7 @@ Instead of juggling four separate floating windows and four system tray icons, S
 
 | Module | Hotkey | Highlights | Standalone + Module Repo |
 | :--- | :---: | :--- | :--- |
-| **AudioRoute** | `Ctrl+Alt+M` | 1-tap system output/input switcher, mic mute badge, per-app volume & routing | [arpkan/audio-route](https://github.com/arpkan/audio-route) |
+| **AudioRoute** | `Ctrl+Alt+M` | 1-tap system output/input switcher, mic mute badge, per-app volume & routing with pinned cards and an icon row | [arpkan/audio-route](https://github.com/arpkan/audio-route) |
 | **CamTune** | `Ctrl+Alt+N` | DirectShow webcam exposure/focus/WB tuning, presets & Media Foundation live preview sidecar | [arpkan/cam-tune](https://github.com/arpkan/cam-tune) |
 | **CalQuick** | `Ctrl+Alt+K` | Month glance, natural-text quick-add, Outlook/Google/ICS sync & Day Agenda sidecar | [arpkan/cal-quick](https://github.com/arpkan/cal-quick) |
 | **TimePulse** | `Ctrl+Alt+T` | 3 live world clocks with Open-Meteo weather & proportionally color-scaled visual timer | [arpkan/time-pulse](https://github.com/arpkan/time-pulse) |

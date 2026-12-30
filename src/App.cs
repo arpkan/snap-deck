@@ -183,7 +183,8 @@ namespace SnapDeck
                 Assert(Math.Abs(s.DrawerWidthDip - 760.0) < 0.01, "Normalize clamps DrawerWidthDip to 760");
                 Assert(s.DrawerCustomHeightDip == null, "Normalize clears invalid small DrawerCustomHeightDip");
                 Assert(s.MonitorScalePercent["MON1"] == 160 && s.MonitorScalePercent["MON2"] == 85, "Normalize clamps MonitorScalePercent to 85..160");
-                Assert(s.Scenes.Count == 2, "Normalize populates default Meeting & Focus scenes");
+                Assert(s.DashboardPresets.Count == 3 && s.ActiveDashboardPresetId == "all" && s.AllDockedLayoutMode == "Bento2Col",
+                    "Normalize populates default All / Meeting / Focus DashboardPresets and Bento2Col mode");
                 Assert(s.Modules.Count == 1 && s.Modules[0].Id == "timepulse" && Math.Abs(s.Modules[0].PopoutWidthDip - 760.0) < 0.01,
                     "Normalize deduplicates modules and clamps PopoutWidthDip");
 

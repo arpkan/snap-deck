@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnapDeck — UI Design v1.5</title>
+  <title>SnapDeck — UI Design v1.7</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -151,16 +151,16 @@
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">SnapDeck — Interactive UI Design (v1.5)</h1>
-          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + Unified Drawer + ↗ Pop-out · App v1.1.2</span>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">SnapDeck — Interactive UI Design (v1.7)</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + 8 px Free Snap-Grid Canvas + ↗ Pop-out · App v1.2.1</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
-          Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one anchored Unified Dashboard Drawer</strong> behind a slim <strong class="text-[var(--foreground)]">48 px Edge Icon Rail</strong> (with live drag-to-reorder icons) — and click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> on any widget to float it as an independent app (or <strong class="text-[var(--foreground)]">↙ Dock</strong> it right back!).
+          Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one anchored Unified Dashboard Drawer</strong> — drag cards freely anywhere on an <strong class="text-[var(--foreground)]">8 px Snap-Grid Canvas</strong> (leave 0 px, 8 px, or custom distance with zero weird row gaps!), save custom <strong class="text-[var(--foreground)]">Dashboard Presets</strong>, or click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> to float any widget!
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./snap-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v1.6 →</a>
+          <a href="./snap-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v1.8 →</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
-          <span class="text-xs text-[var(--muted-foreground)]">Try switching rail icons, dragging icons to reorder, clicking <code>↗ Pop-out</code> / <code>↙ Dock</code>, or toggling <code>⊞ All Docked</code>!</span>
+          <span class="text-xs text-[var(--muted-foreground)]">Try dragging any card header freely on the 8 px snap canvas (dot grid appears while dragging!), clicking <code>Tidy</code>, or saving a custom preset!</span>
         </div>
       </div>
 
@@ -226,7 +226,7 @@
                 <div id="drawer-header" class="flex items-center justify-between gap-1.5 mb-2 pb-2 shrink-0" style="border-bottom:1px solid var(--w-section-border);"></div>
 
                 <!-- Unified Drawer Body (Single Module, All Docked, or Settings) -->
-                <div id="drawer-body" class="widget-scroll flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5" style="max-height:330px;"></div>
+                <div id="drawer-body" class="widget-scroll flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5" style="max-height:500px;"></div>
 
                 <!-- FLOATING OVERLAY POPOVER + CLICK-AWAY SCRIM (Catalog / Updates / Scene Editor) -->
                 <div id="modal-overlay" class="hidden absolute inset-0 z-30 rounded-[14px] flex items-center justify-center p-3"
@@ -304,11 +304,19 @@
     <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Current: v1.5</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v1.7</span>
       </div>
       <div class="space-y-2 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.5 · 2026-12-29</span>
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.7 · 2026-12-30</span>
+          <span class="text-[var(--muted-foreground)]">Upgraded <strong class="text-[var(--foreground)]">⊞ All Docked</strong> to the shipped <strong class="text-[var(--foreground)]">8 px Free Snap-Grid Canvas (Spec v1.8)</strong>: drag any card header smoothly anywhere on the board snapping cleanly to <code>8 px</code> units (<code>0 px</code> touching, <code>8 px</code> tight, or custom spacing with zero rigid table-row gaps), subtle <code>16×16</code> dot grid while dragging, 1-click <code>Tidy</code> masonry re-pack, and <code>CardCanvasPositions</code> persisted per preset.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.6 · 2026-12-30</span>
+          <span class="text-[var(--muted-foreground)]">Synced with shipped <strong class="text-[var(--foreground)]">SnapDeck v1.2.0</strong> (Spec v1.7, <code>76/76 --selftest</code> PASS) and connected Compact-Mode modules (<strong class="text-[var(--foreground)]">AudioRoute v2.10.0</strong>, <strong class="text-[var(--foreground)]">CamTune v2.6.0</strong>, <strong class="text-[var(--foreground)]">CalQuick v1.12.0</strong>, <strong class="text-[var(--foreground)]">TimePulse v1.3.0</strong>): live <strong class="text-[var(--foreground)]">Flexible Bento / Board Grid</strong> (<code>Auto</code>, <code>1-Col</code>, <code>2-Col Bento</code>, <code>3-Col Board</code>), free 2D drag-and-drop card moving, <code>↔</code> 2-col span &amp; <strong>Compact / Full</strong> toggles (<code>⤢</code>/<code>⤡</code> — including CalQuick's 1-week strip + Quick-Add and TimePulse's single-row natural-aspect-ratio Local city tile + tappable <code>▶</code>/<code>❚❚</code> circle + <code>−1m</code>/<code>+1m</code>/Reset), roomy <code>28 DIP</code> <strong class="text-[var(--foreground)]">Saved Dashboard Presets</strong> pills + <code>+ Save Preset</code> popover, and exact suite-parity <strong class="text-[var(--foreground)]">UI SIZE (THIS MONITOR)</strong> &amp; <strong class="text-[var(--foreground)]">APPEARANCE</strong> Settings cards.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.5 · 2026-12-29</span>
           <span class="text-[var(--muted-foreground)]">Synced interactive UI design with shipped <strong class="text-[var(--foreground)]">SnapDeck v1.1.2</strong> &amp; Spec v1.6: added live swap-as-you-drag side-rail icon reordering, <code>↑</code>/<code>↓</code> &amp; <code>Sort A–Z</code> controls, updated live module versions (<strong class="text-[var(--foreground)]">AudioRoute v2.9.2</strong>, <strong class="text-[var(--foreground)]">CamTune v2.5.2</strong>, <strong class="text-[var(--foreground)]">CalQuick v1.11.0</strong>, <strong class="text-[var(--foreground)]">TimePulse v1.2.2</strong>), pure-portable storage, <code>Esc</code> priority dismissal, keyboard focus ring, global themed scrollbars, and embedded module host-ownership callouts.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
@@ -397,8 +405,24 @@
       widgetTheme: 'dark',
       themePref: 'Auto',
       pinnedEdge: 'Right',
-      activeTab: 'audioroute', // null (collapsed) | 'all' | 'audioroute' | 'camtune' | 'calquick' | 'settings'
-      allFilter: 'all', // 'all' | 'meeting' | 'focus'
+      activeTab: 'all', // null (collapsed) | 'all' | 'audioroute' | 'camtune' | 'calquick' | 'timepulse' | 'settings'
+      activePresetId: 'all',
+      allLayoutMode: 'bento', // 'auto' | 'stack' | 'bento' | 'wide'
+      cardSpans: { audioroute: 1, camtune: 1, calquick: 1, timepulse: 1 },
+      canvasPositions: {
+        audioroute: { x: 0,   y: 0 },
+        camtune:    { x: 296, y: 0 },
+        timepulse:  { x: 296, y: 120 },
+        calquick:   { x: 0,   y: 240 }
+      },
+      fullModeIds: ['audioroute'],
+      presetDraftColor: '#fbbf24',
+      dashboardPresets: [
+        { id: 'all',     name: 'All',     color: '#60cdff', builtIn: true,  layoutMode: 'bento', drawerWidth: 620, moduleIds: ['audioroute','camtune','calquick','timepulse'], cardSpans: {}, canvasPositions: { audioroute: { x: 0, y: 0 }, camtune: { x: 296, y: 0 }, timepulse: { x: 296, y: 120 }, calquick: { x: 0, y: 240 } }, fullModeIds: ['audioroute'] },
+        { id: 'meeting', name: 'Meeting', color: '#6ee7b7', builtIn: true,  layoutMode: 'bento', drawerWidth: 620, moduleIds: ['audioroute','camtune'], cardSpans: {}, canvasPositions: { audioroute: { x: 0, y: 0 }, camtune: { x: 296, y: 0 } }, fullModeIds: ['audioroute','camtune'] },
+        { id: 'focus',   name: 'Focus',   color: '#a78bfa', builtIn: true,  layoutMode: 'bento', drawerWidth: 620, moduleIds: ['calquick','timepulse'], cardSpans: {}, canvasPositions: { calquick: { x: 0, y: 0 }, timepulse: { x: 296, y: 0 } }, fullModeIds: ['calquick','timepulse'] },
+        { id: 'morning', name: 'Morning', color: '#fbbf24', builtIn: false, layoutMode: 'bento', drawerWidth: 620, moduleIds: ['timepulse','calquick','audioroute'], cardSpans: { timepulse: 2 }, canvasPositions: { timepulse: { x: 0, y: 0 }, calquick: { x: 0, y: 168 }, audioroute: { x: 296, y: 168 } }, fullModeIds: ['timepulse'] }
+      ],
       autoHidePeek: false,
       peekTucked: false,
       collapseOnBlur: false,
@@ -408,9 +432,9 @@
       requireSigned: false,
       hotkeys: true,
       scale: 100,
-      drawerWidth: 380,
+      drawerWidth: 620,
       drawerHeight: null,
-      modal: null, // null | 'catalog' | 'import' | 'handover'
+      modal: null, // null | 'catalog' | 'import' | 'handover' | 'savePreset'
       handoverPendingId: null,
       trayMenuOpen: false,
       activeCallout: null,
@@ -422,10 +446,10 @@
       tpRunning: true,
       tpPreset: '15m Sprint',
       modules: [
-        { id: 'audioroute', name: 'AudioRoute', hk: 'Ctrl+Alt+M', ver: 'v2.9.2',  installed: true,  poppedOut: false, updateVer: null,   color: '#60cdff', badge: 'Playing',        icon: SVG.audio,     desc: 'Audio routing & per-app volume',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
-        { id: 'camtune',    name: 'CamTune',    hk: 'Ctrl+Alt+N', ver: 'v2.5.2',  installed: true,  poppedOut: false, updateVer: null,   color: '#6ee7b7', badge: 'LIVE',           icon: SVG.cam,       desc: 'Webcam lighting & live preview',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
-        { id: 'calquick',   name: 'CalQuick',   hk: 'Ctrl+Alt+K', ver: 'v1.11.0', installed: true,  poppedOut: false, updateVer: null,   color: '#a78bfa', badge: '8m · Design',    icon: SVG.cal,       desc: 'Month glance, quick-add & holidays',         dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
-        { id: 'timepulse',  name: 'TimePulse',  hk: 'Ctrl+Alt+T', ver: 'v1.2.2',  installed: true,  poppedOut: false, updateVer: null,   color: '#fb923c', badge: '10:48 · Sprint', icon: SVG.timepulse, desc: '3 world clocks with weather & visual timer', dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
+        { id: 'audioroute', name: 'AudioRoute', hk: 'Ctrl+Alt+M', ver: 'v2.10.0', installed: true,  poppedOut: false, updateVer: null,   color: '#60cdff', badge: 'Playing',        icon: SVG.audio,     desc: 'Audio routing & per-app volume',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
+        { id: 'camtune',    name: 'CamTune',    hk: 'Ctrl+Alt+N', ver: 'v2.6.0',  installed: true,  poppedOut: false, updateVer: null,   color: '#6ee7b7', badge: 'LIVE',           icon: SVG.cam,       desc: 'Webcam lighting & live preview',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
+        { id: 'calquick',   name: 'CalQuick',   hk: 'Ctrl+Alt+K', ver: 'v1.12.0', installed: true,  poppedOut: false, updateVer: null,   color: '#a78bfa', badge: '8m · Design',    icon: SVG.cal,       desc: 'Month glance, quick-add & holidays',         dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
+        { id: 'timepulse',  name: 'TimePulse',  hk: 'Ctrl+Alt+T', ver: 'v1.3.0',  installed: true,  poppedOut: false, updateVer: null,   color: '#fb923c', badge: '10:48 · Sprint', icon: SVG.timepulse, desc: '3 world clocks with weather & visual timer', dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
         { id: 'clipvault',  name: 'ClipVault',  hk: 'Ctrl+Alt+V', ver: 'v1.0.0',  installed: false, poppedOut: false, updateVer: null,   color: '#2dd4bf', badge: null,             icon: SVG.lumi,      desc: 'Portable clipboard history & snippets',      dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll', preExistingRunning: true, preExistingDir: 'C:\\Apps\\ClipVault' }
       ]
     };
@@ -445,6 +469,154 @@
   function setPeekTucked(v) { state.peekTucked = v; if (v) { state.activeTab = null; state.autoHidePeek = true; } render(); }
   function openModal(m) { state.modal = m; renderModal(); }
   function closeModal() { state.modal = null; renderModal(); }
+
+  function setAllLayoutMode(mode) {
+    state.allLayoutMode = mode;
+    if (mode === 'stack') state.drawerWidth = 380;
+    else if (mode === 'bento') state.drawerWidth = 620;
+    else if (mode === 'wide') state.drawerWidth = 720;
+    render();
+    showToast(`Board layout: ${mode === 'stack' ? '1-Col Stack' : mode === 'bento' ? '2-Col Bento' : mode === 'wide' ? '3-Col Board' : 'Auto'}`);
+  }
+
+  function applyDashboardPreset(id) {
+    const p = state.dashboardPresets.find(x => x.id === id);
+    if (!p) return;
+    state.activePresetId = p.id;
+    state.allLayoutMode = p.layoutMode || 'bento';
+    state.drawerWidth = p.drawerWidth || (p.layoutMode === 'stack' ? 380 : 620);
+    state.cardSpans = { ...(p.cardSpans || {}) };
+    state.canvasPositions = {};
+    Object.entries(p.canvasPositions || {}).forEach(([k, v]) => { state.canvasPositions[k] = { x: v.x, y: v.y }; });
+    state.fullModeIds = [...(p.fullModeIds || [])];
+    // Reorder installed modules to match preset order first
+    const byId = new Map(state.modules.map(m => [m.id, m]));
+    const ordered = [];
+    p.moduleIds.forEach(mid => { if (byId.has(mid)) { ordered.push(byId.get(mid)); byId.delete(mid); } });
+    byId.forEach(m => ordered.push(m));
+    state.modules = ordered;
+    render();
+    showToast(`Applied dashboard preset "${p.name}"`);
+  }
+
+  function deleteDashboardPreset(e, id) {
+    e.stopPropagation();
+    const idx = state.dashboardPresets.findIndex(x => x.id === id && !x.builtIn);
+    if (idx < 0) return;
+    const [removed] = state.dashboardPresets.splice(idx, 1);
+    if (state.activePresetId === id) applyDashboardPreset('all');
+    else render();
+    showToast(`Deleted preset "${removed.name}" (Undo available in app)`);
+  }
+
+  function saveCurrentAsPreset() {
+    const inp = document.getElementById('preset-name-input');
+    const name = (inp ? inp.value : '').trim() || 'Custom Board';
+    const checks = Array.from(document.querySelectorAll('.preset-mod-chk:checked')).map(el => el.value);
+    const chosenIds = checks.length ? checks : state.modules.filter(m => m.installed).map(m => m.id);
+    const slug = 'usr-' + Date.now();
+    state.dashboardPresets.push({
+      id: slug,
+      name,
+      color: state.presetDraftColor || '#fbbf24',
+      builtIn: false,
+      layoutMode: state.allLayoutMode,
+      drawerWidth: state.drawerWidth,
+      moduleIds: chosenIds,
+      cardSpans: { ...state.cardSpans },
+      canvasPositions: Object.fromEntries(Object.entries(state.canvasPositions).map(([k, v]) => [k, { x: v.x, y: v.y }])),
+      fullModeIds: [...state.fullModeIds]
+    });
+    state.activePresetId = slug;
+    state.modal = null;
+    render();
+    showToast(`Saved dashboard preset "${name}"`);
+  }
+
+  function toggleCardSpan(id) {
+    state.cardSpans[id] = (state.cardSpans[id] === 2) ? 1 : 2;
+    state.canvasPositions = {};
+    render();
+  }
+
+  function tidyDemoCanvas() {
+    state.canvasPositions = {};
+    render();
+    showToast('Tidied board to zero-gap 8 px masonry grid');
+  }
+
+  function toggleCardDensity(id) {
+    if (state.fullModeIds.includes(id)) state.fullModeIds = state.fullModeIds.filter(x => x !== id);
+    else state.fullModeIds.push(id);
+    render();
+  }
+
+  function setAllCardDensity(makeFull) {
+    state.fullModeIds = makeFull ? state.modules.filter(m => m.installed).map(m => m.id) : [];
+    render();
+    showToast(makeFull ? 'Expanded all cards to Full mode' : 'Switched all cards to Compact mode');
+  }
+
+  let canvasDrag = null;
+  function snap8(v) { return Math.round(v / 8) * 8; }
+
+  function startCanvasCardDrag(e, id) {
+    if (e.button !== 0 || e.target.closest('button')) return;
+    const card = document.querySelector(`[data-canvas-card="${id}"]`);
+    const surf = document.getElementById('free-snap-canvas');
+    if (!card || !surf) return;
+    e.preventDefault();
+    const pos = state.canvasPositions[id] || { x: 0, y: 0 };
+    canvasDrag = { id, startX: e.clientX, startY: e.clientY, origX: pos.x, origY: pos.y, card, surf, moved: false };
+    surf.style.backgroundImage = 'radial-gradient(circle, rgba(148,163,184,0.32) 1px, transparent 1px)';
+    surf.style.backgroundSize = '16px 16px';
+    card.style.zIndex = '40';
+    card.style.borderColor = 'var(--w-accent)';
+    window.addEventListener('pointermove', onCanvasCardMove);
+    window.addEventListener('pointerup', endCanvasCardDrag);
+  }
+  function onCanvasCardMove(e) {
+    if (!canvasDrag) return;
+    const dx = e.clientX - canvasDrag.startX;
+    const dy = e.clientY - canvasDrag.startY;
+    if (!canvasDrag.moved && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+    canvasDrag.moved = true;
+    const maxX = Math.max(0, canvasDrag.surf.clientWidth - canvasDrag.card.offsetWidth);
+    const sx = snap8(Math.max(0, Math.min(maxX, canvasDrag.origX + dx)));
+    const sy = snap8(Math.max(0, canvasDrag.origY + dy));
+    canvasDrag.card.style.left = sx + 'px';
+    canvasDrag.card.style.top = sy + 'px';
+    state.canvasPositions[canvasDrag.id] = { x: sx, y: sy };
+    const needH = sy + canvasDrag.card.offsetHeight + 24;
+    if (needH > parseInt(canvasDrag.surf.style.height || '0', 10)) canvasDrag.surf.style.height = needH + 'px';
+  }
+  function endCanvasCardDrag() {
+    if (!canvasDrag) return;
+    canvasDrag.surf.style.backgroundImage = '';
+    canvasDrag.card.style.zIndex = '2';
+    canvasDrag.card.style.borderColor = 'var(--w-section-border)';
+    const moved = canvasDrag.moved;
+    const id = canvasDrag.id;
+    canvasDrag = null;
+    window.removeEventListener('pointermove', onCanvasCardMove);
+    window.removeEventListener('pointerup', endCanvasCardDrag);
+    if (moved) {
+      const p = state.canvasPositions[id];
+      showToast(`Placed at (${p.x} px, ${p.y} px) on 8 px snap grid`);
+    }
+  }
+
+  function adjustScale(delta) {
+    state.scale = Math.max(85, Math.min(160, state.scale + delta));
+    showToast(`UI Size: ${state.scale}% (Display 1)`);
+    render();
+  }
+
+  function setScale(val) {
+    state.scale = Math.max(85, Math.min(160, val));
+    showToast(`UI Size: ${state.scale}% (Display 1)`);
+    render();
+  }
 
   function moveModule(id, delta) {
     const installedIndices = state.modules.map((m, idx) => m.installed ? idx : -1).filter(i => i >= 0);
@@ -549,6 +721,11 @@
       return;
     }
     state.activeTab = (state.activeTab === id) ? null : id;
+    if (state.activeTab === 'all') {
+      state.drawerWidth = state.allLayoutMode === 'stack' ? 380 : (state.allLayoutMode === 'wide' ? 720 : 620);
+    } else if (state.activeTab) {
+      state.drawerWidth = 380;
+    }
     render();
   }
 
@@ -632,18 +809,24 @@
     if (name === 'single') {
       state.modules.forEach(m => m.poppedOut = false);
       state.activeTab = 'audioroute';
+      state.drawerWidth = 380;
     } else if (name === 'all') {
       state.modules.forEach(m => m.poppedOut = false);
-      state.activeTab = 'all'; state.allFilter = 'all';
+      state.activeTab = 'all';
+      state.activePresetId = 'all';
+      state.allLayoutMode = 'bento';
+      state.drawerWidth = 620;
     } else if (name === 'popout') {
       state.modules.forEach(m => m.poppedOut = (m.id === 'calquick'));
       state.activeTab = 'audioroute';
+      state.drawerWidth = 380;
     } else if (name === 'collapsed') {
       state.activeTab = null;
     } else if (name === 'peek') {
       state.autoHidePeek = true; state.peekTucked = true; state.activeTab = null;
     } else if (name === 'settings') {
       state.activeTab = 'settings';
+      state.drawerWidth = 380;
     }
     render();
   }
@@ -651,7 +834,7 @@
   function resetDemo() { initState(); render(); }
 
   function setDrawerPreset(w, h) {
-    state.drawerWidth = Math.max(340, Math.min(540, w));
+    state.drawerWidth = Math.max(340, Math.min(740, w));
     state.drawerHeight = h;
     if (!state.activeTab) state.activeTab = 'audioroute';
     render();
@@ -675,9 +858,10 @@
     if (!resizeSession) return;
     const { mode, startX, startY, startW, startH } = resizeSession;
     const dx = e.clientX - startX, dy = e.clientY - startY;
-    if (mode === 'w') state.drawerWidth = Math.round(Math.max(340, Math.min(540, startW - dx)));
-    if (mode === 'e') state.drawerWidth = Math.round(Math.max(340, Math.min(540, startW + dx)));
+    if (mode === 'w') state.drawerWidth = Math.round(Math.max(340, Math.min(740, startW - dx)));
+    if (mode === 'e') state.drawerWidth = Math.round(Math.max(340, Math.min(740, startW + dx)));
     if (mode === 's') state.drawerHeight = Math.round(Math.max(260, Math.min(480, startH + dy)));
+    if (state.activeTab === 'all' && state.allLayoutMode === 'auto') renderDrawer();
     applyDrawerSize();
   }
   function onResizeEnd() {
@@ -759,7 +943,9 @@
       `;
     }
     if (id === 'calquick') {
-      const days = [28,29,30,31,1,2,3];
+      const days = compact
+        ? [28,29,30,31,1,2,3]
+        : [30,1,2,3,4,5,6, 7,8,9,10,11,12,13, 14,15,16,17,18,19,20, 21,22,23,24,25,26,27, 28,29,30,31,1,2,3];
       return `
         <div class="rounded-[10px] p-2.5 space-y-2" style="background:var(--w-section-sys);border:1px solid var(--w-section-border);">
           <div class="flex items-center justify-between gap-2">
@@ -780,19 +966,42 @@
           </div>
           <div class="grid grid-cols-7 gap-0.5 text-center text-[10.5px] tabnums">
             ${['Mo','Tu','We','Th','Fr','Sa','Su'].map((w,i)=>`<span style="color:${i>=5?'var(--w-weekend)':'var(--w-muted)'};opacity:${i>=5?0.9:0.7};">${w}</span>`).join('')}
-            ${days.map((d,i) => {
-              const out = d < 10;
+            ${days.map((d,idx) => {
+              const col = idx % 7;
+              const out = (compact ? d < 10 : ((idx === 0 && d === 30) || (idx >= days.length - 3 && d < 10)));
               const sel = !out && d === state.calSelDay;
-              return `<button ${out?'disabled':`onclick="state.calSelDay=${d};render();"`} class="py-1 rounded-md cursor-pointer ${sel?'font-semibold':''}"
-                style="background:${sel?'var(--w-accent)':'transparent'};color:${sel?'var(--w-accent-fg)':(out?'var(--w-muted)':(i>=5?'var(--w-weekend)':'var(--w-text)'))};opacity:${out?0.35:1};">${d}</button>`;
+              return `<button onclick="state.calSelDay=${d};render();" class="py-1 rounded-md cursor-pointer ${sel?'font-semibold':''}"
+                style="background:${sel?'var(--w-accent)':'transparent'};color:${sel?'var(--w-accent-fg)':(out?'var(--w-muted)':(col>=5?'var(--w-weekend)':'var(--w-text)'))};opacity:${out?0.45:1};">${d}</button>`;
             }).join('')}
           </div>
-          ${compact ? '' : `<div class="px-2.5 py-1.5 rounded-lg text-[11px]" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-muted);">Quick add Dec ${state.calSelDay}: Dentist 14:30 1h…</div>`}
+          <div class="px-2.5 py-1.5 rounded-lg text-[11px]" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-muted);">Quick add Dec ${state.calSelDay}: Dentist 14:30 1h…</div>
         </div>
       `;
     }
     if (id === 'timepulse') {
       const presets = ['5m Break', '15m Sprint', '25m Focus', '45m Deep'];
+      if (compact) {
+        return `
+          <div class="rounded-[10px] p-2 flex items-center justify-between gap-2" style="background:var(--w-section);border:1px solid var(--w-section-border);">
+            <div class="w-[106px] shrink-0 rounded-lg p-2 flex flex-col justify-between text-[10.5px]" style="background:var(--w-control);border:1px solid var(--w-accent);">
+              <div class="flex justify-between gap-1"><span class="font-semibold truncate">● Berlin</span><span style="color:var(--w-muted);">Local</span></div>
+              <div class="text-[16px] font-bold tabnums leading-tight my-0.5">12:25</div>
+              <div class="flex justify-between" style="color:var(--w-muted);"><span>☀ 2°</span><span>Tue 29</span></div>
+            </div>
+            <div class="flex-1 flex items-center justify-center gap-1.5">
+              <button onclick="state.tpRunning=!state.tpRunning;render();" title="Tap circle to Start / Pause" class="w-16 h-16 rounded-full flex flex-col items-center justify-center shrink-0 cursor-pointer" style="border:4px solid var(--w-success);background:var(--w-success-bg);">
+                <span class="text-[12px] font-bold tabnums leading-none">10:48</span>
+                <span class="text-[9px] font-medium mt-0.5" style="color:var(--w-success);">${state.tpRunning ? '❚❚ Sprint' : '▶ Paused'}</span>
+              </button>
+              <div class="flex flex-col gap-1 w-[38px]">
+                <button onclick="showToast('−1m subtracted from TimePulse');" class="btn-semantic py-0.5 rounded text-[10px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);">−1m</button>
+                <button onclick="showToast('+1m added to TimePulse');" class="btn-semantic py-0.5 rounded text-[10px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);">+1m</button>
+                <button onclick="showToast('Reset TimePulse timer');" class="btn-semantic py-0.5 rounded text-[10px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);" title="Reset">↻</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
       return `
         <div class="rounded-[10px] p-2.5 space-y-2" style="background:var(--w-section);border:1px solid var(--w-section-border);">
           <div class="grid grid-cols-3 gap-1.5 text-[10.5px]">
@@ -813,16 +1022,17 @@
             </div>
           </div>
           <div class="flex items-center gap-2.5 pt-0.5">
-            <div class="w-14 h-14 rounded-full flex flex-col items-center justify-center shrink-0" style="border:4px solid var(--w-success);background:var(--w-success-bg);">
+            <button onclick="state.tpRunning=!state.tpRunning;render();" title="Tap circle to Start / Pause" class="w-16 h-16 rounded-full flex flex-col items-center justify-center shrink-0 cursor-pointer" style="border:4px solid var(--w-success);background:var(--w-success-bg);">
               <span class="text-[12px] font-bold tabnums leading-none">10:48</span>
-              <span class="text-[9px] font-medium mt-0.5" style="color:var(--w-success);">${state.tpRunning ? 'Sprint' : 'Paused'}</span>
-            </div>
+              <span class="text-[9px] font-medium mt-0.5" style="color:var(--w-success);">${state.tpRunning ? '❚❚ Sprint' : '▶ Paused'}</span>
+            </button>
             <div class="flex-1 min-w-0 space-y-1.5">
               <div class="flex items-center gap-1.5">
-                <button onclick="state.tpRunning=!state.tpRunning;render();" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer" style="background:var(--w-success-bg);border:1px solid var(--w-success);color:var(--w-success);">${state.tpRunning ? '❚❚ Pause' : '▶ Start'}</button>
+                <button onclick="showToast('−1m subtracted from TimePulse');" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);">−1m</button>
                 <button onclick="showToast('+1m added to TimePulse');" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);">+1m</button>
+                <button onclick="showToast('Reset TimePulse timer');" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);" title="Reset">↻</button>
               </div>
-              ${compact ? '' : `<div class="flex flex-wrap gap-1">${presets.map(p => `<button onclick="state.tpPreset='${p}';render();" class="btn-semantic px-1.5 py-0.5 rounded text-[10px] cursor-pointer" style="background:${state.tpPreset===p?'var(--w-accent-bg)':'var(--w-control)'};border:1px solid ${state.tpPreset===p?'var(--w-accent)':'var(--w-section-border)'};color:${state.tpPreset===p?'var(--w-accent)':'var(--w-text)'};">${p}</button>`).join('')}</div>`}
+              <div class="flex flex-wrap gap-1">${presets.map(p => `<button onclick="state.tpPreset='${p}';render();" class="btn-semantic px-1.5 py-0.5 rounded text-[10px] cursor-pointer" style="background:${state.tpPreset===p?'var(--w-accent-bg)':'var(--w-control)'};border:1px solid ${state.tpPreset===p?'var(--w-accent)':'var(--w-section-border)'};color:${state.tpPreset===p?'var(--w-accent)':'var(--w-text)'};">${p}</button>`).join('')}</div>
             </div>
           </div>
         </div>
@@ -912,49 +1122,127 @@
     if (!open) return;
 
     if (state.activeTab === 'all') {
+      const activePreset = state.dashboardPresets.find(p => p.id === state.activePresetId) || state.dashboardPresets[0];
+      const effectiveCols = state.allLayoutMode === 'stack' ? 1
+        : state.allLayoutMode === 'bento' ? 2
+        : state.allLayoutMode === 'wide' ? 3
+        : (state.drawerWidth >= 680 ? 3 : (state.drawerWidth >= 520 ? 2 : 1));
+      const gridClass = effectiveCols === 1 ? 'grid grid-cols-1 gap-2' : (effectiveCols === 2 ? 'grid grid-cols-2 gap-2 items-start' : 'grid grid-cols-3 gap-2 items-start');
+
       hdr.innerHTML = `
         <div class="flex items-center gap-2 min-w-0">
           ${SVG.snapdeck}
-          <span class="text-[13px] font-semibold">SnapDeck · All Docked</span>
+          <span class="text-[13px] font-semibold truncate">SnapDeck · All Docked</span>
         </div>
-        <div class="flex items-center gap-1">
-          <button onclick="openModal('catalog')" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-accent);">+ Modules</button>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="openModal('savePreset')" title="Save current flexible board arrangement as a reusable preset" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-semibold cursor-pointer" style="background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);">+ Save Preset</button>
+          <button onclick="openModal('catalog')" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">+ Modules</button>
           <button onclick="state.activeTab=null;render();" title="Collapse to 48 px Rail" class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center text-xs cursor-pointer" style="color:var(--w-muted);">✕</button>
         </div>
       `;
-      const installed = state.modules.filter(m => m.installed).filter(m => {
-        if (state.allFilter === 'meeting') return m.id === 'audioroute' || m.id === 'camtune';
-        if (state.allFilter === 'focus') return m.id === 'calquick' || m.id === 'timepulse';
-        return true;
-      });
+      const allowedSet = new Set(activePreset.id === 'all' ? state.modules.filter(m => m.installed).map(m => m.id) : activePreset.moduleIds);
+      const installed = state.modules.filter(m => m.installed && allowedSet.has(m.id));
+      const innerW = Math.max(320, state.drawerWidth - 28);
+      const gutter = 8;
+      const colW = effectiveCols === 1 ? innerW : Math.floor(((innerW - (effectiveCols - 1) * gutter) / effectiveCols) / 8) * 8;
+      if (effectiveCols > 1) {
+        const colY = Array(effectiveCols).fill(0);
+        installed.forEach(m => {
+          const cs = (!m.poppedOut && state.cardSpans[m.id] === 2) ? Math.min(2, effectiveCols) : 1;
+          const estH = m.poppedOut ? 48 : (state.fullModeIds.includes(m.id) ? 232 : 136);
+          if (!state.canvasPositions[m.id]) {
+            if (cs >= 2) {
+              const y = snap8(Math.max(...colY));
+              state.canvasPositions[m.id] = { x: 0, y };
+              const nextY = snap8(y + estH + gutter);
+              for (let c = 0; c < effectiveCols; c++) colY[c] = nextY;
+            } else {
+              let best = 0;
+              for (let c = 1; c < effectiveCols; c++) if (colY[c] < colY[best]) best = c;
+              const y = snap8(colY[best]);
+              state.canvasPositions[m.id] = { x: snap8(best * (colW + gutter)), y };
+              colY[best] = snap8(y + estH + gutter);
+            }
+          }
+        });
+      }
+      const canvasHeight = effectiveCols > 1
+        ? Math.max(340, ...installed.map(m => (state.canvasPositions[m.id]?.y || 0) + (state.fullModeIds.includes(m.id) ? 248 : 152)))
+        : 0;
       body.innerHTML = `
-        <div class="grid grid-cols-3 gap-1.5">
-          ${[{id:'all',l:'All'},{id:'meeting',l:'Meeting'},{id:'focus',l:'Focus'}].map(f => {
-            const act = state.allFilter === f.id;
-            return `<button onclick="state.allFilter='${f.id}';render();" class="btn-semantic py-1 rounded-md text-[11px] font-medium cursor-pointer"
-              style="background:${act?'var(--w-accent-bg)':'var(--w-control)'};border:1px solid ${act?'var(--w-accent)':'var(--w-control-border)'};color:${act?'var(--w-accent)':'var(--w-text)'};">${f.l}</button>`;
+        <!-- Preset Strip + Flexible Layout Switcher -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1" style="border-bottom:1px solid var(--w-section-border);">
+          <div class="flex flex-wrap items-center gap-1">
+            ${state.dashboardPresets.map(p => {
+              const act = state.activePresetId === p.id;
+              return `<button onclick="applyDashboardPreset('${p.id}')" class="btn-semantic inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] cursor-pointer ${act?'font-semibold':''}"
+                style="background:${act?'var(--w-accent-bg)':'var(--w-control)'};border:1px solid ${act?'var(--w-accent)':'var(--w-control-border)'};color:${act?'var(--w-accent)':'var(--w-text)'};">
+                <span class="w-1.5 h-1.5 rounded-full inline-block" style="background:${p.color};"></span>
+                <span>${p.name}</span>
+                ${!p.builtIn ? `<span onclick="deleteDashboardPreset(event,'${p.id}')" title="Delete preset" class="ml-0.5 opacity-60 hover:opacity-100">×</span>` : ''}
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="inline-flex rounded-md p-0.5 text-[10px]" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+              ${[{id:'auto',l:'Auto'},{id:'stack',l:'1-Col'},{id:'bento',l:'2-Col'},{id:'wide',l:'3-Col'}].map(lm => {
+                const act = state.allLayoutMode === lm.id;
+                return `<button onclick="setAllLayoutMode('${lm.id}')" class="px-1.5 py-0.5 rounded cursor-pointer ${act?'font-semibold':''}"
+                  style="background:${act?'var(--w-accent)':'transparent'};color:${act?'var(--w-accent-fg)':'var(--w-muted)'};">${lm.l}</button>`;
+              }).join('')}
+            </div>
+            ${effectiveCols > 1 ? `<button onclick="tidyDemoCanvas()" title="Auto-pack into zero-gap 8 px masonry columns" class="btn-semantic px-1.5 py-0.5 rounded-md text-[10px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-muted);">Tidy</button>` : ''}
+            <div class="inline-flex rounded-md p-0.5 text-[10px]" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+              <button onclick="setAllCardDensity(false)" title="Set all cards to Compact view" class="px-1.5 py-0.5 rounded cursor-pointer ${installed.every(m => !state.fullModeIds.includes(m.id))?'font-semibold':''}"
+                style="background:${installed.every(m => !state.fullModeIds.includes(m.id))?'var(--w-accent-bg)':'transparent'};color:${installed.every(m => !state.fullModeIds.includes(m.id))?'var(--w-accent)':'var(--w-muted)'};">Compact</button>
+              <button onclick="setAllCardDensity(true)" title="Expand all cards to Full view" class="px-1.5 py-0.5 rounded cursor-pointer ${installed.length && installed.every(m => state.fullModeIds.includes(m.id))?'font-semibold':''}"
+                style="background:${installed.length && installed.every(m => state.fullModeIds.includes(m.id))?'var(--w-accent-bg)':'transparent'};color:${installed.length && installed.every(m => state.fullModeIds.includes(m.id))?'var(--w-accent)':'var(--w-muted)'};">Full</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 px Free Snap-Grid Canvas (Drag headers freely anywhere; 16x16 dot grid appears while dragging) -->
+        ${effectiveCols === 1 ? `
+        <div class="grid grid-cols-1 gap-2">
+          ${installed.map(m => {
+            const isFull = state.fullModeIds.includes(m.id);
+            if (m.poppedOut) return `<div class="rounded-[10px] px-2.5 py-2 flex items-center justify-between gap-2 text-xs" style="background:var(--w-control);border:1px dashed ${m.color};"><div class="flex items-center gap-2 min-w-0">${m.icon}<span class="font-semibold truncate">${m.name}</span><span class="text-[10.5px]" style="color:var(--w-muted);">Popped out</span></div><button onclick="dockBackModule('${m.id}')" class="btn-semantic px-2 py-0.5 rounded-md text-[11px] font-semibold cursor-pointer shrink-0" style="background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);">↙ Dock</button></div>`;
+            return `<div class="space-y-1 rounded-[10px] p-1.5" style="background:var(--w-section);border:1px solid var(--w-section-border);"><div class="flex items-center justify-between gap-1 px-0.5 text-[11px]" ondblclick="toggleCardDensity('${m.id}')"><div class="flex items-center gap-1 min-w-0"><span class="opacity-55">⋮⋮</span><button onclick="clickRailTab('${m.id}')" class="font-semibold cursor-pointer hover:underline truncate" style="color:${m.color};">${m.name}</button></div><div class="flex items-center gap-0.5 shrink-0"><button onclick="toggleCardDensity('${m.id}')" class="btn-semantic px-1 h-5 rounded text-[10px] cursor-pointer" style="color:${isFull?'var(--w-accent)':'var(--w-muted)'};">${isFull ? '⤡' : '⤢'}</button><button onclick="popOutModule('${m.id}')" class="btn-semantic px-1 h-5 rounded text-[10.5px] cursor-pointer" style="color:var(--w-muted);">↗</button></div></div>${renderModuleBody(m.id, !isFull)}</div>`;
           }).join('')}
-        </div>
-        <div class="space-y-2">
-          ${installed.map(m => m.poppedOut ? `
-            <div class="rounded-[10px] px-2.5 py-2 flex items-center justify-between gap-2 text-xs" style="background:var(--w-control);border:1px dashed ${m.color};">
-              <div class="flex items-center gap-2 min-w-0">${m.icon}<span class="font-semibold truncate">${m.name}</span><span class="text-[10.5px]" style="color:var(--w-muted);">Popped out</span></div>
-              <button onclick="dockBackModule('${m.id}')" class="btn-semantic px-2 py-0.5 rounded-md text-[11px] font-semibold cursor-pointer shrink-0" style="background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);">↙ Dock</button>
-            </div>
-          ` : `
-            <div class="space-y-1">
-              <div class="flex items-center justify-between px-0.5 text-[11px]">
-                <button onclick="clickRailTab('${m.id}')" class="font-semibold cursor-pointer hover:underline" style="color:${m.color};">${m.name}</button>
-                <div class="flex items-center gap-0.5">
-                  <button onclick="moveModule('${m.id}',-1)" title="Move ${m.name} up" class="btn-semantic w-5 h-5 rounded text-[10px] cursor-pointer" style="color:var(--w-muted);">↑</button>
-                  <button onclick="moveModule('${m.id}',1)" title="Move ${m.name} down" class="btn-semantic w-5 h-5 rounded text-[10px] cursor-pointer" style="color:var(--w-muted);">↓</button>
-                  <button onclick="popOutModule('${m.id}')" title="Pop out ${m.name} as standalone floating app" class="btn-semantic inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10.5px] cursor-pointer" style="color:var(--w-muted);">↗ Pop-out</button>
+        </div>` : `
+        <div id="free-snap-canvas" class="relative rounded-lg" style="width:${innerW}px;height:${canvasHeight}px;">
+          ${installed.map(m => {
+            const isSpan2 = state.cardSpans[m.id] === 2;
+            const isFull = state.fullModeIds.includes(m.id);
+            const cardW = isSpan2 ? Math.min(innerW, colW * 2 + gutter) : colW;
+            const pos = state.canvasPositions[m.id] || { x: 0, y: 0 };
+            if (m.poppedOut) {
+              return `
+                <div data-canvas-card="${m.id}" onpointerdown="startCanvasCardDrag(event,'${m.id}')" class="absolute rounded-[10px] px-2.5 py-2 flex items-center justify-between gap-2 text-xs cursor-grab" style="left:${pos.x}px;top:${pos.y}px;width:${cardW}px;z-index:2;background:var(--w-control);border:1px dashed ${m.color};">
+                  <div class="flex items-center gap-2 min-w-0">${m.icon}<span class="font-semibold truncate">${m.name}</span><span class="text-[10.5px]" style="color:var(--w-muted);">Popped out</span></div>
+                  <button onclick="dockBackModule('${m.id}')" class="btn-semantic px-2 py-0.5 rounded-md text-[11px] font-semibold cursor-pointer shrink-0" style="background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);">↙ Dock</button>
                 </div>
+              `;
+            }
+            return `
+              <div data-canvas-card="${m.id}" class="absolute space-y-1 rounded-[10px] p-1.5"
+                style="left:${pos.x}px;top:${pos.y}px;width:${cardW}px;z-index:2;background:var(--w-section);border:1px solid var(--w-section-border);">
+                <div onpointerdown="startCanvasCardDrag(event,'${m.id}')" class="flex items-center justify-between gap-1 px-0.5 text-[11px] cursor-grab active:cursor-grabbing select-none" ondblclick="toggleCardDensity('${m.id}')" title="Drag freely anywhere on the 8 px snap grid · Double-click to toggle Compact / Full">
+                  <div class="flex items-center gap-1 min-w-0">
+                    <span class="opacity-55 hover:opacity-100">⋮⋮</span>
+                    <button onclick="clickRailTab('${m.id}')" class="font-semibold cursor-pointer hover:underline truncate" style="color:${m.color};">${m.name}</button>
+                  </div>
+                  <div class="flex items-center gap-0.5 shrink-0">
+                    <button onclick="toggleCardSpan('${m.id}')" title="${isSpan2?'Reset to 1-col':'Span 2 columns'}" class="btn-semantic px-1 h-5 rounded text-[10px] cursor-pointer" style="color:${isSpan2?'var(--w-accent)':'var(--w-muted)'};border:1px solid ${isSpan2?'var(--w-accent)':'transparent'};">↔</button>
+                    <button onclick="toggleCardDensity('${m.id}')" title="${isFull?'Switch to Compact view':'Expand to Full view'}" class="btn-semantic px-1 h-5 rounded text-[10px] cursor-pointer" style="color:${isFull?'var(--w-accent)':'var(--w-muted)'};border:1px solid ${isFull?'var(--w-accent)':'transparent'};">${isFull ? '⤡' : '⤢'}</button>
+                    <button onclick="popOutModule('${m.id}')" title="Pop out ${m.name} as standalone floating app" class="btn-semantic px-1 h-5 rounded text-[10.5px] cursor-pointer" style="color:var(--w-muted);">↗</button>
+                  </div>
+                </div>
+                ${renderModuleBody(m.id, !isFull)}
               </div>
-              ${renderModuleBody(m.id, true)}
-            </div>
-          `).join('')}
-        </div>
+            `;
+          }).join('')}
+        </div>`}
       `;
     } else if (state.activeTab === 'settings') {
       const presets = [{v:100,l:'100% Normal'},{v:125,l:'125% Touch'},{v:145,l:'145% Large'}];
@@ -1004,14 +1292,21 @@
         </div>
 
         <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold" style="color:var(--w-accent);">UI SIZE · Display 1</span>
-            <span class="font-mono tabnums" style="color:var(--w-muted);">${state.scale}%</span>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-semibold tracking-wide" style="color:var(--w-accent);">UI SIZE (THIS MONITOR)</span>
+            <span style="color:var(--w-muted);">Display 1</span>
+          </div>
+          <div class="grid grid-cols-[44px_1fr_44px] gap-1.5 items-center">
+            <button onclick="adjustScale(-5)" title="Smaller (Ctrl -)" class="btn-semantic py-1 rounded-[7px] text-sm font-semibold cursor-pointer"
+              style="background:var(--w-section);border:1px solid var(--w-section-border);color:var(--w-text);">−</button>
+            <div class="text-center text-xs font-semibold tabnums" style="color:var(--w-text);">${state.scale}%</div>
+            <button onclick="adjustScale(5)" title="Larger (Ctrl +)" class="btn-semantic py-1 rounded-[7px] text-sm font-semibold cursor-pointer"
+              style="background:var(--w-section);border:1px solid var(--w-section-border);color:var(--w-text);">+</button>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
             ${presets.map(p => {
               const act = state.scale === p.v;
-              return `<button onclick="state.scale=${p.v};showToast('UI Size set to ${p.l}');render();" class="btn-semantic py-1 rounded-md text-[10.5px] cursor-pointer ${act?'font-semibold':''}" style="background:${act?'var(--w-accent-bg)':'var(--w-section)'};border:1px solid ${act?'var(--w-accent)':'var(--w-section-border)'};color:${act?'var(--w-accent)':'var(--w-muted)'};">${p.l}</button>`;
+              return `<button onclick="setScale(${p.v})" class="btn-semantic py-1 rounded-md text-[10.5px] cursor-pointer ${act?'font-semibold':''}" style="background:${act?'var(--w-accent-bg)':'var(--w-section)'};border:1px solid ${act?'var(--w-accent)':'var(--w-section-border)'};color:${act?'var(--w-accent)':'var(--w-muted)'};">${p.l}</button>`;
             }).join('')}
           </div>
         </div>
@@ -1110,6 +1405,49 @@
           <div class="flex items-center justify-end gap-1.5 pt-1">
             <button onclick="completeHandover(false)" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">Keep Standalone</button>
             <button onclick="completeHandover(true)" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer" style="background:var(--w-accent);color:var(--w-accent-fg);">Move into SnapDeck</button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (state.modal === 'savePreset') {
+      const swatches = ['#60cdff','#3b82f6','#34d399','#2dd4bf','#a78bfa','#f472b6','#fb7185','#fbbf24'];
+      const installedMods = state.modules.filter(m => m.installed);
+      host.innerHTML = `
+        <div class="w-full max-w-[340px] rounded-[12px] p-3 space-y-2.5 shadow-2xl pop-up text-xs" style="background:var(--w-popover);border:1px solid var(--w-card-border);">
+          <div class="flex items-center justify-between pb-1.5" style="border-bottom:1px solid var(--w-section-border);">
+            <span class="font-semibold" style="color:var(--w-text);">Save All-Docked Preset</span>
+            <button onclick="closeModal()" class="btn-semantic w-5 h-5 rounded flex items-center justify-center cursor-pointer" style="color:var(--w-muted);">✕</button>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-[11px]" style="color:var(--w-muted);">Preset Name</label>
+            <input id="preset-name-input" type="text" value="Deep Desk" maxlength="16" class="w-full px-2.5 py-1.5 rounded-lg text-xs outline-none"
+              style="background:var(--w-control);border:1px solid var(--w-accent);color:var(--w-text);" />
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px]" style="color:var(--w-muted);">Dot Color</div>
+            <div class="flex items-center gap-1.5">
+              ${swatches.map(c => `<button onclick="state.presetDraftColor='${c}';renderModal();" class="w-5 h-5 rounded-full cursor-pointer transition" style="background:${c};outline:${state.presetDraftColor===c?'2px solid #ffffff':'none'};outline-offset:1px;"></button>`).join('')}
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px]" style="color:var(--w-muted);">Included Modules (keeps current layout, order, spans &amp; Compact/Full modes)</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${installedMods.map(m => `
+                <label class="flex items-center gap-1.5 px-2 py-1 rounded-md cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+                  <input type="checkbox" class="preset-mod-chk accent-sky-400" value="${m.id}" checked />
+                  <span class="truncate">${m.name}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[10.5px]" style="color:var(--w-muted);">Layout: ${state.allLayoutMode} · ${state.drawerWidth} px</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="closeModal()" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">Cancel</button>
+              <button onclick="saveCurrentAsPreset()" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer" style="background:var(--w-accent);color:var(--w-accent-fg);">Save Preset</button>
+            </div>
           </div>
         </div>
       `;

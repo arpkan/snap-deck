@@ -33,10 +33,17 @@ namespace SnapDeck
         private const double SideDrawerWidthDip = 300.0;
         private const double MinDrawerWidth = 340.0;
         private const double MaxDrawerWidth = 760.0;
+        private const double MaxBoardDrawerWidth = 1140.0;
         private const double DefaultDrawerHeight = 560.0;
         private const double MinDrawerHeight = 280.0;
         private const double MaxDrawerHeight = 980.0;
         private const double EdgeSnapThresholdDip = 18.0;
+
+        private static readonly string[] PresetColorSwatches =
+        {
+            "#60CDFF", "#6EE7B7", "#A78BFA", "#FBBF24",
+            "#FB923C", "#FB7185", "#2DD4BF", "#38BDF8"
+        };
 
         private readonly DeckSettings _settings;
         private readonly bool _isSelfTest;
@@ -54,11 +61,27 @@ namespace SnapDeck
         private bool _settingsOpen;
         private bool _moduleSettingsOpen;
         private bool _secondarySideDrawerOpen;
-        private string _activeSceneId = "all";
         private bool _catalogPopoverOpen;
         private bool _hasPendingCatalogUpdate;
         private double _lockedSettingsHeightDip = DefaultDrawerHeight;
         private List<string> _hotkeyConflicts = new List<string>();
+
+        // ⊞ All Docked Free 8 px Snap-Grid Canvas state (v1.8)
+        private const double CanvasSnapUnitDip = 8.0;
+        private Grid? _allDockedBoardGrid;
+        private Canvas? _allDockedCanvas;
+        private int _allDockedRenderedCols = 1;
+        private readonly List<string> _allDockedVisibleOrder = new List<string>();
+        private readonly Dictionary<string, Border> _allDockedCardMap =
+            new Dictionary<string, Border>(StringComparer.OrdinalIgnoreCase);
+        private string? _cardDragModId;
+        private FrameworkElement? _cardDragHeader;
+        private Point _cardDragStartPt;
+        private double _cardDragOriginLeft;
+        private double _cardDragOriginTop;
+        private bool _cardDragActive;
+        private bool _cardDragMoved;
+        private string _presetDraftColor = "#FBBF24";
 
         // In-place live pill/dot references (prevent drawer rebuild on 1 Hz badge ticks — SD-01 / SD-05)
         private Border? _activeHeaderPillBorder;
@@ -530,6 +553,28 @@ namespace SnapDeck
 
         private void OnMainWindowPreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
+            {
+                if (e.Key == Key.OemPlus || e.Key == Key.Add)
+                {
+                    AdjustMonitorScaleDelta(+5);
+                    e.Handled = true;
+                    return;
+                }
+                if (e.Key == Key.OemMinus || e.Key == Key.Subtract)
+                {
+                    AdjustMonitorScaleDelta(-5);
+                    e.Handled = true;
+                    return;
+                }
+                if (e.Key == Key.D0 || e.Key == Key.NumPad0)
+                {
+                    SetMonitorScalePercent(100);
+                    e.Handled = true;
+                    return;
+                }
+            }
+
             if (e.Key != Key.Escape) return;
             if (_drawerScrim.Visibility == Visibility.Visible)
             {
@@ -937,19 +982,56 @@ namespace SnapDeck
 
         private void ReloadOrAddModuleDll(string dllPath)
         {
-            // Unload existing instance with same DLL path or ID
-            var newInst = LoadSingleModuleInternal(dllPath);
-            int idx = _modules.FindIndex(m =>
-                string.Equals(m.Id, newInst.Id, StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(m.DllPath, dllPath, StringComparison.OrdinalIgnoreCase));
+            // Dispose and unload any existing instance for this DLL FIRST before loading a new
+            // collectible AssemblyLoadContext, preventing COM singleton RCW type-identity clashes
+            // (e.g. AudioRoute MMDeviceEnumerator / CamTune DirectShow) across reloads.
+            string stemId = System.IO.Path.GetFileNameWithoutExtension(dllPath)
+                .Replace(".Module", "", StringComparison.OrdinalIgnoreCase)
+                .Trim()
+                .ToLowerInvariant();
+
+            int existingIdx = _modules.FindIndex(m =>
+                string.Equals(m.DllPath, dllPath, StringComparison.OrdinalIgnoreCase) ||
+                (!string.IsNullOrWhiteSpace(stemId) && string.Equals(m.Id, stemId, StringComparison.OrdinalIgnoreCase)));
 
             bool wasPoppedOut = false;
-            if (idx >= 0)
+            if (existingIdx >= 0)
             {
-                var old = _modules[idx];
+                var old = _modules[existingIdx];
                 wasPoppedOut = old.IsPoppedOut;
+                UiHelpers.DetachFromParent(old.MainView);
+                UiHelpers.DetachFromParent(old.SettingsView);
+                UiHelpers.DetachFromParent(old.SideDrawerView);
+                _modules.RemoveAt(existingIdx);
                 old.Dispose();
-                _modules[idx] = newInst;
+                old = null;
+
+                // Flush lingering COM RCWs from the unloaded collectible ALC before re-activating COM
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+            }
+
+            var newInst = LoadSingleModuleInternal(dllPath);
+
+            // Guard against a renamed DLL that reports the same Module.Id as another loaded entry
+            int dupIdx = _modules.FindIndex(m =>
+                string.Equals(m.Id, newInst.Id, StringComparison.OrdinalIgnoreCase));
+            if (dupIdx >= 0)
+            {
+                var dup = _modules[dupIdx];
+                wasPoppedOut = wasPoppedOut || dup.IsPoppedOut;
+                UiHelpers.DetachFromParent(dup.MainView);
+                UiHelpers.DetachFromParent(dup.SettingsView);
+                UiHelpers.DetachFromParent(dup.SideDrawerView);
+                _modules.RemoveAt(dupIdx);
+                dup.Dispose();
+                if (existingIdx < 0) existingIdx = dupIdx;
+            }
+
+            if (existingIdx >= 0 && existingIdx <= _modules.Count)
+            {
+                _modules.Insert(existingIdx, newInst);
             }
             else
             {
@@ -1022,6 +1104,7 @@ namespace SnapDeck
             var entry = SettingsManager.GetOrCreateModuleEntry(_settings, mod.Id);
             entry.IsPoppedOut = true;
 
+            try { mod.Module?.SetCompactMode(false); } catch { }
             UiHelpers.DetachFromParent(mod.MainView);
             UiHelpers.DetachFromParent(mod.SideDrawerView);
             UiHelpers.DetachFromParent(mod.SettingsView);
@@ -1463,6 +1546,18 @@ namespace SnapDeck
             ShowToast("Apps sorted A–Z");
         }
 
+        private void SyncModuleOrderToSettings()
+        {
+            var orderedEntries = new List<ModuleEntry>();
+            foreach (var m in _modules)
+                orderedEntries.Add(SettingsManager.GetOrCreateModuleEntry(_settings, m.Id));
+            foreach (var e in _settings.Modules)
+            {
+                if (!orderedEntries.Contains(e)) orderedEntries.Add(e);
+            }
+            _settings.Modules = orderedEntries;
+        }
+
         private void PersistModuleOrderAndRefresh()
         {
             var orderedEntries = new List<ModuleEntry>();
@@ -1581,6 +1676,7 @@ namespace SnapDeck
                     _drawerBorder.Visibility = Visibility.Visible;
                     if (_settingsOpen)
                     {
+                        _drawerBorder.Width = Math.Clamp(_settings.DrawerWidthDip, MinDrawerWidth, GetMaxAllowedDrawerWidthDip(isBoardMode: false));
                         _drawerBorder.Height = _lockedSettingsHeightDip;
                         RenderDeckSettingsView();
                     }
@@ -1588,6 +1684,8 @@ namespace SnapDeck
                     {
                         if (string.Equals(_settings.ActiveRailTab, "all", StringComparison.OrdinalIgnoreCase))
                         {
+                            var activePreset = GetActiveDashboardPreset();
+                            _drawerBorder.Width = Math.Clamp(activePreset.DrawerWidthDip, MinDrawerWidth, GetMaxAllowedDrawerWidthDip(isBoardMode: true));
                             _drawerBorder.Height = _settings.DrawerCustomHeightDip ?? DefaultDrawerHeight;
                             CloseSecondarySideDrawerInternal();
                             RenderAllDockedView();
@@ -1599,11 +1697,14 @@ namespace SnapDeck
                             if (mod == null)
                             {
                                 _settings.ActiveRailTab = "all";
+                                var activePreset = GetActiveDashboardPreset();
+                                _drawerBorder.Width = Math.Clamp(activePreset.DrawerWidthDip, MinDrawerWidth, GetMaxAllowedDrawerWidthDip(isBoardMode: true));
                                 _drawerBorder.Height = _settings.DrawerCustomHeightDip ?? DefaultDrawerHeight;
                                 RenderAllDockedView();
                             }
                             else
                             {
+                                _drawerBorder.Width = Math.Clamp(_settings.DrawerWidthDip, MinDrawerWidth, GetMaxAllowedDrawerWidthDip(isBoardMode: false));
                                 _drawerBorder.Height = _settings.DrawerCustomHeightDip ?? double.NaN;
                                 RenderSingleModuleView(mod);
                             }
@@ -1746,16 +1847,171 @@ namespace SnapDeck
 
             if (mod.MainView != null)
             {
+                try { mod.Module?.SetCompactMode(false); } catch { }
                 UiHelpers.DetachFromParent(mod.MainView);
                 _drawerBodyHost.Children.Add(mod.MainView);
             }
         }
 
+        private double GetMaxAllowedDrawerWidthDip(bool isBoardMode)
+        {
+            double ceiling = isBoardMode ? MaxBoardDrawerWidth : MaxDrawerWidth;
+            try
+            {
+                var mi = UiHelpers.GetMonitorInfoForWindow(this);
+                var dpi = UiHelpers.GetWindowDpi(this);
+                double scaleX = (dpi.DpiScaleX > 0 ? dpi.DpiScaleX : 1.0) * Math.Max(0.85, _uiScale);
+                double workWidthDip = mi.rcWork.Width / scaleX;
+                if (workWidthDip > 400.0)
+                {
+                    double avail = Math.Floor(workWidthDip - RailWidthDip - DrawerGapDip - (ShadowPad * 2) - 16.0);
+                    return Math.Clamp(avail, MinDrawerWidth, ceiling);
+                }
+            }
+            catch { }
+            return ceiling;
+        }
+
+        private DashboardPreset GetActiveDashboardPreset()
+        {
+            var found = _settings.DashboardPresets.FirstOrDefault(p =>
+                string.Equals(p.Id, _settings.ActiveDashboardPresetId, StringComparison.OrdinalIgnoreCase));
+            if (found != null) return found;
+
+            found = _settings.DashboardPresets.FirstOrDefault();
+            if (found != null)
+            {
+                _settings.ActiveDashboardPresetId = found.Id;
+                return found;
+            }
+
+            _settings.DashboardPresets = SettingsManager.CreateDefaultDashboardPresets();
+            _settings.ActiveDashboardPresetId = "all";
+            return _settings.DashboardPresets[0];
+        }
+
+        private static int ResolveEffectiveAllDockedColumns(string layoutMode, double drawerWidthDip)
+        {
+            string norm = SettingsManager.NormalizeLayoutMode(layoutMode);
+            return norm switch
+            {
+                "Stack1Col" => 1,
+                "Bento2Col" => 2,
+                "Board3Col" => 3,
+                _ => drawerWidthDip < 560.0 ? 1 : (drawerWidthDip < 880.0 ? 2 : 3)
+            };
+        }
+
+        private int GetCardSpanForActivePreset(string moduleId, int maxCols)
+        {
+            if (maxCols <= 1) return 1;
+            var preset = GetActiveDashboardPreset();
+            if (preset.CardSpans != null && preset.CardSpans.TryGetValue(moduleId, out int span))
+                return Math.Clamp(span, 1, Math.Min(2, maxCols));
+            return 1;
+        }
+
+        private bool IsModuleFullInActivePreset(string moduleId)
+        {
+            var preset = GetActiveDashboardPreset();
+            return preset.FullModuleIds != null &&
+                   preset.FullModuleIds.Any(id => string.Equals(id, moduleId, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void SetAllDockedLayoutMode(string mode)
+        {
+            string norm = SettingsManager.NormalizeLayoutMode(mode);
+            var preset = GetActiveDashboardPreset();
+            _settings.AllDockedLayoutMode = norm;
+            preset.LayoutMode = norm;
+
+            double maxBoard = GetMaxAllowedDrawerWidthDip(isBoardMode: true);
+            double targetW = norm switch
+            {
+                "Stack1Col" => 380.0,
+                "Bento2Col" => 720.0,
+                "Board3Col" => 980.0,
+                _ => _drawerBorder.Width
+            };
+            targetW = Math.Clamp(targetW, MinDrawerWidth, maxBoard);
+            preset.DrawerWidthDip = Math.Round(targetW);
+
+            SaveSettings();
+            ExecuteWithZeroRailShift(() =>
+            {
+                _drawerBorder.Width = targetW;
+                if (!_settingsOpen && string.Equals(_settings.ActiveRailTab, "all", StringComparison.OrdinalIgnoreCase))
+                    RenderAllDockedView();
+            });
+        }
+
+        private void ApplyDashboardPreset(string presetId, bool showToast = false)
+        {
+            var preset = _settings.DashboardPresets.FirstOrDefault(p =>
+                string.Equals(p.Id, presetId, StringComparison.OrdinalIgnoreCase));
+            if (preset == null) return;
+
+            _settings.ActiveDashboardPresetId = preset.Id;
+            _settings.AllDockedLayoutMode = SettingsManager.NormalizeLayoutMode(preset.LayoutMode);
+            double targetW = Math.Clamp(preset.DrawerWidthDip, MinDrawerWidth, GetMaxAllowedDrawerWidthDip(isBoardMode: true));
+            SaveSettings();
+
+            ExecuteWithZeroRailShift(() =>
+            {
+                _drawerBorder.Width = targetW;
+                if (!_settingsOpen && string.Equals(_settings.ActiveRailTab, "all", StringComparison.OrdinalIgnoreCase))
+                    RenderAllDockedView();
+            });
+
+            if (showToast) ShowToast($"Applied preset \"{preset.Name}\"");
+        }
+
+        private static double SnapToGrid(double value) =>
+            Math.Round(value / CanvasSnapUnitDip) * CanvasSnapUnitDip;
+
+        private void ToggleCardSpan(string moduleId)
+        {
+            var preset = GetActiveDashboardPreset();
+            int cur = GetCardSpanForActivePreset(moduleId, _allDockedRenderedCols);
+            int next = cur >= 2 ? 1 : 2;
+            preset.CardSpans[moduleId.ToLowerInvariant()] = next;
+            preset.CardCanvasPositions.Clear();
+            SaveSettings();
+            RenderAllDockedView();
+        }
+
+        private void TidyAllDockedCanvas()
+        {
+            var preset = GetActiveDashboardPreset();
+            preset.CardCanvasPositions.Clear();
+            SaveSettings();
+            RenderAllDockedView();
+            ShowToast("Tidied board to compact masonry grid");
+        }
+
+        private void ToggleCardCompactMode(string moduleId)
+        {
+            var preset = GetActiveDashboardPreset();
+            int idx = preset.FullModuleIds.FindIndex(id => string.Equals(id, moduleId, StringComparison.OrdinalIgnoreCase));
+            if (idx >= 0)
+                preset.FullModuleIds.RemoveAt(idx);
+            else
+                preset.FullModuleIds.Add(moduleId.ToLowerInvariant());
+
+            SaveSettings();
+            RenderAllDockedView();
+        }
+
         private void RenderAllDockedView()
         {
+            CancelCardDrag();
             DetachAllHostedViewsFromDrawer();
             _drawerTitleStack.Children.Clear();
             _drawerActionsStack.Children.Clear();
+            _allDockedCardMap.Clear();
+            _allDockedVisibleOrder.Clear();
+            _allDockedBoardGrid = null;
+            _allDockedCanvas = null;
 
             var appPng = UiHelpers.LoadEmbeddedPng("SnapDeck.assets.snapdeck.png");
             if (appPng != null)
@@ -1798,22 +2054,88 @@ namespace SnapDeck
             collapseBtn.Click += (_, _) => CollapseDrawer();
             _drawerActionsStack.Children.Add(collapseBtn);
 
-            var rootStack = new Grid();
-            rootStack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Scene pills
-            rootStack.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Modules
+            var activePreset = GetActiveDashboardPreset();
+            string activeMode = SettingsManager.NormalizeLayoutMode(activePreset.LayoutMode);
+            _settings.AllDockedLayoutMode = activeMode;
+            int cols = ResolveEffectiveAllDockedColumns(activeMode, _drawerBorder.Width);
+            _allDockedRenderedCols = cols;
 
-            // Scene filter pills bar
-            var sceneRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
-            sceneRow.Children.Add(CreateScenePill("all", "All"));
-            foreach (var scene in _settings.Scenes)
+            var rootStack = new Grid();
+            rootStack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Row 0: Preset pills
+            rootStack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Row 1: 4-mode layout bar
+            rootStack.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Row 2: Cards
+
+            // Row 0: User-Saved Dashboard Preset Pill Strip
+            var presetRow = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
+            foreach (var preset in _settings.DashboardPresets)
             {
-                sceneRow.Children.Add(CreateScenePill(scene.Id, scene.Name));
+                presetRow.Children.Add(CreateDashboardPresetPill(preset));
             }
-            Grid.SetRow(sceneRow, 0);
-            rootStack.Children.Add(sceneRow);
+            var savePresetBtn = UiHelpers.CreateFluentPillButton("+ Save Preset", isPrimary: false, height: 28, fontSize: 11.5);
+            savePresetBtn.Padding = new Thickness(12, 0, 12, 0);
+            savePresetBtn.Margin = new Thickness(0, 0, 0, 5);
+            savePresetBtn.ToolTip = "Save current board layout, module selection, spans, and Compact/Full states as a preset";
+            savePresetBtn.Click += (_, _) => OpenSavePresetPopover();
+            presetRow.Children.Add(savePresetBtn);
+            Grid.SetRow(presetRow, 0);
+            rootStack.Children.Add(presetRow);
+
+            // Row 1: 4-Mode Layout Segmented Switcher (Auto | 1-Col | 2-Col | 3-Col)
+            var layoutBar = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+            layoutBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            layoutBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            var modeGroup = new StackPanel { Orientation = Orientation.Horizontal };
+            var modeDefs = new (string Id, string Label, string Tip)[]
+            {
+                ("Auto",      "Auto",  "Responsive columns (<560 px: 1-Col, 560–880 px: 2-Col, ≥880 px: 3-Col)"),
+                ("Stack1Col", "1-Col", "1-Col Stack (380 px)"),
+                ("Bento2Col", "2-Col", "2-Col Bento (720 px)"),
+                ("Board3Col", "3-Col", "3-Col Board (980 px)")
+            };
+            foreach (var md in modeDefs)
+            {
+                bool isAct = string.Equals(activeMode, md.Id, StringComparison.OrdinalIgnoreCase);
+                var mBtn = CreateBoardSegmentButton(md.Label, isAct, md.Tip);
+                mBtn.Margin = new Thickness(0, 0, 4, 0);
+                string capturedMode = md.Id;
+                mBtn.Click += (_, _) => SetAllDockedLayoutMode(capturedMode);
+                modeGroup.Children.Add(mBtn);
+            }
+            if (cols > 1)
+            {
+                var tidyBtn = CreateBoardSegmentButton("Tidy", false, "Auto-pack all cards tightly into masonry columns (8 px grid)");
+                tidyBtn.Margin = new Thickness(4, 0, 0, 0);
+                tidyBtn.Click += (_, _) => TidyAllDockedCanvas();
+                modeGroup.Children.Add(tidyBtn);
+            }
+            Grid.SetColumn(modeGroup, 0);
+            layoutBar.Children.Add(modeGroup);
+
+            if (_drawerBorder.Width >= 460.0)
+            {
+                var hintTb = new TextBlock
+                {
+                    Text = cols > 1
+                        ? "Drag headers freely (8 px snap grid) · Double-click for Full/Compact"
+                        : "Drag headers to reorder · Double-click for Full/Compact",
+                    FontSize = 10,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    Margin = new Thickness(8, 0, 2, 0),
+                    Opacity = 0.78
+                };
+                hintTb.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+                Grid.SetColumn(hintTb, 1);
+                layoutBar.Children.Add(hintTb);
+            }
+
+            Grid.SetRow(layoutBar, 1);
+            rootStack.Children.Add(layoutBar);
 
             var sv = UiHelpers.CreateSlimScrollViewer();
-            var visibleModules = GetModulesForActiveScene();
+            var visibleModules = GetModulesForActivePreset();
 
             if (_modules.Count == 0)
             {
@@ -1823,7 +2145,7 @@ namespace SnapDeck
             {
                 var emptyScene = new TextBlock
                 {
-                    Text = "No installed modules match this scene yet. Open the Module Catalog (+) to install widgets.",
+                    Text = "No installed modules match this preset yet. Open the Module Catalog (+) to install widgets.",
                     FontSize = 12,
                     TextWrapping = TextWrapping.Wrap,
                     Margin = new Thickness(6, 16, 6, 16)
@@ -1831,73 +2153,686 @@ namespace SnapDeck
                 emptyScene.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
                 sv.Content = emptyScene;
             }
-            else
+            else if (cols == 1)
             {
-                bool bento2Col = _drawerBorder.Width >= 640.0 && visibleModules.Count > 1;
-                Panel container = bento2Col
-                    ? new UniformGrid { Columns = 2 }
-                    : new StackPanel { Orientation = Orientation.Vertical };
+                var boardGrid = new Grid();
+                boardGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                _allDockedBoardGrid = boardGrid;
 
                 foreach (var mod in visibleModules)
                 {
-                    var card = CreateAllDockedModuleCard(mod, bento2Col);
-                    container.Children.Add(card);
+                    _allDockedVisibleOrder.Add(mod.Id);
+                    var card = CreateAllDockedModuleCard(mod, cols);
+                    _allDockedCardMap[mod.Id] = card;
+                    boardGrid.Children.Add(card);
                 }
-                sv.Content = container;
+
+                PackAllDockedCardsInPlace();
+                sv.Content = boardGrid;
+            }
+            else
+            {
+                double innerW = Math.Max(320.0, _drawerBorder.Width - 36.0);
+                var canvas = new Canvas
+                {
+                    Width = innerW,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Background = Brushes.Transparent,
+                    ClipToBounds = false
+                };
+                _allDockedCanvas = canvas;
+
+                foreach (var mod in visibleModules)
+                {
+                    _allDockedVisibleOrder.Add(mod.Id);
+                    var card = CreateAllDockedModuleCard(mod, cols);
+                    card.Margin = new Thickness(0);
+                    card.SizeChanged += (_, _) => UpdateAllDockedCanvasHeight();
+                    _allDockedCardMap[mod.Id] = card;
+                    canvas.Children.Add(card);
+                }
+
+                PackAllDockedCardsInPlace();
+                sv.Content = canvas;
             }
 
-            Grid.SetRow(sv, 1);
+            Grid.SetRow(sv, 2);
             rootStack.Children.Add(sv);
             _drawerBodyHost.Children.Add(rootStack);
         }
 
-        private List<LoadedModuleInstance> GetModulesForActiveScene()
+        private DrawingBrush CreateCanvasSnapDotGridBrush()
         {
-            if (string.Equals(_activeSceneId, "all", StringComparison.OrdinalIgnoreCase))
-                return _modules.ToList();
-
-            var scene = _settings.Scenes.FirstOrDefault(s =>
-                string.Equals(s.Id, _activeSceneId, StringComparison.OrdinalIgnoreCase));
-            if (scene == null) return _modules.ToList();
-
-            var set = new HashSet<string>(scene.ModuleIds, StringComparer.OrdinalIgnoreCase);
-            return _modules.Where(m => set.Contains(m.Id)).ToList();
+            var dotColor = _isLightTheme
+                ? Color.FromArgb(0x38, 0x16, 0x1B, 0x26)
+                : Color.FromArgb(0x38, 0xFF, 0xFF, 0xFF);
+            var dot = new GeometryDrawing
+            {
+                Brush = new SolidColorBrush(dotColor),
+                Geometry = new EllipseGeometry(new Point(8, 8), 1.1, 1.1)
+            };
+            var brush = new DrawingBrush
+            {
+                Drawing = dot,
+                TileMode = TileMode.Tile,
+                Viewport = new Rect(0, 0, 16, 16),
+                ViewportUnits = BrushMappingMode.Absolute
+            };
+            brush.Freeze();
+            return brush;
         }
 
-        private Button CreateScenePill(string sceneId, string label)
+        private void UpdateAllDockedCanvasHeight(double extraBottomDip = 12.0)
         {
-            bool active = string.Equals(_activeSceneId, sceneId, StringComparison.OrdinalIgnoreCase);
-            var btn = UiHelpers.CreateFluentPillButton(label, isPrimary: active, height: 24, fontSize: 11);
-            btn.Margin = new Thickness(0, 0, 6, 4);
-            btn.Click += (_, _) =>
+            if (_allDockedCanvas == null) return;
+            double maxBottom = 160.0;
+            foreach (string modId in _allDockedVisibleOrder)
             {
-                _activeSceneId = sceneId;
-                RenderAllDockedView();
+                if (!_allDockedCardMap.TryGetValue(modId, out var card)) continue;
+                double top = Canvas.GetTop(card);
+                if (double.IsNaN(top)) top = 0;
+                double h = card.ActualHeight > 1 ? card.ActualHeight : card.DesiredSize.Height;
+                if (h < 40) h = 110;
+                maxBottom = Math.Max(maxBottom, top + h);
+            }
+            _allDockedCanvas.Height = Math.Ceiling(maxBottom + extraBottomDip);
+        }
+
+        private void PackAllDockedCardsInPlace()
+        {
+            int cols = Math.Max(1, _allDockedRenderedCols);
+            var preset = GetActiveDashboardPreset();
+
+            if (cols == 1 && _allDockedBoardGrid != null)
+            {
+                _allDockedBoardGrid.RowDefinitions.Clear();
+                int row = 0;
+                foreach (string modId in _allDockedVisibleOrder)
+                {
+                    if (!_allDockedCardMap.TryGetValue(modId, out var card)) continue;
+                    _allDockedBoardGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                    Grid.SetRow(card, row);
+                    Grid.SetColumn(card, 0);
+                    Grid.SetColumnSpan(card, 1);
+                    row++;
+                }
+                return;
+            }
+
+            if (_allDockedCanvas == null) return;
+
+            double canvasW = Math.Max(320.0, _allDockedCanvas.Width);
+            double gutter = CanvasSnapUnitDip; // 8 DIP base Fluent gutter
+            double colW = Math.Max(180.0, Math.Floor(((canvasW - (cols - 1) * gutter) / cols) / CanvasSnapUnitDip) * CanvasSnapUnitDip);
+
+            // Track masonry bottom Y per column for any unpositioned cards (zero dead gaps!)
+            double[] colBottomY = new double[cols];
+
+            // Seed column bottoms from already-saved positions so newly added cards pack neatly below them
+            foreach (string modId in _allDockedVisibleOrder)
+            {
+                if (!_allDockedCardMap.TryGetValue(modId, out var card)) continue;
+                string key = modId.ToLowerInvariant();
+                var mod = _modules.FirstOrDefault(m => string.Equals(m.Id, modId, StringComparison.OrdinalIgnoreCase));
+                int span = (mod != null && !mod.IsPoppedOut) ? Math.Clamp(GetCardSpanForActivePreset(modId, cols), 1, cols) : 1;
+                double cardW = span >= 2 ? Math.Min(canvasW, colW * span + gutter * (span - 1)) : colW;
+
+                card.Width = cardW;
+                Grid.SetColumnSpan(card, span); // Keep Grid.ColumnSpan metadata synced for tests
+                card.Measure(new Size(cardW, double.PositiveInfinity));
+                double measuredH = Math.Max(68.0, card.DesiredSize.Height);
+
+                if (preset.CardCanvasPositions.TryGetValue(key, out var saved) && saved != null)
+                {
+                    double clampedX = SnapToGrid(Math.Clamp(saved.X, 0, Math.Max(0, canvasW - cardW)));
+                    double clampedY = SnapToGrid(Math.Max(0, saved.Y));
+                    Canvas.SetLeft(card, clampedX);
+                    Canvas.SetTop(card, clampedY);
+                    Panel.SetZIndex(card, 2);
+
+                    int startCol = Math.Clamp((int)Math.Round(clampedX / (colW + gutter)), 0, cols - 1);
+                    int endCol = Math.Clamp((int)Math.Floor((clampedX + cardW - 1) / (colW + gutter)), startCol, cols - 1);
+                    double bottom = SnapToGrid(clampedY + measuredH + gutter);
+                    for (int c = startCol; c <= endCol; c++)
+                        colBottomY[c] = Math.Max(colBottomY[c], bottom);
+                }
+            }
+
+            // Place any unpositioned cards using tight zero-gap masonry packing onto the 8 px grid
+            foreach (string modId in _allDockedVisibleOrder)
+            {
+                if (!_allDockedCardMap.TryGetValue(modId, out var card)) continue;
+                string key = modId.ToLowerInvariant();
+                if (preset.CardCanvasPositions.ContainsKey(key)) continue;
+
+                var mod = _modules.FirstOrDefault(m => string.Equals(m.Id, modId, StringComparison.OrdinalIgnoreCase));
+                int span = (mod != null && !mod.IsPoppedOut) ? Math.Clamp(GetCardSpanForActivePreset(modId, cols), 1, cols) : 1;
+                double cardW = span >= 2 ? Math.Min(canvasW, colW * span + gutter * (span - 1)) : colW;
+
+                card.Measure(new Size(cardW, double.PositiveInfinity));
+                double measuredH = Math.Max(68.0, card.DesiredSize.Height);
+
+                double x, y;
+                if (span >= 2)
+                {
+                    x = 0;
+                    y = SnapToGrid(colBottomY.Max());
+                    double nextBottom = SnapToGrid(y + measuredH + gutter);
+                    for (int c = 0; c < cols; c++) colBottomY[c] = nextBottom;
+                }
+                else
+                {
+                    int bestCol = 0;
+                    for (int c = 1; c < cols; c++)
+                    {
+                        if (colBottomY[c] < colBottomY[bestCol]) bestCol = c;
+                    }
+                    x = SnapToGrid(bestCol * (colW + gutter));
+                    y = SnapToGrid(colBottomY[bestCol]);
+                    colBottomY[bestCol] = SnapToGrid(y + measuredH + gutter);
+                }
+
+                Canvas.SetLeft(card, x);
+                Canvas.SetTop(card, y);
+                Panel.SetZIndex(card, 2);
+                preset.CardCanvasPositions[key] = new CanvasCardPos(x, y, cardW);
+            }
+
+            UpdateAllDockedCanvasHeight();
+        }
+
+        private List<LoadedModuleInstance> GetModulesForActivePreset()
+        {
+            var preset = GetActiveDashboardPreset();
+            bool isAllBuiltIn = string.Equals(preset.Id, "all", StringComparison.OrdinalIgnoreCase);
+
+            var byId = _modules.ToDictionary(m => m.Id, StringComparer.OrdinalIgnoreCase);
+            var ordered = new List<LoadedModuleInstance>();
+            var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            // For built-in "all", respect the user's primary _modules order (synced with side rail),
+            // unless the user reordered cards while in "all" (which keeps both in sync).
+            if (isAllBuiltIn)
+            {
+                foreach (var mod in _modules)
+                {
+                    if (added.Add(mod.Id)) ordered.Add(mod);
+                }
+                return ordered;
+            }
+
+            foreach (string id in preset.ModuleIds)
+            {
+                if (byId.TryGetValue(id, out var mod) && added.Add(mod.Id))
+                    ordered.Add(mod);
+            }
+            return ordered;
+        }
+
+        private Button CreateBoardSegmentButton(string label, bool active, string tooltip)
+        {
+            var btn = new Button
+            {
+                Content = label,
+                Height = 26,
+                Padding = new Thickness(11, 0, 11, 0),
+                FontSize = 11.5,
+                FontWeight = active ? FontWeights.SemiBold : FontWeights.Medium,
+                ToolTip = tooltip,
+                Cursor = Cursors.Hand,
+                Focusable = true,
+                BorderThickness = new Thickness(1)
             };
+            btn.Template = UiHelpers.CreatePillButtonTemplate(7);
+            if (active)
+            {
+                btn.SetResourceReference(Control.BackgroundProperty, "BrushAccentBg");
+                btn.SetResourceReference(Control.ForegroundProperty, "BrushAccent");
+                btn.SetResourceReference(Control.BorderBrushProperty, "BrushAccent");
+            }
+            else
+            {
+                btn.SetResourceReference(Control.BackgroundProperty, "BrushControlBg");
+                btn.SetResourceReference(Control.ForegroundProperty, "BrushTextSecondary");
+                btn.SetResourceReference(Control.BorderBrushProperty, "BrushControlBorder");
+            }
             return btn;
         }
 
-        private Border CreateAllDockedModuleCard(LoadedModuleInstance mod, bool isBento)
+        private UIElement CreateDashboardPresetPill(DashboardPreset preset)
         {
+            bool active = string.Equals(_settings.ActiveDashboardPresetId, preset.Id, StringComparison.OrdinalIgnoreCase);
+            var pill = new Border
+            {
+                CornerRadius = new CornerRadius(8),
+                BorderThickness = new Thickness(1),
+                Height = 28,
+                Margin = new Thickness(0, 0, 6, 5),
+                Cursor = Cursors.Hand
+            };
+            if (active)
+            {
+                pill.SetResourceReference(Border.BackgroundProperty, "BrushAccentBg");
+                pill.SetResourceReference(Border.BorderBrushProperty, "BrushAccent");
+            }
+            else
+            {
+                pill.SetResourceReference(Border.BackgroundProperty, "BrushControlBg");
+                pill.SetResourceReference(Border.BorderBrushProperty, "BrushControlBorder");
+            }
+
+            var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+
+            var mainBtn = new Button
+            {
+                Background = Brushes.Transparent,
+                BorderBrush = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(10, 0, preset.IsBuiltIn ? 11 : 6, 0),
+                Height = 26,
+                Cursor = Cursors.Hand,
+                Focusable = true,
+                ToolTip = $"Apply \"{preset.Name}\" preset ({preset.LayoutMode}, {Math.Round(preset.DrawerWidthDip)} px)"
+            };
+            mainBtn.Template = UiHelpers.CreatePillButtonTemplate(7);
+            var btnContent = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+
+            var dot = new Ellipse
+            {
+                Width = 7.5,
+                Height = 7.5,
+                Margin = new Thickness(0, 0, 6, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            try { dot.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(preset.ColorHex)); }
+            catch { dot.SetResourceReference(Shape.FillProperty, "BrushAccent"); }
+            btnContent.Children.Add(dot);
+
+            var lbl = new TextBlock
+            {
+                Text = preset.Name,
+                FontSize = 12,
+                FontWeight = active ? FontWeights.SemiBold : FontWeights.Medium,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            lbl.SetResourceReference(TextBlock.ForegroundProperty, active ? "BrushAccent" : "BrushTextPrimary");
+            btnContent.Children.Add(lbl);
+            mainBtn.Content = btnContent;
+            string capturedId = preset.Id;
+            mainBtn.Click += (_, _) => ApplyDashboardPreset(capturedId);
+            row.Children.Add(mainBtn);
+
+            if (!preset.IsBuiltIn)
+            {
+                var delBtn = new Button
+                {
+                    Content = "×",
+                    FontSize = 12,
+                    Width = 22,
+                    Height = 24,
+                    Margin = new Thickness(0, 0, 4, 0),
+                    Padding = new Thickness(0),
+                    Background = Brushes.Transparent,
+                    BorderThickness = new Thickness(0),
+                    Cursor = Cursors.Hand,
+                    Focusable = true,
+                    ToolTip = $"Delete \"{preset.Name}\" preset"
+                };
+                delBtn.SetResourceReference(Control.ForegroundProperty, "BrushTextSecondary");
+                delBtn.Template = UiHelpers.CreateRoundedButtonTemplate(5);
+                delBtn.Click += (_, _) => DeleteDashboardPresetWithUndo(capturedId);
+                row.Children.Add(delBtn);
+            }
+
+            pill.Child = row;
+            return pill;
+        }
+
+        private void DeleteDashboardPresetWithUndo(string presetId)
+        {
+            int idx = _settings.DashboardPresets.FindIndex(p =>
+                !p.IsBuiltIn && string.Equals(p.Id, presetId, StringComparison.OrdinalIgnoreCase));
+            if (idx < 0) return;
+
+            var removed = _settings.DashboardPresets[idx].Clone();
+            bool wasActive = string.Equals(_settings.ActiveDashboardPresetId, removed.Id, StringComparison.OrdinalIgnoreCase);
+            _settings.DashboardPresets.RemoveAt(idx);
+            if (wasActive)
+            {
+                _settings.ActiveDashboardPresetId = "all";
+                var allP = GetActiveDashboardPreset();
+                _settings.AllDockedLayoutMode = SettingsManager.NormalizeLayoutMode(allP.LayoutMode);
+            }
+            SaveSettings();
+
+            ExecuteWithZeroRailShift(() =>
+            {
+                if (wasActive)
+                {
+                    var allP = GetActiveDashboardPreset();
+                    _drawerBorder.Width = Math.Clamp(allP.DrawerWidthDip, MinDrawerWidth, GetMaxAllowedDrawerWidthDip(isBoardMode: true));
+                }
+                if (!_settingsOpen && string.Equals(_settings.ActiveRailTab, "all", StringComparison.OrdinalIgnoreCase))
+                    RenderAllDockedView();
+            });
+
+            ShowToast($"Deleted preset \"{removed.Name}\"", "Undo", () =>
+            {
+                if (_settings.DashboardPresets.Any(p => string.Equals(p.Id, removed.Id, StringComparison.OrdinalIgnoreCase)))
+                    return;
+                int insertAt = Math.Clamp(idx, 0, _settings.DashboardPresets.Count);
+                _settings.DashboardPresets.Insert(insertAt, removed);
+                if (wasActive) ApplyDashboardPreset(removed.Id);
+                else
+                {
+                    SaveSettings();
+                    if (!_settingsOpen && string.Equals(_settings.ActiveRailTab, "all", StringComparison.OrdinalIgnoreCase))
+                        RenderAllDockedView();
+                }
+                ShowToast($"Restored preset \"{removed.Name}\"");
+            }, durationMs: 4500);
+        }
+
+        private void OpenSavePresetPopover()
+        {
+            var active = GetActiveDashboardPreset();
+            bool canUpdateInPlace = !active.IsBuiltIn;
+            _presetDraftColor = string.IsNullOrWhiteSpace(active.ColorHex) ? "#FBBF24" : active.ColorHex;
+
+            var root = new StackPanel();
+
+            // Header
+            var hdr = new Grid { Margin = new Thickness(0, 0, 0, 8) };
+            hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var hTitle = new TextBlock
+            {
+                Text = "Save Dashboard Preset",
+                FontSize = 13,
+                FontWeight = FontWeights.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            hTitle.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
+            Grid.SetColumn(hTitle, 0);
+            hdr.Children.Add(hTitle);
+
+            var closeBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateCloseIcon(), "Close (Esc)", 26, 6);
+            closeBtn.Click += (_, _) => ClosePopover();
+            Grid.SetColumn(closeBtn, 1);
+            hdr.Children.Add(closeBtn);
+            root.Children.Add(hdr);
+
+            // Name input
+            var nameLbl = new TextBlock { Text = "PRESET NAME", FontSize = 10, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) };
+            nameLbl.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            root.Children.Add(nameLbl);
+
+            var nameBox = new TextBox
+            {
+                Text = canUpdateInPlace ? active.Name : string.Empty,
+                Height = 30,
+                Padding = new Thickness(8, 5, 8, 5),
+                FontSize = 12,
+                Margin = new Thickness(0, 0, 0, 8),
+                BorderThickness = new Thickness(1)
+            };
+            nameBox.SetResourceReference(Control.BackgroundProperty, "BrushControlBg");
+            nameBox.SetResourceReference(Control.ForegroundProperty, "BrushTextPrimary");
+            nameBox.SetResourceReference(Control.BorderBrushProperty, "BrushControlBorder");
+            nameBox.SetResourceReference(TextBoxBase.CaretBrushProperty, "BrushTextPrimary");
+            root.Children.Add(nameBox);
+
+            // 8-color dot swatch picker
+            var colorLbl = new TextBlock { Text = "COLOR TAG", FontSize = 10, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) };
+            colorLbl.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            root.Children.Add(colorLbl);
+
+            var swatchPanel = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
+            var swatchBorders = new List<(string Hex, Border Bd)>();
+            foreach (string hex in PresetColorSwatches)
+            {
+                string capturedHex = hex;
+                var outer = new Border
+                {
+                    Width = 22,
+                    Height = 22,
+                    CornerRadius = new CornerRadius(11),
+                    Margin = new Thickness(0, 0, 6, 0),
+                    Padding = new Thickness(2),
+                    BorderThickness = new Thickness(2),
+                    Cursor = Cursors.Hand
+                };
+                var inner = new Ellipse { Width = 14, Height = 14 };
+                try { inner.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)); } catch { }
+                outer.Child = inner;
+                outer.MouseLeftButtonUp += (_, _) =>
+                {
+                    _presetDraftColor = capturedHex;
+                    foreach (var sw in swatchBorders)
+                    {
+                        if (string.Equals(sw.Hex, _presetDraftColor, StringComparison.OrdinalIgnoreCase))
+                            sw.Bd.SetResourceReference(Border.BorderBrushProperty, "BrushTextPrimary");
+                        else
+                            sw.Bd.BorderBrush = Brushes.Transparent;
+                    }
+                };
+                if (string.Equals(hex, _presetDraftColor, StringComparison.OrdinalIgnoreCase))
+                    outer.SetResourceReference(Border.BorderBrushProperty, "BrushTextPrimary");
+                else
+                    outer.BorderBrush = Brushes.Transparent;
+                swatchBorders.Add((hex, outer));
+                swatchPanel.Children.Add(outer);
+            }
+            root.Children.Add(swatchPanel);
+
+            // Included modules checklist
+            var modLbl = new TextBlock { Text = "INCLUDED WIDGETS", FontSize = 10, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) };
+            modLbl.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            root.Children.Add(modLbl);
+
+            var currentSet = new HashSet<string>(GetModulesForActivePreset().Select(m => m.Id), StringComparer.OrdinalIgnoreCase);
+            var checks = new List<(string Id, CheckBox Cb)>();
+            var checksWrap = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+            foreach (var mod in _modules)
+            {
+                var cb = new CheckBox
+                {
+                    Content = mod.DisplayName,
+                    IsChecked = currentSet.Count == 0 || currentSet.Contains(mod.Id),
+                    Margin = new Thickness(0, 0, 12, 5),
+                    FontSize = 11.5
+                };
+                cb.SetResourceReference(Control.ForegroundProperty, "BrushTextPrimary");
+                checks.Add((mod.Id, cb));
+                checksWrap.Children.Add(cb);
+            }
+            root.Children.Add(checksWrap);
+
+            // Snapshot summary
+            string modeLabel = SettingsManager.NormalizeLayoutMode(active.LayoutMode) switch
+            {
+                "Stack1Col" => "1-Col",
+                "Bento2Col" => "2-Col Bento",
+                "Board3Col" => "3-Col Board",
+                _ => "Auto"
+            };
+            var summaryTb = new TextBlock
+            {
+                Text = $"Captures {modeLabel} · {Math.Round(_drawerBorder.Width)} px · current card order, spans & Compact/Full states.",
+                FontSize = 10.5,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 10)
+            };
+            summaryTb.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            root.Children.Add(summaryTb);
+
+            // Action row
+            var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            var cancelBtn = UiHelpers.CreateFluentPillButton("Cancel", false, 26, 11);
+            cancelBtn.Margin = new Thickness(0, 0, 6, 0);
+            cancelBtn.Click += (_, _) => ClosePopover();
+            actions.Children.Add(cancelBtn);
+
+            void CommitSave(bool updateExisting)
+            {
+                string rawName = (nameBox.Text ?? string.Empty).Trim();
+                if (string.IsNullOrEmpty(rawName))
+                {
+                    rawName = $"Preset {_settings.DashboardPresets.Count + 1}";
+                }
+                var selectedIds = checks.Where(c => c.Cb.IsChecked == true).Select(c => c.Id.ToLowerInvariant()).ToList();
+                if (selectedIds.Count == 0)
+                {
+                    ShowToast("Select at least one module for the preset");
+                    return;
+                }
+
+                // Preserve visible drag order first, then any newly checked modules
+                var orderedIds = _allDockedVisibleOrder
+                    .Where(id => selectedIds.Contains(id, StringComparer.OrdinalIgnoreCase))
+                    .Select(id => id.ToLowerInvariant())
+                    .ToList();
+                foreach (var id in selectedIds)
+                {
+                    if (!orderedIds.Contains(id, StringComparer.OrdinalIgnoreCase))
+                        orderedIds.Add(id);
+                }
+
+                var spansCopy = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                foreach (var kv in active.CardSpans)
+                {
+                    if (orderedIds.Contains(kv.Key, StringComparer.OrdinalIgnoreCase))
+                        spansCopy[kv.Key.ToLowerInvariant()] = Math.Clamp(kv.Value, 1, 2);
+                }
+                var canvasPosCopy = new Dictionary<string, CanvasCardPos>(StringComparer.OrdinalIgnoreCase);
+                foreach (var kv in active.CardCanvasPositions)
+                {
+                    if (orderedIds.Contains(kv.Key, StringComparer.OrdinalIgnoreCase) && kv.Value != null)
+                        canvasPosCopy[kv.Key.ToLowerInvariant()] = kv.Value.Clone();
+                }
+                var fullCopy = active.FullModuleIds
+                    .Where(id => orderedIds.Contains(id, StringComparer.OrdinalIgnoreCase))
+                    .Select(id => id.ToLowerInvariant())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                if (updateExisting && !active.IsBuiltIn)
+                {
+                    active.Name = rawName;
+                    active.ColorHex = _presetDraftColor;
+                    active.LayoutMode = SettingsManager.NormalizeLayoutMode(_settings.AllDockedLayoutMode);
+                    active.DrawerWidthDip = Math.Round(_drawerBorder.Width);
+                    active.ModuleIds = orderedIds;
+                    active.CardSpans = spansCopy;
+                    active.CardCanvasPositions = canvasPosCopy;
+                    active.FullModuleIds = fullCopy;
+                    SaveSettings();
+                    ClosePopover();
+                    RenderAllDockedView();
+                    ShowToast($"Updated preset \"{active.Name}\"");
+                }
+                else
+                {
+                    string slug = new string(rawName.ToLowerInvariant().Select(ch => char.IsLetterOrDigit(ch) ? ch : '-').ToArray()).Trim('-');
+                    if (string.IsNullOrEmpty(slug)) slug = "preset";
+                    string uniqueId = slug;
+                    int suffix = 2;
+                    while (_settings.DashboardPresets.Any(p => string.Equals(p.Id, uniqueId, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        uniqueId = $"{slug}-{suffix++}";
+                    }
+                    var created = new DashboardPreset
+                    {
+                        Id = uniqueId,
+                        Name = rawName,
+                        ColorHex = _presetDraftColor,
+                        IsBuiltIn = false,
+                        LayoutMode = SettingsManager.NormalizeLayoutMode(_settings.AllDockedLayoutMode),
+                        DrawerWidthDip = Math.Round(_drawerBorder.Width),
+                        ModuleIds = orderedIds,
+                        CardSpans = spansCopy,
+                        CardCanvasPositions = canvasPosCopy,
+                        FullModuleIds = fullCopy
+                    };
+                    _settings.DashboardPresets.Add(created);
+                    _settings.ActiveDashboardPresetId = created.Id;
+                    SaveSettings();
+                    ClosePopover();
+                    RenderAllDockedView();
+                    ShowToast($"Saved preset \"{created.Name}\"");
+                }
+            }
+
+            if (canUpdateInPlace)
+            {
+                var updateBtn = UiHelpers.CreateFluentPillButton("Save Changes", false, 26, 11);
+                updateBtn.Margin = new Thickness(0, 0, 6, 0);
+                updateBtn.Click += (_, _) => CommitSave(updateExisting: true);
+                actions.Children.Add(updateBtn);
+            }
+
+            var saveBtn = UiHelpers.CreateFluentPillButton(canUpdateInPlace ? "Save as New" : "Save Preset", true, 26, 11);
+            saveBtn.Click += (_, _) => CommitSave(updateExisting: false);
+            actions.Children.Add(saveBtn);
+
+            root.Children.Add(actions);
+
+            _catalogPopoverOpen = false;
+            _drawerPopoverCard.Child = root;
+            _drawerScrim.Visibility = Visibility.Visible;
+            Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+            {
+                nameBox.Focus();
+                nameBox.SelectAll();
+            }));
+        }
+
+        private Border CreateAllDockedModuleCard(LoadedModuleInstance mod, int cols)
+        {
+            bool isMultiCol = cols > 1;
+            int span = GetCardSpanForActivePreset(mod.Id, cols);
+            bool isFull = IsModuleFullInActivePreset(mod.Id);
+
             var card = new Border
             {
                 CornerRadius = new CornerRadius(10),
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(10),
                 VerticalAlignment = VerticalAlignment.Top,
-                Margin = isBento ? new Thickness(4) : new Thickness(0, 0, 0, 8)
+                Margin = isMultiCol ? new Thickness(4) : new Thickness(0, 0, 0, 8),
+                Tag = mod.Id
             };
             card.SetResourceReference(Border.BackgroundProperty, "BrushSectionBg");
             card.SetResourceReference(Border.BorderBrushProperty, "BrushSectionBorder");
 
             var sp = new StackPanel();
 
-            // Compact card header
-            var hdr = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+            // Draggable Card Header (free 2D live swap-as-you-drag + Alt+Arrow keyboard accessibility, zero ↑/↓ clutter)
+            var hdr = new Grid
+            {
+                Margin = new Thickness(0, 0, 0, 6),
+                Background = Brushes.Transparent,
+                Cursor = Cursors.SizeAll,
+                Focusable = true,
+                Tag = mod.Id
+            };
             hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
             var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+
+            var grip = new TextBlock
+            {
+                Text = "⋮⋮",
+                FontSize = 11,
+                Margin = new Thickness(0, 0, 5, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Opacity = 0.55,
+                ToolTip = "Drag card to rearrange (or Alt+Arrow keys)"
+            };
+            grip.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            left.Children.Add(grip);
+
             var icon = UiHelpers.CreateModuleIconVisual(mod, 16);
             if (icon is FrameworkElement fe) fe.Margin = new Thickness(0, 0, 6, 0);
             left.Children.Add(icon);
@@ -1908,10 +2843,18 @@ namespace SnapDeck
                 FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
                 VerticalAlignment = VerticalAlignment.Center,
-                Cursor = Cursors.Hand
+                Cursor = Cursors.Hand,
+                ToolTip = $"Open {mod.DisplayName} single view"
             };
             nameTb.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
-            nameTb.MouseLeftButtonUp += (_, _) => ShowAndOpenTab(mod.Id);
+            nameTb.MouseLeftButtonUp += (_, ev) =>
+            {
+                if (!_cardDragMoved)
+                {
+                    ev.Handled = true;
+                    ShowAndOpenTab(mod.Id);
+                }
+            };
             left.Children.Add(nameTb);
 
             var (cardPill, cardPillText) = CreateLivePillBadge(mod);
@@ -1922,24 +2865,25 @@ namespace SnapDeck
             hdr.Children.Add(left);
 
             var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            int modIdx = _modules.IndexOf(mod);
-            if (_modules.Count > 1 && modIdx >= 0)
-            {
-                var upBtn = UiHelpers.CreateFluentPillButton("↑", false, 20, 10);
-                upBtn.Padding = new Thickness(5, 0, 5, 0);
-                upBtn.Margin = new Thickness(0, 0, 2, 0);
-                upBtn.ToolTip = "Move app up";
-                upBtn.IsEnabled = modIdx > 0;
-                upBtn.Click += (_, _) => MoveModuleOrder(mod, -1);
-                right.Children.Add(upBtn);
 
-                var dnBtn = UiHelpers.CreateFluentPillButton("↓", false, 20, 10);
-                dnBtn.Padding = new Thickness(5, 0, 5, 0);
-                dnBtn.Margin = new Thickness(0, 0, 4, 0);
-                dnBtn.ToolTip = "Move app down";
-                dnBtn.IsEnabled = modIdx < _modules.Count - 1;
-                dnBtn.Click += (_, _) => MoveModuleOrder(mod, +1);
-                right.Children.Add(dnBtn);
+            if (!mod.IsPoppedOut && mod.LoadStatus == ModuleLoadStatus.Loaded)
+            {
+                if (isMultiCol)
+                {
+                    var spanBtn = CreateCardHeaderToggleButton("↔", span >= 2,
+                        span >= 2 ? "Reset to 1× column width" : "Span 2 columns");
+                    spanBtn.Margin = new Thickness(0, 0, 3, 0);
+                    string capId = mod.Id;
+                    spanBtn.Click += (_, _) => ToggleCardSpan(capId);
+                    right.Children.Add(spanBtn);
+                }
+
+                var densityBtn = CreateCardHeaderToggleButton(isFull ? "⤡" : "⤢", isFull,
+                    isFull ? "Switch to Compact view (double-click header)" : "Expand to Full view (double-click header)");
+                densityBtn.Margin = new Thickness(0, 0, 3, 0);
+                string capCompactId = mod.Id;
+                densityBtn.Click += (_, _) => ToggleCardCompactMode(capCompactId);
+                right.Children.Add(densityBtn);
             }
 
             if (mod.IsPoppedOut)
@@ -1955,12 +2899,57 @@ namespace SnapDeck
             }
             else if (mod.LoadStatus == ModuleLoadStatus.Loaded)
             {
-                var popBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreatePopoutIcon(12), "Pop out to floating window", 24, 6);
+                var popBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreatePopoutIcon(13), "Pop out to floating window", 26, 6);
                 popBtn.Click += (_, _) => PopOutModule(mod);
                 right.Children.Add(popBtn);
             }
+
             Grid.SetColumn(right, 1);
             hdr.Children.Add(right);
+
+            // Wire free 2D drag-and-drop & double-click Compact/Full & Alt+Arrow keyboard reordering
+            string dragModId = mod.Id;
+            hdr.PreviewMouseLeftButtonDown += (s, ev) => OnCardHeaderMouseDown(dragModId, hdr, ev);
+            hdr.PreviewMouseMove += (s, ev) => OnCardHeaderMouseMove(hdr, ev);
+            hdr.PreviewMouseLeftButtonUp += (s, ev) => OnCardHeaderMouseUp(hdr, ev);
+            hdr.LostMouseCapture += (s, ev) => FinishCardDrag(commit: true);
+            hdr.PreviewKeyDown += (s, ev) =>
+            {
+                if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0)
+                {
+                    if (_allDockedRenderedCols > 1 && _allDockedCanvas != null)
+                    {
+                        var (dx, dy) = ev.Key switch
+                        {
+                            Key.Left => (-CanvasSnapUnitDip * 2, 0.0),
+                            Key.Right => (CanvasSnapUnitDip * 2, 0.0),
+                            Key.Up => (0.0, -CanvasSnapUnitDip * 2),
+                            Key.Down => (0.0, CanvasSnapUnitDip * 2),
+                            _ => (0.0, 0.0)
+                        };
+                        if (dx != 0 || dy != 0)
+                        {
+                            NudgeCardOnCanvas(dragModId, dx, dy);
+                            ev.Handled = true;
+                        }
+                    }
+                    else
+                    {
+                        int delta = ev.Key switch
+                        {
+                            Key.Left or Key.Up => -1,
+                            Key.Right or Key.Down => +1,
+                            _ => 0
+                        };
+                        if (delta != 0)
+                        {
+                            MoveCardInActivePreset(dragModId, delta);
+                            ev.Handled = true;
+                        }
+                    }
+                }
+            };
+
             sp.Children.Add(hdr);
 
             if (mod.LoadStatus != ModuleLoadStatus.Loaded)
@@ -1977,12 +2966,294 @@ namespace SnapDeck
             }
             else if (mod.MainView != null)
             {
+                try { mod.Module?.SetCompactMode(!isFull); } catch { }
                 UiHelpers.DetachFromParent(mod.MainView);
                 sp.Children.Add(mod.MainView);
             }
 
             card.Child = sp;
             return card;
+        }
+
+        private Button CreateCardHeaderToggleButton(string glyph, bool active, string tooltip)
+        {
+            var btn = new Button
+            {
+                Content = glyph,
+                Width = 26,
+                Height = 26,
+                Padding = new Thickness(0),
+                FontSize = 12.5,
+                FontWeight = FontWeights.SemiBold,
+                ToolTip = tooltip,
+                Cursor = Cursors.Hand,
+                Focusable = true,
+                BorderThickness = new Thickness(1)
+            };
+            btn.Template = UiHelpers.CreatePillButtonTemplate(6);
+            if (active)
+            {
+                btn.SetResourceReference(Control.BackgroundProperty, "BrushAccentBg");
+                btn.SetResourceReference(Control.ForegroundProperty, "BrushAccent");
+                btn.SetResourceReference(Control.BorderBrushProperty, "BrushAccent");
+            }
+            else
+            {
+                btn.Background = Brushes.Transparent;
+                btn.BorderBrush = Brushes.Transparent;
+                btn.SetResourceReference(Control.ForegroundProperty, "BrushTextSecondary");
+            }
+            return btn;
+        }
+
+        private void OnCardHeaderMouseDown(string modId, FrameworkElement hdr, MouseButtonEventArgs e)
+        {
+            if (IsInteractiveDragExclusion(e.OriginalSource as DependencyObject, hdr)) return;
+            if (e.ClickCount == 2)
+            {
+                // Double-clicking the card header toggles Compact / Full mode in place
+                ToggleCardCompactMode(modId);
+                e.Handled = true;
+                return;
+            }
+            IInputElement? surface = _allDockedCanvas ?? (IInputElement?)_allDockedBoardGrid;
+            if (surface == null || (_allDockedRenderedCols <= 1 && _allDockedVisibleOrder.Count <= 1)) return;
+
+            _cardDragModId = modId;
+            _cardDragHeader = hdr;
+            _cardDragStartPt = e.GetPosition(surface);
+            _cardDragActive = false;
+            _cardDragMoved = false;
+
+            if (_allDockedCanvas != null && _allDockedCardMap.TryGetValue(modId, out var card))
+            {
+                double left = Canvas.GetLeft(card);
+                double top = Canvas.GetTop(card);
+                _cardDragOriginLeft = double.IsNaN(left) ? 0 : left;
+                _cardDragOriginTop = double.IsNaN(top) ? 0 : top;
+            }
+        }
+
+        private void OnCardHeaderMouseMove(FrameworkElement hdr, MouseEventArgs e)
+        {
+            if (_cardDragModId == null || !ReferenceEquals(_cardDragHeader, hdr)) return;
+            IInputElement? surface = _allDockedCanvas ?? (IInputElement?)_allDockedBoardGrid;
+            if (surface == null) return;
+            if (e.LeftButton != MouseButtonState.Pressed)
+            {
+                FinishCardDrag(commit: true);
+                return;
+            }
+
+            Point pt = e.GetPosition(surface);
+            if (!_cardDragActive)
+            {
+                if (Math.Abs(pt.X - _cardDragStartPt.X) < 4.0 && Math.Abs(pt.Y - _cardDragStartPt.Y) < 4.0)
+                    return;
+
+                _cardDragActive = true;
+                hdr.CaptureMouse();
+                if (_allDockedCardMap.TryGetValue(_cardDragModId, out var dragCard))
+                {
+                    dragCard.SetResourceReference(Border.BorderBrushProperty, "BrushAccent");
+                    dragCard.BorderThickness = new Thickness(1.8);
+                    Panel.SetZIndex(dragCard, 50);
+                }
+                if (_allDockedCanvas != null)
+                {
+                    _allDockedCanvas.Background = CreateCanvasSnapDotGridBrush();
+                }
+            }
+
+            // Free 8 px Snap-Grid Canvas mode (2-Col / 3-Col): smooth direct 2D dragging anywhere on the canvas!
+            if (_allDockedCanvas != null && _allDockedCardMap.TryGetValue(_cardDragModId, out var activeCard))
+            {
+                double cardW = activeCard.ActualWidth > 10 ? activeCard.ActualWidth : activeCard.Width;
+                double maxX = Math.Max(0, _allDockedCanvas.Width - cardW);
+                double rawX = _cardDragOriginLeft + (pt.X - _cardDragStartPt.X);
+                double rawY = _cardDragOriginTop + (pt.Y - _cardDragStartPt.Y);
+
+                double snappedX = SnapToGrid(Math.Clamp(rawX, 0, maxX));
+                double snappedY = SnapToGrid(Math.Max(0, rawY));
+
+                Canvas.SetLeft(activeCard, snappedX);
+                Canvas.SetTop(activeCard, snappedY);
+                _cardDragMoved = true;
+
+                // Grow canvas dynamically while dragging down so user can freely leave extra vertical space
+                double neededH = snappedY + Math.Max(80, activeCard.ActualHeight) + 64;
+                if (neededH > _allDockedCanvas.Height)
+                    _allDockedCanvas.Height = Math.Ceiling(neededH);
+                return;
+            }
+
+            // 1-Col Stack mode: live vertical swap
+            if (_allDockedBoardGrid == null) return;
+            int draggedIdx = _allDockedVisibleOrder.FindIndex(id => string.Equals(id, _cardDragModId, StringComparison.OrdinalIgnoreCase));
+            if (draggedIdx < 0) return;
+
+            for (int i = 0; i < _allDockedVisibleOrder.Count; i++)
+            {
+                if (i == draggedIdx) continue;
+                string otherId = _allDockedVisibleOrder[i];
+                if (!_allDockedCardMap.TryGetValue(otherId, out var otherCard)) continue;
+                if (otherCard.ActualWidth < 10 || otherCard.ActualHeight < 10) continue;
+
+                Point topLeft = otherCard.TranslatePoint(new Point(0, 0), _allDockedBoardGrid);
+                var rect = new Rect(topLeft, new Size(otherCard.ActualWidth, otherCard.ActualHeight));
+                if (rect.Contains(pt))
+                {
+                    string movedId = _allDockedVisibleOrder[draggedIdx];
+                    _allDockedVisibleOrder.RemoveAt(draggedIdx);
+                    _allDockedVisibleOrder.Insert(i, movedId);
+                    _cardDragMoved = true;
+
+                    SyncOrderAfterCardMove();
+                    PackAllDockedCardsInPlace();
+                    _allDockedBoardGrid.UpdateLayout();
+                    break;
+                }
+            }
+        }
+
+        private void OnCardHeaderMouseUp(FrameworkElement hdr, MouseButtonEventArgs e)
+        {
+            if (!ReferenceEquals(_cardDragHeader, hdr)) return;
+            bool wasDragging = _cardDragActive;
+            FinishCardDrag(commit: true);
+            if (wasDragging) e.Handled = true;
+        }
+
+        private void CancelCardDrag() => FinishCardDrag(commit: false);
+
+        private void FinishCardDrag(bool commit)
+        {
+            bool wasActive = _cardDragActive;
+            bool didMove = _cardDragMoved;
+            string? draggedId = _cardDragModId;
+            var hdr = _cardDragHeader;
+
+            _cardDragModId = null;
+            _cardDragHeader = null;
+            _cardDragActive = false;
+            _cardDragMoved = false;
+
+            if (wasActive && hdr != null && hdr.IsMouseCaptured)
+            {
+                hdr.ReleaseMouseCapture();
+            }
+            if (draggedId != null && _allDockedCardMap.TryGetValue(draggedId, out var card))
+            {
+                card.SetResourceReference(Border.BorderBrushProperty, "BrushSectionBorder");
+                card.BorderThickness = new Thickness(1);
+                Panel.SetZIndex(card, 2);
+
+                if (wasActive && _allDockedCanvas != null)
+                {
+                    if (commit && didMove)
+                    {
+                        double x = SnapToGrid(Math.Max(0, Canvas.GetLeft(card)));
+                        double y = SnapToGrid(Math.Max(0, Canvas.GetTop(card)));
+                        SetCardCanvasPosition(draggedId, x, y, card.Width);
+                    }
+                    else
+                    {
+                        Canvas.SetLeft(card, _cardDragOriginLeft);
+                        Canvas.SetTop(card, _cardDragOriginTop);
+                    }
+                }
+            }
+
+            if (_allDockedCanvas != null)
+            {
+                _allDockedCanvas.Background = Brushes.Transparent;
+                UpdateAllDockedCanvasHeight();
+            }
+
+            if (commit && didMove)
+            {
+                SaveSettings();
+                RebuildRailModuleButtons();
+            }
+        }
+
+        private void SetCardCanvasPosition(string modId, double x, double y, double? width = null)
+        {
+            var preset = GetActiveDashboardPreset();
+            string key = modId.ToLowerInvariant();
+            double snappedX = SnapToGrid(Math.Max(0, x));
+            double snappedY = SnapToGrid(Math.Max(0, y));
+            preset.CardCanvasPositions[key] = new CanvasCardPos(snappedX, snappedY, width);
+
+            if (_allDockedCardMap.TryGetValue(modId, out var card))
+            {
+                Canvas.SetLeft(card, snappedX);
+                Canvas.SetTop(card, snappedY);
+                UpdateAllDockedCanvasHeight();
+            }
+
+            // Keep logical reading order sorted top-to-bottom, left-to-right
+            _allDockedVisibleOrder.Sort((a, b) =>
+            {
+                var pa = preset.CardCanvasPositions.TryGetValue(a.ToLowerInvariant(), out var ga) ? ga : new CanvasCardPos(9999, 9999);
+                var pb = preset.CardCanvasPositions.TryGetValue(b.ToLowerInvariant(), out var gb) ? gb : new CanvasCardPos(9999, 9999);
+                int cmpY = Math.Round(pa.Y / 24.0).CompareTo(Math.Round(pb.Y / 24.0));
+                return cmpY != 0 ? cmpY : pa.X.CompareTo(pb.X);
+            });
+            SyncOrderAfterCardMove();
+        }
+
+        private void NudgeCardOnCanvas(string modId, double dx, double dy)
+        {
+            if (_allDockedCanvas == null || !_allDockedCardMap.TryGetValue(modId, out var card)) return;
+            double curX = Canvas.GetLeft(card);
+            double curY = Canvas.GetTop(card);
+            if (double.IsNaN(curX)) curX = 0;
+            if (double.IsNaN(curY)) curY = 0;
+            double cardW = card.ActualWidth > 10 ? card.ActualWidth : card.Width;
+            double nextX = SnapToGrid(Math.Clamp(curX + dx, 0, Math.Max(0, _allDockedCanvas.Width - cardW)));
+            double nextY = SnapToGrid(Math.Max(0, curY + dy));
+            SetCardCanvasPosition(modId, nextX, nextY, card.Width);
+            SaveSettings();
+        }
+
+        private void SyncOrderAfterCardMove()
+        {
+            var preset = GetActiveDashboardPreset();
+            if (string.Equals(preset.Id, "all", StringComparison.OrdinalIgnoreCase))
+            {
+                // Keep side rail and global module order synchronized when dragging inside All
+                var byId = _modules.ToDictionary(m => m.Id, StringComparer.OrdinalIgnoreCase);
+                var reordered = new List<LoadedModuleInstance>();
+                var added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (string id in _allDockedVisibleOrder)
+                {
+                    if (byId.TryGetValue(id, out var m) && added.Add(m.Id)) reordered.Add(m);
+                }
+                foreach (var m in _modules)
+                {
+                    if (added.Add(m.Id)) reordered.Add(m);
+                }
+                _modules.Clear();
+                _modules.AddRange(reordered);
+                SyncModuleOrderToSettings();
+            }
+            preset.ModuleIds = _allDockedVisibleOrder.Select(id => id.ToLowerInvariant()).ToList();
+        }
+
+        private void MoveCardInActivePreset(string modId, int delta)
+        {
+            int idx = _allDockedVisibleOrder.FindIndex(id => string.Equals(id, modId, StringComparison.OrdinalIgnoreCase));
+            int target = idx + delta;
+            if (idx < 0 || target < 0 || target >= _allDockedVisibleOrder.Count) return;
+
+            string moved = _allDockedVisibleOrder[idx];
+            _allDockedVisibleOrder.RemoveAt(idx);
+            _allDockedVisibleOrder.Insert(target, moved);
+            SyncOrderAfterCardMove();
+            SaveSettings();
+            RebuildRailModuleButtons();
+            RenderAllDockedView();
         }
 
         private Border CreateEmptyOnboardingCard()
@@ -2361,6 +3632,27 @@ namespace SnapDeck
                 SaveSettings();
             }));
 
+            behStack.Children.Add(CreateSwitchRow("Global Hotkeys (Ctrl+Alt+D + Modules)", _settings.HotkeysEnabled, v =>
+            {
+                _settings.HotkeysEnabled = v;
+                SaveSettings();
+                RefreshHotkeys(showConflictToast: true);
+                if (_settingsOpen) RenderDeckSettingsView();
+            }));
+
+            if (_hotkeyConflicts.Count > 0 && _settings.HotkeysEnabled)
+            {
+                var confTb = new TextBlock
+                {
+                    Text = $"Conflict: {string.Join(", ", _hotkeyConflicts)} already in use",
+                    FontSize = 10.5,
+                    Margin = new Thickness(0, 0, 0, 4),
+                    TextWrapping = TextWrapping.Wrap
+                };
+                confTb.SetResourceReference(TextBlock.ForegroundProperty, "BrushWarning");
+                behStack.Children.Add(confTb);
+            }
+
             behSec.Child = behStack;
             sp.Children.Add(behSec);
 
@@ -2408,57 +3700,133 @@ namespace SnapDeck
             secCard.Child = secStack;
             sp.Children.Add(secCard);
 
-            // Section 4: Appearance & Hotkeys
-            sp.Children.Add(CreateSettingsSectionHeader("Appearance & Hotkeys"));
-            var appCard = CreateSettingsCard();
-            var appStack = new StackPanel();
+            // Section 4: UI SIZE (THIS MONITOR) — Dedicated full-width card matching all sibling apps (Spec §4 v1.7)
+            var uiSizeCard = CreateSettingsCard();
+            uiSizeCard.Margin = new Thickness(0, 10, 0, 8);
+            var uiSizeStack = new StackPanel();
 
-            appStack.Children.Add(CreateSwitchRow("Global Hotkeys (Ctrl+Alt+D + Modules)", _settings.HotkeysEnabled, v =>
-            {
-                _settings.HotkeysEnabled = v;
-                SaveSettings();
-                RefreshHotkeys(showConflictToast: true);
-                if (_settingsOpen) RenderDeckSettingsView();
-            }));
+            string monFriendly = FormatFriendlyMonitorName(UiHelpers.GetMonitorKey(this));
+            var uiSizeHdr = new Grid { Margin = new Thickness(0, 0, 0, 7) };
+            uiSizeHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            uiSizeHdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            if (_hotkeyConflicts.Count > 0 && _settings.HotkeysEnabled)
+            var uiSizeTitle = new TextBlock
             {
-                var confTb = new TextBlock
-                {
-                    Text = $"Conflict: {string.Join(", ", _hotkeyConflicts)} already in use",
-                    FontSize = 10.5,
-                    Margin = new Thickness(0, 0, 0, 4),
-                    TextWrapping = TextWrapping.Wrap
-                };
-                confTb.SetResourceReference(TextBlock.ForegroundProperty, "BrushWarning");
-                appStack.Children.Add(confTb);
+                Text = "UI SIZE (THIS MONITOR)",
+                FontSize = 10.5,
+                FontWeight = FontWeights.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            uiSizeTitle.SetResourceReference(TextBlock.ForegroundProperty, "BrushAccent");
+            Grid.SetColumn(uiSizeTitle, 0);
+            uiSizeHdr.Children.Add(uiSizeTitle);
+
+            var uiSizeMonLbl = new TextBlock
+            {
+                Text = monFriendly,
+                FontSize = 10.5,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            uiSizeMonLbl.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            Grid.SetColumn(uiSizeMonLbl, 1);
+            uiSizeHdr.Children.Add(uiSizeMonLbl);
+            uiSizeStack.Children.Add(uiSizeHdr);
+
+            // Full-width 44 | * | 44 stepper row
+            int curPct = (int)Math.Round(_uiScale * 100);
+            var stepperGrid = new Grid { Margin = new Thickness(0, 0, 0, 7) };
+            stepperGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
+            stepperGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            stepperGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
+
+            var minusBtn = UiHelpers.CreateFluentPillButton("−", false, 28, 14);
+            minusBtn.Padding = new Thickness(0);
+            minusBtn.ToolTip = "Decrease UI size (Ctrl -)";
+            Grid.SetColumn(minusBtn, 0);
+            stepperGrid.Children.Add(minusBtn);
+
+            var pctTb = new TextBlock
+            {
+                Text = $"{curPct}%",
+                FontSize = 13,
+                FontWeight = FontWeights.SemiBold,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            System.Windows.Documents.Typography.SetNumeralAlignment(pctTb, FontNumeralAlignment.Tabular);
+            pctTb.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
+            Grid.SetColumn(pctTb, 1);
+            stepperGrid.Children.Add(pctTb);
+
+            var plusBtn = UiHelpers.CreateFluentPillButton("+", false, 28, 14);
+            plusBtn.Padding = new Thickness(0);
+            plusBtn.ToolTip = "Increase UI size (Ctrl +)";
+            Grid.SetColumn(plusBtn, 2);
+            stepperGrid.Children.Add(plusBtn);
+
+            minusBtn.Click += (_, _) => AdjustMonitorScale(-5, pctTb);
+            plusBtn.Click += (_, _) => AdjustMonitorScale(+5, pctTb);
+            uiSizeStack.Children.Add(stepperGrid);
+
+            // Equal-width 3-column presets
+            var scalePresetsGrid = new UniformGrid { Columns = 3 };
+            var scalePresets = new[] { (100, "100% Normal"), (125, "125% Touch"), (145, "145% Large") };
+            for (int i = 0; i < scalePresets.Length; i++)
+            {
+                var (pctVal, lbl) = scalePresets[i];
+                bool active = curPct == pctVal;
+                var pBtn = CreateSuiteEqualSegmentButton(lbl, active, 26, 10.5);
+                pBtn.Margin = i == 0 ? new Thickness(0, 0, 3, 0) : (i == 2 ? new Thickness(3, 0, 0, 0) : new Thickness(3, 0, 3, 0));
+                int capturedPct = pctVal;
+                pBtn.Click += (_, _) => SetMonitorScalePercent(capturedPct);
+                scalePresetsGrid.Children.Add(pBtn);
             }
+            uiSizeStack.Children.Add(scalePresetsGrid);
+            uiSizeCard.Child = uiSizeStack;
+            sp.Children.Add(uiSizeCard);
 
-            // Appearance header with live Windows Dark/Light tag (Spec §4 / SD-12)
-            var appLabelRow = new Grid { Margin = new Thickness(0, 5, 0, 3) };
+            // Section 5: APPEARANCE — Dedicated full-width card directly below UI Size (Spec §4 v1.7)
+            var appearanceCard = CreateSettingsCard();
+            appearanceCard.Margin = new Thickness(0, 0, 0, 8);
+            var appearanceStack = new StackPanel();
+
+            var appLabelRow = new Grid { Margin = new Thickness(0, 0, 0, 7) };
             appLabelRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             appLabelRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var appLbl = new TextBlock { Text = "Appearance", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
-            appLbl.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
+
+            var appLbl = new TextBlock
+            {
+                Text = "APPEARANCE",
+                FontSize = 10.5,
+                FontWeight = FontWeights.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            appLbl.SetResourceReference(TextBlock.ForegroundProperty, "BrushAccent");
             Grid.SetColumn(appLbl, 0);
             appLabelRow.Children.Add(appLbl);
+
+            string resolvedThemeText = string.Equals(_settings.ThemePreference, "Auto", StringComparison.OrdinalIgnoreCase)
+                ? (_isLightTheme ? "Windows Light" : "Windows Dark")
+                : _settings.ThemePreference;
             var liveThemeTag = new TextBlock
             {
-                Text = _isLightTheme ? "Windows Light" : "Windows Dark",
+                Text = resolvedThemeText,
                 FontSize = 10.5,
                 VerticalAlignment = VerticalAlignment.Center
             };
             liveThemeTag.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
             Grid.SetColumn(liveThemeTag, 1);
             appLabelRow.Children.Add(liveThemeTag);
-            appStack.Children.Add(appLabelRow);
+            appearanceStack.Children.Add(appLabelRow);
 
-            var themeSeg = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-            foreach (string opt in new[] { "Auto", "Dark", "Light" })
+            var themeGrid = new UniformGrid { Columns = 3 };
+            string[] themeOpts = { "Auto", "Dark", "Light" };
+            for (int i = 0; i < themeOpts.Length; i++)
             {
+                string opt = themeOpts[i];
                 bool active = string.Equals(opt, _settings.ThemePreference, StringComparison.OrdinalIgnoreCase);
-                var btn = UiHelpers.CreateFluentPillButton(opt, active, 24, 11);
-                btn.Margin = new Thickness(0, 0, 6, 0);
+                var btn = CreateSuiteEqualSegmentButton(opt, active, 28, 11.5);
+                btn.Margin = i == 0 ? new Thickness(0, 0, 3, 0) : (i == 2 ? new Thickness(3, 0, 0, 0) : new Thickness(3, 0, 3, 0));
                 string captured = opt;
                 btn.Click += (_, _) =>
                 {
@@ -2467,63 +3835,11 @@ namespace SnapDeck
                     ApplyTheme(ThemePalette.ResolveIsLight(captured));
                     RenderDeckSettingsView();
                 };
-                themeSeg.Children.Add(btn);
+                themeGrid.Children.Add(btn);
             }
-            appStack.Children.Add(themeSeg);
-
-            // UI Size stepper (85-160%) + Display label + suite presets (100% | 125% | 145% — SD-12)
-            var scaleRow = new Grid { Margin = new Thickness(0, 6, 0, 4) };
-            scaleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            scaleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-            string monFriendly = FormatFriendlyMonitorName(UiHelpers.GetMonitorKey(this));
-            var scaleLbl = new TextBlock { Text = $"UI Size ({monFriendly})", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
-            scaleLbl.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
-            Grid.SetColumn(scaleLbl, 0);
-            scaleRow.Children.Add(scaleLbl);
-
-            var stepPanel = new StackPanel { Orientation = Orientation.Horizontal };
-            int curPct = (int)Math.Round(_uiScale * 100);
-            var minusBtn = UiHelpers.CreateFluentPillButton("−", false, 24, 12);
-            minusBtn.Padding = new Thickness(8, 0, 8, 0);
-            var pctTb = new TextBlock
-            {
-                Text = $"{curPct}%",
-                FontSize = 11.5,
-                FontWeight = FontWeights.SemiBold,
-                Width = 42,
-                TextAlignment = TextAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            pctTb.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
-            var plusBtn = UiHelpers.CreateFluentPillButton("+", false, 24, 12);
-            plusBtn.Padding = new Thickness(8, 0, 8, 0);
-
-            minusBtn.Click += (_, _) => AdjustMonitorScale(-5, pctTb);
-            plusBtn.Click += (_, _) => AdjustMonitorScale(+5, pctTb);
-
-            stepPanel.Children.Add(minusBtn);
-            stepPanel.Children.Add(pctTb);
-            stepPanel.Children.Add(plusBtn);
-            Grid.SetColumn(stepPanel, 1);
-            scaleRow.Children.Add(stepPanel);
-            appStack.Children.Add(scaleRow);
-
-            var presetRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 2) };
-            foreach (var (pctVal, lbl) in new[] { (100, "100% Normal"), (125, "125% Touch"), (145, "145% Large") })
-            {
-                bool active = curPct == pctVal;
-                var pBtn = UiHelpers.CreateFluentPillButton(lbl, active, 22, 10.5);
-                pBtn.Padding = new Thickness(8, 0, 8, 0);
-                pBtn.Margin = new Thickness(0, 0, 5, 0);
-                int capturedPct = pctVal;
-                pBtn.Click += (_, _) => SetMonitorScalePercent(capturedPct);
-                presetRow.Children.Add(pBtn);
-            }
-            appStack.Children.Add(presetRow);
-
-            appCard.Child = appStack;
-            sp.Children.Add(appCard);
+            appearanceStack.Children.Add(themeGrid);
+            appearanceCard.Child = appearanceStack;
+            sp.Children.Add(appearanceCard);
 
             // Section 5: Maintenance
             var footerRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 4) };
@@ -2622,6 +3938,42 @@ namespace SnapDeck
                 if (!string.IsNullOrEmpty(num)) return $"Display {num}";
             }
             return "Display 1";
+        }
+
+        private Button CreateSuiteEqualSegmentButton(string text, bool active, double height, double fontSize)
+        {
+            var btn = new Button
+            {
+                Content = text,
+                Height = height,
+                Padding = new Thickness(4, 0, 4, 0),
+                FontSize = fontSize,
+                FontWeight = active ? FontWeights.SemiBold : FontWeights.Medium,
+                Cursor = Cursors.Hand,
+                Focusable = true,
+                BorderThickness = new Thickness(1)
+            };
+            btn.Template = UiHelpers.CreatePillButtonTemplate(7);
+            if (active)
+            {
+                btn.SetResourceReference(Control.BackgroundProperty, "BrushAccentBg");
+                btn.SetResourceReference(Control.ForegroundProperty, "BrushAccent");
+                btn.SetResourceReference(Control.BorderBrushProperty, "BrushAccent");
+            }
+            else
+            {
+                btn.SetResourceReference(Control.BackgroundProperty, "BrushControlBg");
+                btn.SetResourceReference(Control.ForegroundProperty, "BrushTextSecondary");
+                btn.SetResourceReference(Control.BorderBrushProperty, "BrushControlBorder");
+            }
+            return btn;
+        }
+
+        private void AdjustMonitorScaleDelta(int delta)
+        {
+            string monKey = UiHelpers.GetMonitorKey(this);
+            int cur = _settings.MonitorScalePercent.TryGetValue(monKey, out int saved) ? saved : 100;
+            SetMonitorScalePercent(cur + delta);
         }
 
         private void SetMonitorScalePercent(int pct)
@@ -3147,21 +4499,26 @@ namespace SnapDeck
 
         private void OnDrawerEdgeResizeDelta(object sender, DragDeltaEventArgs e)
         {
+            bool isBoard = !_settingsOpen &&
+                           string.Equals(_settings.ActiveRailTab, "all", StringComparison.OrdinalIgnoreCase);
+            double maxW = GetMaxAllowedDrawerWidthDip(isBoard);
             double delta = IsRightPinned ? -e.HorizontalChange : e.HorizontalChange;
-            double nextW = Math.Clamp(_drawerBorder.Width + delta, MinDrawerWidth, MaxDrawerWidth);
+            double nextW = Math.Clamp(_drawerBorder.Width + delta, MinDrawerWidth, maxW);
             if (Math.Abs(nextW - _drawerBorder.Width) < 0.5) return;
 
-            bool prevBento = _drawerBorder.Width >= 640.0;
-            bool nextBento = nextW >= 640.0;
+            int prevCols = isBoard ? ResolveEffectiveAllDockedColumns(GetActiveDashboardPreset().LayoutMode, _drawerBorder.Width) : 1;
+            int nextCols = isBoard ? ResolveEffectiveAllDockedColumns(GetActiveDashboardPreset().LayoutMode, nextW) : 1;
 
             ExecuteWithZeroRailShift(() =>
             {
                 _drawerBorder.Width = nextW;
-                _settings.DrawerWidthDip = Math.Round(nextW);
+                if (isBoard)
+                    GetActiveDashboardPreset().DrawerWidthDip = Math.Round(nextW);
+                else
+                    _settings.DrawerWidthDip = Math.Round(nextW);
             });
 
-            if (prevBento != nextBento && !_settingsOpen &&
-                string.Equals(_settings.ActiveRailTab, "all", StringComparison.OrdinalIgnoreCase))
+            if (isBoard && prevCols != nextCols)
             {
                 RenderAllDockedView();
             }
@@ -3348,17 +4705,87 @@ namespace SnapDeck
             UpdateLayout();
             Check(Math.Abs(_railBorder.ActualWidth - RailWidthDip) <= 1.0, $"Rail width is {RailWidthDip} DIP (actual {_railBorder.ActualWidth:F1})");
 
-            // 2. Anchored Right-Edge Drawer Collapse & Expand
+            // 2. Anchored Right-Edge Drawer Collapse & Expand (1-Col 380 DIP + 2-Col Bento 720 DIP + 3-Col Board 980 DIP)
             _settings.PinnedEdge = "Right";
             RebuildHorizontalOrder();
             _settingsOpen = false;
             _settings.ActiveRailTab = "all";
+            _settings.ActiveDashboardPresetId = "all";
+            SetAllDockedLayoutMode("Stack1Col");
             SyncDrawerToState(initialLayout: false);
             UpdateLayout();
 
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
             UiHelpers.GetWindowRect(hwnd, out var rectOpen);
-            Check(Math.Abs(_drawerBorder.ActualWidth - 380.0) <= 1.0, $"Unified Drawer opens at 380 DIP (actual {_drawerBorder.ActualWidth:F1})");
+            Check(Math.Abs(_drawerBorder.ActualWidth - 380.0) <= 1.0, $"1-Col All Docked opens at 380 DIP (actual {_drawerBorder.ActualWidth:F1})");
+
+            // 2b. Verify 2-Col Bento (720 DIP) & 3-Col Board (980 DIP clamped inside rcWork) keep rail anchored
+            double maxBoardDip = GetMaxAllowedDrawerWidthDip(isBoardMode: true);
+            SetAllDockedLayoutMode("Bento2Col");
+            UpdateLayout();
+            UiHelpers.GetWindowRect(hwnd, out var rectBento);
+            double expectedBentoW = Math.Min(720.0, maxBoardDip);
+            Check(Math.Abs(_drawerBorder.ActualWidth - expectedBentoW) <= 1.5 && _allDockedRenderedCols == 2,
+                $"v1.7: 2-Col Bento widens to {expectedBentoW:F0} DIP with 2 columns (actual {_drawerBorder.ActualWidth:F1}, cols={_allDockedRenderedCols})");
+            Check(Math.Abs(rectOpen.Right - rectBento.Right) <= 2,
+                $"v1.7: 2-Col Bento keeps pinned right rail anchored (openRight={rectOpen.Right}, bentoRight={rectBento.Right})");
+
+            SetAllDockedLayoutMode("Board3Col");
+            UpdateLayout();
+            UiHelpers.GetWindowRect(hwnd, out var rectBoard3);
+            double expectedBoard3W = Math.Min(980.0, maxBoardDip);
+            Check(Math.Abs(_drawerBorder.ActualWidth - expectedBoard3W) <= 1.5 && _allDockedRenderedCols == 3,
+                $"v1.7: 3-Col Board widens to {expectedBoard3W:F0} DIP with 3 columns (actual {_drawerBorder.ActualWidth:F1}, cols={_allDockedRenderedCols})");
+            Check(Math.Abs(rectOpen.Right - rectBoard3.Right) <= 2,
+                $"v1.7: 3-Col Board keeps pinned right rail anchored (openRight={rectOpen.Right}, board3Right={rectBoard3.Right})");
+
+            // Verify Auto layout breakpoint resolver
+            Check(ResolveEffectiveAllDockedColumns("Auto", 420) == 1 &&
+                  ResolveEffectiveAllDockedColumns("Auto", 700) == 2 &&
+                  ResolveEffectiveAllDockedColumns("Auto", 920) == 3,
+                "v1.7: Auto layout mode resolves 1/2/3 columns at 560/880 px thresholds");
+
+            // Verify custom DashboardPreset create, apply, delete + Undo restore
+            var customPreset = new DashboardPreset
+            {
+                Id = "test-morning",
+                Name = "Morning Test",
+                ColorHex = "#FBBF24",
+                IsBuiltIn = false,
+                LayoutMode = "Bento2Col",
+                DrawerWidthDip = 720.0,
+                ModuleIds = _modules.Select(m => m.Id).Take(2).ToList(),
+                CardSpans = _modules.Count > 0 ? new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { [_modules[0].Id] = 2 } : new Dictionary<string, int>(),
+                FullModuleIds = _modules.Count > 0 ? new List<string> { _modules[0].Id } : new List<string>()
+            };
+            _settings.DashboardPresets.Add(customPreset);
+            ApplyDashboardPreset("test-morning");
+            UpdateLayout();
+            Check(string.Equals(_settings.ActiveDashboardPresetId, "test-morning", StringComparison.OrdinalIgnoreCase),
+                "v1.7: Custom DashboardPreset applies cleanly");
+            if (_modules.Count > 0 && _allDockedCardMap.TryGetValue(_modules[0].Id, out var firstCard))
+            {
+                Check(Grid.GetColumnSpan(firstCard) == 2, "v1.7: CardSpan=2 applies Grid.ColumnSpan=2 in Bento grid");
+                Check(IsModuleFullInActivePreset(_modules[0].Id), "v1.7: FullModuleIds expands card to Full mode");
+                ToggleCardCompactMode(_modules[0].Id);
+                Check(!IsModuleFullInActivePreset(_modules[0].Id), "v1.7: ToggleCardCompactMode switches card back to Compact");
+                ToggleCardSpan(_modules[0].Id);
+                Check(GetCardSpanForActivePreset(_modules[0].Id, 2) == 1, "v1.7: ToggleCardSpan switches card back to 1x");
+                SetCardCanvasPosition(_modules[0].Id, 19.0, 43.0);
+                var snappedPos = GetActiveDashboardPreset().CardCanvasPositions[_modules[0].Id.ToLowerInvariant()];
+                Check(Math.Abs(snappedPos.X - 16.0) < 0.1 && Math.Abs(snappedPos.Y - 40.0) < 0.1,
+                    "v1.8: Free 8 px Snap-Grid Canvas snaps card positions cleanly to 8 DIP units");
+            }
+            Check(!ContainsTextVisual(_drawerBodyHost, "↑") && !ContainsTextVisual(_drawerBodyHost, "↓"),
+                "v1.7: All-Docked cards have zero ↑/↓ arrow clutter buttons");
+            DeleteDashboardPresetWithUndo("test-morning");
+            Check(!_settings.DashboardPresets.Any(p => p.Id == "test-morning"), "v1.7: Deleting custom preset removes it");
+            _toastActionCallback?.Invoke();
+            Check(_settings.DashboardPresets.Any(p => p.Id == "test-morning"), "v1.7: 4.5s Undo toast restores deleted preset");
+            _settings.DashboardPresets.RemoveAll(p => p.Id == "test-morning");
+            ApplyDashboardPreset("all");
+            SetAllDockedLayoutMode("Stack1Col");
+            UpdateLayout();
 
             CollapseDrawer();
             UpdateLayout();
@@ -3366,7 +4793,7 @@ namespace SnapDeck
             Check(!IsDrawerVisible, "CollapseDrawer hides Unified Drawer");
             Check(Math.Abs(rectOpen.Right - rectClosed.Right) <= 2, $"Anchored right edge invariant holds (openRight={rectOpen.Right}, closedRight={rectClosed.Right})");
 
-            // 3. Re-open and test Locked-Height Settings invariant (DeltaH == 0)
+            // 3. Re-open and test Locked-Height Settings invariant (DeltaH == 0) + v1.7 UI SIZE & APPEARANCE cards
             ShowAndOpenTab("all");
             UpdateLayout();
             double heightBeforeSettings = _drawerBorder.ActualHeight;
@@ -3375,6 +4802,8 @@ namespace SnapDeck
             double heightInSettings = _drawerBorder.ActualHeight;
             Check(_settingsOpen && IsDrawerVisible, "Settings view opens inside Unified Drawer");
             Check(Math.Abs(heightBeforeSettings - heightInSettings) <= 1.0, $"Locked-height Settings invariant holds (before={heightBeforeSettings:F1}, settings={heightInSettings:F1})");
+            Check(ContainsTextVisual(_drawerBodyHost, "UI SIZE (THIS MONITOR)") && ContainsTextVisual(_drawerBodyHost, "APPEARANCE"),
+                "v1.7: Settings renders dedicated UI SIZE (THIS MONITOR) and APPEARANCE suite-parity cards");
 
             // 4. Theme toggle Dark -> Light -> Dark
             ApplyTheme(true);

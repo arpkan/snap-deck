@@ -85,11 +85,85 @@ namespace SnapDeck
             }
             s.MonitorScalePercent = cleanScales;
 
-            s.Scenes ??= new List<WorkspaceScene>();
-            if (s.Scenes.Count == 0)
+            s.AllDockedLayoutMode = NormalizeLayoutMode(s.AllDockedLayoutMode);
+
+            s.DashboardPresets ??= new List<DashboardPreset>();
+            if (s.DashboardPresets.Count == 0)
             {
-                s.Scenes = CreateDefaultScenes();
+                s.DashboardPresets = CreateDefaultDashboardPresets();
             }
+            else
+            {
+                var cleanPresets = new List<DashboardPreset>();
+                var seenPresetIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var p in s.DashboardPresets)
+                {
+                    if (string.IsNullOrWhiteSpace(p.Id) || !seenPresetIds.Add(p.Id.Trim())) continue;
+                    p.Id = p.Id.Trim().ToLowerInvariant();
+                    p.Name = string.IsNullOrWhiteSpace(p.Name) ? p.Id : p.Name.Trim();
+                    p.ColorHex = string.IsNullOrWhiteSpace(p.ColorHex) ? "#60CDFF" : p.ColorHex.Trim();
+                    p.LayoutMode = NormalizeLayoutMode(p.LayoutMode);
+                    p.DrawerWidthDip = (double.IsNaN(p.DrawerWidthDip) || double.IsInfinity(p.DrawerWidthDip) || p.DrawerWidthDip <= 0)
+                        ? DefaultWidthForLayoutMode(p.LayoutMode)
+                        : Math.Clamp(p.DrawerWidthDip, 340.0, 1140.0);
+                    p.ModuleIds = (p.ModuleIds ?? new List<string>())
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .Select(x => x.Trim().ToLowerInvariant())
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    var cleanSpans = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                    if (p.CardSpans != null)
+                    {
+                        foreach (var kv in p.CardSpans)
+                        {
+                            if (!string.IsNullOrWhiteSpace(kv.Key))
+                                cleanSpans[kv.Key.Trim().ToLowerInvariant()] = Math.Clamp(kv.Value, 1, 2);
+                        }
+                    }
+                    p.CardSpans = cleanSpans;
+                    var cleanCanvas = new Dictionary<string, CanvasCardPos>(StringComparer.OrdinalIgnoreCase);
+                    if (p.CardCanvasPositions != null)
+                    {
+                        foreach (var kv in p.CardCanvasPositions)
+                        {
+                            if (!string.IsNullOrWhiteSpace(kv.Key) && kv.Value != null)
+                            {
+                                double cx = double.IsNaN(kv.Value.X) || double.IsInfinity(kv.Value.X) ? 0 : Math.Clamp(kv.Value.X, 0, 2000);
+                                double cy = double.IsNaN(kv.Value.Y) || double.IsInfinity(kv.Value.Y) ? 0 : Math.Clamp(kv.Value.Y, 0, 4000);
+                                double? cw = kv.Value.Width.HasValue && !double.IsNaN(kv.Value.Width.Value) && kv.Value.Width.Value >= 220
+                                    ? Math.Clamp(kv.Value.Width.Value, 220, 1100)
+                                    : null;
+                                cleanCanvas[kv.Key.Trim().ToLowerInvariant()] = new CanvasCardPos(cx, cy, cw);
+                            }
+                        }
+                    }
+                    p.CardCanvasPositions = cleanCanvas;
+                    p.FullModuleIds = (p.FullModuleIds ?? new List<string>())
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .Select(x => x.Trim().ToLowerInvariant())
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    cleanPresets.Add(p);
+                }
+
+                // Ensure all 3 built-in starter presets always exist
+                foreach (var def in CreateDefaultDashboardPresets())
+                {
+                    if (!seenPresetIds.Contains(def.Id))
+                    {
+                        cleanPresets.Insert(0, def);
+                        seenPresetIds.Add(def.Id);
+                    }
+                }
+                s.DashboardPresets = cleanPresets;
+            }
+
+            if (string.IsNullOrWhiteSpace(s.ActiveDashboardPresetId) ||
+                !s.DashboardPresets.Any(p => string.Equals(p.Id, s.ActiveDashboardPresetId, StringComparison.OrdinalIgnoreCase)))
+            {
+                s.ActiveDashboardPresetId = "all";
+            }
+            s.Scenes = null;
 
             s.Modules ??= new List<ModuleEntry>();
             var dedup = new List<ModuleEntry>();
@@ -113,10 +187,63 @@ namespace SnapDeck
             s.Modules = dedup;
         }
 
-        public static List<WorkspaceScene> CreateDefaultScenes() => new List<WorkspaceScene>
+        public static string NormalizeLayoutMode(string? mode)
         {
-            new WorkspaceScene { Id = "meeting", Name = "Meeting", ModuleIds = new List<string> { "audioroute", "camtune" } },
-            new WorkspaceScene { Id = "focus", Name = "Focus", ModuleIds = new List<string> { "calquick", "timepulse" } }
+            if (string.Equals(mode, "Auto", StringComparison.OrdinalIgnoreCase)) return "Auto";
+            if (string.Equals(mode, "Stack1Col", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(mode, "stack", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(mode, "1-Col", StringComparison.OrdinalIgnoreCase)) return "Stack1Col";
+            if (string.Equals(mode, "Board3Col", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(mode, "wide", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(mode, "3-Col", StringComparison.OrdinalIgnoreCase)) return "Board3Col";
+            return "Bento2Col";
+        }
+
+        public static double DefaultWidthForLayoutMode(string mode) => NormalizeLayoutMode(mode) switch
+        {
+            "Stack1Col" => 380.0,
+            "Board3Col" => 980.0,
+            _ => 720.0
+        };
+
+        public static List<DashboardPreset> CreateDefaultDashboardPresets() => new List<DashboardPreset>
+        {
+            new DashboardPreset
+            {
+                Id = "all",
+                Name = "All",
+                ColorHex = "#60CDFF",
+                IsBuiltIn = true,
+                LayoutMode = "Bento2Col",
+                DrawerWidthDip = 720.0,
+                ModuleIds = new List<string> { "audioroute", "camtune", "calquick", "timepulse" },
+                CardSpans = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase),
+                FullModuleIds = new List<string>()
+            },
+            new DashboardPreset
+            {
+                Id = "meeting",
+                Name = "Meeting",
+                ColorHex = "#6EE7B7",
+                IsBuiltIn = true,
+                LayoutMode = "Bento2Col",
+                DrawerWidthDip = 720.0,
+                ModuleIds = new List<string> { "audioroute", "camtune" },
+                CardSpans = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase),
+                FullModuleIds = new List<string> { "audioroute", "camtune" }
+            },
+            new DashboardPreset
+            {
+                Id = "focus",
+                Name = "Focus",
+                ColorHex = "#A78BFA",
+                IsBuiltIn = true,
+                LayoutMode = "Bento2Col",
+                DrawerWidthDip = 720.0,
+                ModuleIds = new List<string> { "calquick", "timepulse" },
+                CardSpans = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase),
+                FullModuleIds = new List<string> { "calquick", "timepulse" }
+            }
         };
 
         public static ModuleEntry GetOrCreateModuleEntry(DeckSettings settings, string moduleId)

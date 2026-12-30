@@ -79,6 +79,12 @@ namespace SnapDeck.Contracts
         /// <summary>Applies live Dark/Light theme updates.</summary>
         void ApplyTheme(bool isLight);
 
+        /// <summary>
+        /// Optional: Toggles between Compact (for SnapDeck All-Docked Bento/Board cards)
+        /// and Full density in-place via Visibility.Collapsed without resetting live state.
+        /// </summary>
+        void SetCompactMode(bool isCompact) { }
+
         /// <summary>Optional action invoked when the user clicks the module's header alert pill.</summary>
         void OnHeaderPillClicked() { }
 

@@ -27,6 +27,53 @@ namespace SnapDeck
         public List<string> ModuleIds { get; set; } = new List<string>();
     }
 
+    public sealed class CanvasCardPos
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double? Width { get; set; }
+
+        public CanvasCardPos() { }
+        public CanvasCardPos(double x, double y, double? width = null) { X = x; Y = y; Width = width; }
+        public CanvasCardPos Clone() => new CanvasCardPos(X, Y, Width);
+    }
+
+    public sealed class DashboardPreset
+    {
+        public string Id { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public string ColorHex { get; set; } = "#60CDFF";
+        public bool IsBuiltIn { get; set; }
+        public string LayoutMode { get; set; } = "Bento2Col"; // "Auto" | "Stack1Col" | "Bento2Col" | "Board3Col"
+        public double DrawerWidthDip { get; set; } = 720.0;
+        public List<string> ModuleIds { get; set; } = new List<string>();
+        public Dictionary<string, int> CardSpans { get; set; } =
+            new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, CanvasCardPos> CardCanvasPositions { get; set; } =
+            new Dictionary<string, CanvasCardPos>(StringComparer.OrdinalIgnoreCase);
+        public List<string> FullModuleIds { get; set; } = new List<string>();
+
+        public DashboardPreset Clone()
+        {
+            var posCopy = new Dictionary<string, CanvasCardPos>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in CardCanvasPositions)
+                posCopy[kv.Key] = kv.Value.Clone();
+            return new DashboardPreset
+            {
+                Id = Id,
+                Name = Name,
+                ColorHex = ColorHex,
+                IsBuiltIn = IsBuiltIn,
+                LayoutMode = LayoutMode,
+                DrawerWidthDip = DrawerWidthDip,
+                ModuleIds = new List<string>(ModuleIds),
+                CardSpans = new Dictionary<string, int>(CardSpans, StringComparer.OrdinalIgnoreCase),
+                CardCanvasPositions = posCopy,
+                FullModuleIds = new List<string>(FullModuleIds)
+            };
+        }
+    }
+
     public sealed class ModuleEntry
     {
         public string Id { get; set; } = string.Empty;
@@ -53,6 +100,8 @@ namespace SnapDeck
         public double DrawerWidthDip { get; set; } = 380.0;
         public double? DrawerCustomHeightDip { get; set; }
         public string? ActiveRailTab { get; set; } = "all"; // null | "all" | <moduleId>
+        public string ActiveDashboardPresetId { get; set; } = "all";
+        public string AllDockedLayoutMode { get; set; } = "Bento2Col"; // "Auto" | "Stack1Col" | "Bento2Col" | "Board3Col"
         public bool AlwaysOnTop { get; set; } = true;
         public bool StartMinimized { get; set; }
         public bool LastWindowVisible { get; set; } = true;
@@ -61,7 +110,9 @@ namespace SnapDeck
         public string ThemePreference { get; set; } = "Auto"; // "Auto" | "Dark" | "Light"
         public Dictionary<string, int> MonitorScalePercent { get; set; } =
             new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        public List<WorkspaceScene> Scenes { get; set; } = new List<WorkspaceScene>();
+        public List<DashboardPreset> DashboardPresets { get; set; } = new List<DashboardPreset>();
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public List<WorkspaceScene>? Scenes { get; set; }
         public List<ModuleEntry> Modules { get; set; } = new List<ModuleEntry>();
     }
 

@@ -290,7 +290,7 @@ namespace SnapDeck
             return tpl;
         }
 
-        private static ControlTemplate CreatePillButtonTemplate(double cornerRadius)
+        public static ControlTemplate CreatePillButtonTemplate(double cornerRadius)
         {
             var tpl = new ControlTemplate(typeof(Button));
             var bd = new FrameworkElementFactory(typeof(Border));

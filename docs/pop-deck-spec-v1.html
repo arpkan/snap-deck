@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnapDeck — Specification v2.2</title>
+  <title>PopDeck — Specification v2.3</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,14 +220,14 @@
 <body>
   <div class="container">
     <header>
-      <h1>SnapDeck — Specification v2.2</h1>
+      <h1>PopDeck — Specification v2.3</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented (v2.2 · A Size per Deck &amp; Suite Settings)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented (v2.3 · App v2.0.0 · New Name)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Layout:</strong> Idea 3 — Pinned 48 px Edge Rail + Unified Drawer + Flexible Bento Presets + Pop-Out</span>
         <span class="badge"><strong>Updated:</strong> 2026-12-29</span>
-        <a class="nav-link primary" href="./snap-deck-ui-v1.html">Interactive UI Design v1.11 →</a>
+        <a class="nav-link primary" href="./pop-deck-ui-v1.html">Interactive UI Design v1.11 →</a>
       </div>
     </header>
 
@@ -247,7 +247,7 @@
     <section id="sec-1">
       <h2>1. Purpose, Unified Dashboard &amp; Dual-Mode Modularity</h2>
       <p>
-        <strong>SnapDeck</strong> docks all of your Windows 11 Fluent desktop widgets (<strong>AudioRoute</strong>,
+        <strong>PopDeck</strong> docks all of your Windows 11 Fluent desktop widgets (<strong>AudioRoute</strong>,
         <strong>CamTune</strong>, <strong>CalQuick</strong>, <strong>TimePulse</strong>, and future desk utilities) behind a single ultra-slim
         <strong><code>48 px</code> Pinned Edge Icon Rail</strong> that opens <strong>ONE unified dashboard drawer</strong>
         on demand—while letting any widget <strong><code>↗ Pop-out</code> into an independent floating app</strong> at
@@ -255,13 +255,13 @@
         only want a single app.
       </p>
       <ol>
-        <li><strong>Ultra-Low Desktop Footprint (<code>48 px</code> Rail):</strong> When collapsed, SnapDeck occupies only a crisp <code>48 px</code> vertical icon rail hugging the Right or Left edge of your monitor (or tucks to a <code>6 px</code> edge handle when optional Auto-Hide Peek is enabled).</li>
+        <li><strong>Ultra-Low Desktop Footprint (<code>48 px</code> Rail):</strong> When collapsed, PopDeck occupies only a crisp <code>48 px</code> vertical icon rail hugging the Right or Left edge of your monitor (or tucks to a <code>6 px</code> edge handle when optional Auto-Hide Peek is enabled).</li>
         <li><strong>One Unified Dashboard Drawer (Anchored):</strong> Clicking any rail icon—<strong>All Docked (<code>⊞</code>)</strong>, <strong>AudioRoute</strong>, <strong>CamTune</strong>, <strong>CalQuick</strong>, <strong>TimePulse</strong>, or <strong>Settings</strong>—slides out a single unified <code>380 px</code> Fluent glass drawer inward from the rail (<code>DeltaX_rail = 0 px</code>, <code>DeltaY = 0 px</code>). Clicking the active rail icon again collapses it cleanly back to the rail.</li>
-        <li><strong>1-Click <code>↗ Pop-out</code> &amp; <code>↙ Dock</code> Back:</strong> Any docked widget can pop out into its own independent floating window (freely draggable across monitors, independently pinnable Always-on-Top, resizable, with its own sidecar drawers like CamTune Live Preview or CalQuick Day Agenda)—and dock straight back into SnapDeck with 1 click without losing live state.</li>
-        <li><strong>True Modular Distribution (Shared <code>.Module.dll</code> Architecture):</strong> Each widget's UI and engine live inside a clean <code>.NET 8 WPF</code> library (<code>AudioRoute.Module.dll</code>, <code>CamTune.Module.dll</code>, <code>CalQuick.Module.dll</code>). That means:
+        <li><strong>1-Click <code>↗ Pop-out</code> &amp; <code>↙ Dock</code> Back:</strong> Any docked widget can pop out into its own independent floating window (freely draggable across monitors, independently pinnable Always-on-Top, resizable, with its own sidecar drawers like CamTune Live Preview or CalQuick Day Agenda)—and dock straight back into PopDeck with 1 click without losing live state.</li>
+        <li><strong>True Modular Distribution (Shared <code>.PopDeck.dll</code> Architecture):</strong> Each widget's UI and engine live inside a clean <code>.NET 8 WPF</code> library (<code>AudioRoute.PopDeck.dll</code>, <code>CamTune.PopDeck.dll</code>, <code>CalQuick.PopDeck.dll</code>). That means:
           <ul>
             <li>Users who only want one app still download a 100% standalone <code>AudioRoute.exe</code>, <code>CamTune.exe</code>, or <code>CalQuick.exe</code>.</li>
-            <li>Users who install <strong>SnapDeck</strong> drop (or 1-click install/update from signed GitHub Releases) whichever widget modules they want into <code>modules\</code>—getting one unified header, one tray icon, synchronized Dark/Light theming, and zero duplicate borders.</li>
+            <li>Users who install <strong>PopDeck</strong> drop (or 1-click install/update from signed GitHub Releases) whichever widget modules they want into <code>modules\</code>—getting one unified header, one tray icon, synchronized Dark/Light theming, and zero duplicate borders.</li>
           </ul>
         </li>
       </ol>
@@ -276,7 +276,7 @@
         <tbody>
           <tr>
             <td><strong>Target OS &amp; Architecture</strong></td>
-            <td>Windows 11 Native ARM64 (<code>win-arm64</code>, PE32+ <code>0xAA64</code>) &amp; x64 (<code>win-x64</code>), self-contained single-file <code>SnapDeck.exe</code> + modular <code>*.Module.dll</code> plugins (zero third-party NuGet dependencies).</td>
+            <td>Windows 11 Native ARM64 (<code>win-arm64</code>, PE32+ <code>0xAA64</code>) &amp; x64 (<code>win-x64</code>), self-contained single-file <code>PopDeck.exe</code> + modular <code>*.PopDeck.dll</code> plugins (zero third-party NuGet dependencies).</td>
           </tr>
           <tr>
             <td><strong>Framework &amp; UI</strong></td>
@@ -288,7 +288,7 @@
           </tr>
           <tr>
             <td><strong>Module Loading &amp; Updates</strong></td>
-            <td>Strictly native <code>AssemblyLoadContext</code> plugin discovery in <code>modules\*.Module.dll</code> (<code>ContractApiVersion = 1</code>, zero half-functional <code>.exe</code> fallback) + user-initiated GitHub <code>releases/latest</code> updater verified via <code>SHA256SUMS.txt</code> and Win32 <code>WinVerifyTrust</code> Authenticode checks.</td>
+            <td>Strictly native <code>AssemblyLoadContext</code> plugin discovery in <code>modules\*.PopDeck.dll</code> (<code>ContractApiVersion = 1</code>, zero half-functional <code>.exe</code> fallback) + user-initiated GitHub <code>releases/latest</code> updater verified via <code>SHA256SUMS.txt</code> and Win32 <code>WinVerifyTrust</code> Authenticode checks.</td>
           </tr>
         </tbody>
       </table>
@@ -300,18 +300,18 @@
 
       <h3>§2.1 Pinned <code>48 px</code> Edge Icon Rail Geometry</h3>
       <ul>
-        <li><strong>Borderless Translucent Shell:</strong> <code>WindowStyle.None</code>, <code>AllowsTransparency = true</code>, <code>ResizeMode.NoResize</code> (custom WPF <code>Thumb</code> grips on the Unified Drawer), <code>ShowInTaskbar = false</code>, <code>Window.Icon = snapdeck.ico</code>, <code>SizeToContent = WidthAndHeight</code> on the outer <code>Window</code> inside a <code>LayoutTransform</code>-scaled root container.</li>
+        <li><strong>Borderless Translucent Shell:</strong> <code>WindowStyle.None</code>, <code>AllowsTransparency = true</code>, <code>ResizeMode.NoResize</code> (custom WPF <code>Thumb</code> grips on the Unified Drawer), <code>ShowInTaskbar = false</code>, <code>Window.Icon = popdeck.ico</code>, <code>SizeToContent = WidthAndHeight</code> on the outer <code>Window</code> inside a <code>LayoutTransform</code>-scaled root container.</li>
         <li><strong>Compact Rail Anatomy (<code>48 px</code> wide, <code>CornerRadius = 14</code>, drop shadow <code>BlurRadius = 20, ShadowDepth = 5</code>):</strong>
           <ol>
             <li><strong>Top Drag Grip (<code>22 px</code> tall 3-dot grip) &amp; Full Draggable Chrome:</strong> Native WPF <code>DragMove()</code> works from the top rail grip, empty non-button rail background, and the entire Unified Drawer header bar (and <code>PopoutHostWindow</code> header), while resize thumbs stay strictly scoped to the body row (<code>Row = 1</code>) so nothing overlaps drag surfaces.</li>
-            <li><strong>All Docked / Deck Home Button (<code>34 × 34 px</code>):</strong> SnapDeck <code>⊞</code> icon — opens the Unified Drawer in <strong>All Docked</strong> stacked view (showing active widgets together + 1-tap Scenes &amp; arrange controls).</li>
+            <li><strong>All Docked / Deck Home Button (<code>34 × 34 px</code>):</strong> PopDeck <code>⊞</code> icon — opens the Unified Drawer in <strong>All Docked</strong> stacked view (showing active widgets together + 1-tap Scenes &amp; arrange controls).</li>
             <li><strong>Hairline Divider</strong> (<code>1 px BrushSectionBorder</code>).</li>
             <li><strong>Installed Widget Module Buttons (<code>34 × 34 px</code> each, Drag-to-Reorder):</strong> Option I icons for <strong>AudioRoute</strong>, <strong>CamTune</strong>, <strong>CalQuick</strong>, <strong>TimePulse</strong>, and any additional installed modules:
               <ul>
                 <li><strong>Active Docked State:</strong> Soft <code>BrushAccentBg</code> fill + crisp <code>3 × 18 px</code> vertical accent indicator bar on the screen-edge side.</li>
-                <li><strong>Live Swap-as-You-Drag Reordering:</strong> Press and drag any app icon vertically (<code>≥ 4 px</code>) directly on the <code>48 px</code> side rail to swap positions live under the cursor (accent outline + <code>SizeNS</code> cursor, preserving mouse capture without rebuilding buttons mid-drag); releasing persists the new order to <code>snapdeck-settings.json</code> and immediately syncs <code>⊞ All Docked</code> and the tray menu. Normal clicks (<code>&lt; 4 px</code>) open/toggle the module cleanly.</li>
+                <li><strong>Live Swap-as-You-Drag Reordering:</strong> Press and drag any app icon vertically (<code>≥ 4 px</code>) directly on the <code>48 px</code> side rail to swap positions live under the cursor (accent outline + <code>SizeNS</code> cursor, preserving mouse capture without rebuilding buttons mid-drag); releasing persists the new order to <code>popdeck-settings.json</code> and immediately syncs <code>⊞ All Docked</code> and the tray menu. Normal clicks (<code>&lt; 4 px</code>) open/toggle the module cleanly.</li>
                 <li><strong>Live Status Micro-Dot (<code>7×7</code> bottom-right):</strong> <code>BrushSuccess</code> active/playing, <code>BrushWarning</code> alert (upcoming meeting / update available), <code>BrushError</code> mic muted / reconnect needed. Updated in-place without rebuilding rail buttons or detaching hosted views.</li>
-                <li><strong>Popped-Out Badge (<code>↗</code> top-right):</strong> Shown whenever that widget is currently popped out as an independent floating window. Clicking its rail button focuses that popped-out window (or right-click → <em>Dock Back into SnapDeck</em> / <em>Move Up</em> / <em>Move Down</em> / <em>Sort Apps A–Z</em>).</li>
+                <li><strong>Popped-Out Badge (<code>↗</code> top-right):</strong> Shown whenever that widget is currently popped out as an independent floating window. Clicking its rail button focuses that popped-out window (or right-click → <em>Dock Back into PopDeck</em> / <em>Move Up</em> / <em>Move Down</em> / <em>Sort Apps A–Z</em>).</li>
               </ul>
             </li>
             <li><strong>Add / Manage Modules Button (<code>+</code>, <code>34 × 28 px</code>):</strong> Opens the floating Module Catalog &amp; Updates popover inside the Unified Drawer.</li>
@@ -367,13 +367,13 @@
             </li>
           </ul>
         </li>
-        <li><strong>Seamless Module Body &amp; In-Place Live Badges:</strong> Renders the exact native WPF view of the selected widget (<code>AudioRoute</code>, <code>CamTune</code>, <code>CalQuick</code>, or <code>TimePulse</code>) using SnapDeck's live shared <code>ThemePalette</code> resources and global slim <code>8 px</code> Fluent <code>ScrollBar</code> style (registered in <code>Application.Current.Resources</code> so every hosted module inherits themed scrollbars). Live <code>BadgeChanged</code> ticks (e.g., TimePulse's 1 Hz timer countdown or CamTune's <code>LIVE</code> badge) update header pills, All-Docked card pills, and rail micro-dots strictly <strong>in-place</strong> without rebuilding the drawer or detaching open sidecars.</li>
-        <li><strong>Embedded Module Host Ownership:</strong> When hosted inside SnapDeck (<code>_isEmbeddedHost = true</code>), connected modules automatically hide redundant standalone window controls in their Settings panel (<code>Start with Windows</code>, <code>Start Minimized</code>, <code>Global Hotkey</code>, <code>UI Size</code>, <code>Appearance</code>, <code>Reset Position &amp; Size</code>, and <code>Quit App</code>) so SnapDeck remains the single source of truth; route Settings <code>← Back</code> to <code>host.RequestSettingsToggle()</code>; route sidecar close/open actions (CamTune Preview <code>✕</code>, CalQuick Day Agenda <code>✕</code> &amp; day-click) to <code>host.RequestSideDrawerToggle()</code>; forward module toasts to <code>host.ShowToast(...)</code>; and host module Settings modals inside their own embedded <code>Grid</code>.</li>
+        <li><strong>Seamless Module Body &amp; In-Place Live Badges:</strong> Renders the exact native WPF view of the selected widget (<code>AudioRoute</code>, <code>CamTune</code>, <code>CalQuick</code>, or <code>TimePulse</code>) using PopDeck's live shared <code>ThemePalette</code> resources and global slim <code>8 px</code> Fluent <code>ScrollBar</code> style (registered in <code>Application.Current.Resources</code> so every hosted module inherits themed scrollbars). Live <code>BadgeChanged</code> ticks (e.g., TimePulse's 1 Hz timer countdown or CamTune's <code>LIVE</code> badge) update header pills, All-Docked card pills, and rail micro-dots strictly <strong>in-place</strong> without rebuilding the drawer or detaching open sidecars.</li>
+        <li><strong>Embedded Module Host Ownership:</strong> When hosted inside PopDeck (<code>_isEmbeddedHost = true</code>), connected modules automatically hide redundant standalone window controls in their Settings panel (<code>Start with Windows</code>, <code>Start Minimized</code>, <code>Global Hotkey</code>, <code>UI Size</code>, <code>Appearance</code>, <code>Reset Position &amp; Size</code>, and <code>Quit App</code>) so PopDeck remains the single source of truth; route Settings <code>← Back</code> to <code>host.RequestSettingsToggle()</code>; route sidecar close/open actions (CamTune Preview <code>✕</code>, CalQuick Day Agenda <code>✕</code> &amp; day-click) to <code>host.RequestSideDrawerToggle()</code>; forward module toasts to <code>host.ShowToast(...)</code>; and host module Settings modals inside their own embedded <code>Grid</code>.</li>
       </ul>
 
       <h3 id="sec-3-2">§3.2 <code>⊞ All Docked</code> Flexible Dashboard Grid &amp; User-Saved Presets (v1.7)</h3>
       <p>
-        Clicking the top <strong><code>⊞</code> SnapDeck</strong> button on the rail opens the <strong>All Docked</strong>
+        Clicking the top <strong><code>⊞</code> PopDeck</strong> button on the rail opens the <strong>All Docked</strong>
         unified dashboard inside the drawer—upgraded from a fixed vertical list into a <strong>flexible, user-presettable
         multi-column Bento/Board dashboard</strong> so you can view and control multiple widgets side-by-side in any
         arrangement:
@@ -425,14 +425,14 @@
       <ul>
         <li><strong>How <code>↗ Pop-out</code> Works:</strong>
           <ol>
-            <li>SnapDeck detaches the widget's live <code>FrameworkElement</code> view from the Unified Drawer container (never disposing its backing <code>ISnapWidgetModule</code> engine/timers).</li>
+            <li>PopDeck detaches the widget's live <code>FrameworkElement</code> view from the Unified Drawer container (never disposing its backing <code>IPopWidgetModule</code> engine/timers).</li>
             <li>Creates a lightweight <code>PopoutHostWindow</code> (borderless Fluent card, <code>380 px</code> default or last remembered popped-out size/position in physical pixels, independent <code>AlwaysOnTop</code> pin, free 2-axis resizing, and full support for the widget's own sidecar drawer such as CamTune Live Preview or CalQuick Day Agenda).</li>
             <li>Places a crisp <strong><code>↙ Dock</code></strong> icon button in the popped-out window's header bar next to Pin / Settings / Hide.</li>
             <li>Updates the widget's rail icon with a subtle <code>↗</code> popped-out badge and automatically switches the Unified Drawer to the next docked module (or collapses cleanly if no other module is open).</li>
           </ol>
         </li>
-        <li><strong>How <code>↙ Dock Back</code> Works:</strong> Clicking <code>↙ Dock</code> on the popped-out window (or right-clicking its rail icon → <em>Dock Back into SnapDeck</em>) saves the popped-out position for next time, detaches the live view from <code>PopoutHostWindow</code>, closes the host window, and immediately re-mounts the view inside SnapDeck's Unified Drawer.</li>
-        <li><strong>Persistence Across Restart:</strong> Each module remembers <code>IsPoppedOut</code> (<code>true</code>/<code>false</code>) and its own popped-out physical coordinates (<code>PopoutLeftPx</code>, <code>PopoutTopPx</code>, <code>HasPopoutPosition</code>, <code>PopoutWidthDip</code>, <code>PopoutHeightDip</code>) in <code>snapdeck-settings.json</code> so your exact hybrid layout (e.g., AudioRoute + CamTune docked in SnapDeck while CalQuick stays popped out on Monitor 2!) restores automatically on startup.</li>
+        <li><strong>How <code>↙ Dock Back</code> Works:</strong> Clicking <code>↙ Dock</code> on the popped-out window (or right-clicking its rail icon → <em>Dock Back into PopDeck</em>) saves the popped-out position for next time, detaches the live view from <code>PopoutHostWindow</code>, closes the host window, and immediately re-mounts the view inside PopDeck's Unified Drawer.</li>
+        <li><strong>Persistence Across Restart:</strong> Each module remembers <code>IsPoppedOut</code> (<code>true</code>/<code>false</code>) and its own popped-out physical coordinates (<code>PopoutLeftPx</code>, <code>PopoutTopPx</code>, <code>HasPopoutPosition</code>, <code>PopoutWidthDip</code>, <code>PopoutHeightDip</code>) in <code>popdeck-settings.json</code> so your exact hybrid layout (e.g., AudioRoute + CamTune docked in PopDeck while CalQuick stays popped out on Monitor 2!) restores automatically on startup.</li>
       </ul>
     </section>
 
@@ -449,14 +449,14 @@
       <ul>
         <li><strong>Header (v2.2):</strong> <code>← Back</code> on the left and a centred <code>SETTINGS</code> title, as in the other four apps; <code>Esc</code> also goes back. Changing a setting redraws the page without moving its scroll position.</li>
         <li><strong>Page Order (v2.2):</strong> Installed Modules → behaviour toggles → UI Size → Appearance → Safety &amp; Storage → Reset / Quit, all in the same <code>CornerRadius = 9</code> group cards.</li>
-        <li><strong>Installed Modules Card:</strong> One row per installed <code>*.Module.dll</code>: <code>26 DIP</code> app icon, name, and a second line with version and state (<code>Signed</code>, <code>Unsigned</code>, <code>Popped out</code> or <code>Not loaded</code>); the settings folder is in the tooltip. Five <code>26 DIP</code> icon buttons follow: move up, move down, pop out / dock, choose settings folder, remove. A single-row action bar closes the card (<code>Catalog &amp; Updates</code> · <code>Import .dll…</code> · <code>Sort A–Z</code>).</li>
+        <li><strong>Installed Modules Card:</strong> One row per installed <code>*.PopDeck.dll</code>: <code>26 DIP</code> app icon, name, and a second line with version and state (<code>Signed</code>, <code>Unsigned</code>, <code>Popped out</code> or <code>Not loaded</code>); the settings folder is in the tooltip. Five <code>26 DIP</code> icon buttons follow: move up, move down, pop out / dock, choose settings folder, remove. A single-row action bar closes the card (<code>Catalog &amp; Updates</code> · <code>Import .dll…</code> · <code>Sort A–Z</code>).</li>
         <li><strong>Behaviour Toggles (Fluent switches with a short help line, separated by hairlines):</strong>
           <ul>
             <li><em>Pinned Edge</em> — <code>Left</code> | <code>Right</code> (also updates on drag-snap).</li>
             <li><em>Auto-Hide at Edge</em> — tucks the <code>48 px</code> rail to a <code>6 px</code> edge handle while the drawer is closed (default: <code>Off</code>).</li>
             <li><em>Collapse on Outside Click</em> — closes the drawer when clicking other Windows apps (default: <code>Off</code> so you can keep widgets open while working).</li>
             <li><em>Always on Top</em> — same setting as the pin button on the rail.</li>
-            <li><em>Start with Windows</em> — manages <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\SnapDeck</code>.</li>
+            <li><em>Start with Windows</em> — manages <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\PopDeck</code>.</li>
             <li><em>Start Minimized to Tray</em> — when ON, launches hidden in tray (pre-initializing HWND so <code>Ctrl+Alt+D</code> works immediately); when OFF (default), restores the last shown/hidden state (<code>LastWindowVisible</code>, matching AudioRoute, CamTune, CalQuick &amp; TimePulse).</li>
             <li><em>Global Hotkeys</em> — show/hide shortcut <code>Ctrl+Alt+D</code> (plus individual module hotkeys <code>Ctrl+Alt+M</code> / <code>N</code> / <code>K</code> / <code>T</code> that route to the docked drawer OR popped-out window, with an inline amber hotkey-conflict notice if any registration fails).</li>
           </ul>
@@ -480,20 +480,20 @@
 
       <h3 id="sec-5-1">§5.1 Fluent Layered Glass Icon &amp; Single Unified Tray Icon</h3>
       <ul>
-        <li><strong>Option I (Variant D3 — Ruby Magenta Pop-Out Deck, <code>assets/snapdeck.ico</code>):</strong> Multi-resolution Windows 11 PNG-in-ICO (<code>16, 20, 24, 32, 48, 64, 128, 256 px</code>) featuring a vivid Ruby-Magenta pop-out tile (<code>#f472b6 → #db2777 → #9d174d</code> with crisp white <code>↗</code> arrow) lifting off a frosted rose-petal glass modular dock frame (<code>#fdf2f8 → #fbcfe8</code>)—giving SnapDeck instant visual separation from AudioRoute (Sky Blue), CamTune (Emerald Teal), CalQuick (Violet Indigo), and TimePulse (Warm Orange-Amber). Generated assets ready in <code>assets\</code>: <code>snapdeck.svg</code>, <code>snapdeck-update.svg</code>, <code>snapdeck.png</code> (256 px), <code>snapdeck.ico</code>, and <code>snapdeck-update.ico</code>.</li>
-        <li><strong>Cached Dual-State Tray Icon:</strong> Pre-loads <code>snapdeck.ico</code> + <code>snapdeck-update.ico</code> (top-right amber badge when an alert or signed module update is active) — replacing 3 separate tray icons with <strong>1 clean SnapDeck tray icon</strong> while running docked!</li>
-        <li><strong>Tray Context Menu:</strong> Left-click toggles Show/Hide SnapDeck. Right-click offers: <em>Show / Hide SnapDeck</em> (bold), <em>Open All Docked</em>, <em>AudioRoute / CamTune / CalQuick / TimePulse</em> (focuses docked or popped-out), <em>Dock All Popped-Out Windows</em>, <em>Check for Module Updates</em>, <em>Always on Top</em>, <em>Start with Windows</em>, <em>Reset Layout &amp; Position</em>, and <em>Exit</em>.</li>
+        <li><strong>Option I (Variant D3 — Ruby Magenta Pop-Out Deck, <code>assets/popdeck.ico</code>):</strong> Multi-resolution Windows 11 PNG-in-ICO (<code>16, 20, 24, 32, 48, 64, 128, 256 px</code>) featuring a vivid Ruby-Magenta pop-out tile (<code>#f472b6 → #db2777 → #9d174d</code> with crisp white <code>↗</code> arrow) lifting off a frosted rose-petal glass modular dock frame (<code>#fdf2f8 → #fbcfe8</code>)—giving PopDeck instant visual separation from AudioRoute (Sky Blue), CamTune (Emerald Teal), CalQuick (Violet Indigo), and TimePulse (Warm Orange-Amber). Generated assets ready in <code>assets\</code>: <code>popdeck.svg</code>, <code>popdeck-update.svg</code>, <code>popdeck.png</code> (256 px), <code>popdeck.ico</code>, and <code>popdeck-update.ico</code>.</li>
+        <li><strong>Cached Dual-State Tray Icon:</strong> Pre-loads <code>popdeck.ico</code> + <code>popdeck-update.ico</code> (top-right amber badge when an alert or signed module update is active) — replacing 3 separate tray icons with <strong>1 clean PopDeck tray icon</strong> while running docked!</li>
+        <li><strong>Tray Context Menu:</strong> Left-click toggles Show/Hide PopDeck. Right-click offers: <em>Show / Hide PopDeck</em> (bold), <em>Open All Docked</em>, <em>AudioRoute / CamTune / CalQuick / TimePulse</em> (focuses docked or popped-out), <em>Dock All Popped-Out Windows</em>, <em>Check for Module Updates</em>, <em>Always on Top</em>, <em>Start with Windows</em>, <em>Reset Layout &amp; Position</em>, and <em>Exit</em>.</li>
       </ul>
 
       <h3 id="sec-5-2">§5.2 Smart Hotkey Routing &amp; SignPath Foundation Compliance</h3>
       <ul>
         <li><strong>Unified Hotkey Routing (Zero Conflicts):</strong>
           <ul>
-            <li><code>Ctrl+Alt+D</code> — Show / Hide SnapDeck rail &amp; drawer.</li>
-            <li><code>Ctrl+Alt+M</code> (AudioRoute), <code>Ctrl+Alt+N</code> (CamTune), <code>Ctrl+Alt+K</code> (CalQuick), <code>Ctrl+Alt+T</code> (TimePulse) — when a module is loaded inside SnapDeck, its hotkey smartly opens/toggles that module inside the Unified Drawer (or focuses/hides its popped-out window if popped out!). When run standalone without SnapDeck, each standalone `.exe` registers its own hotkey identically.</li>
+            <li><code>Ctrl+Alt+D</code> — Show / Hide PopDeck rail &amp; drawer.</li>
+            <li><code>Ctrl+Alt+M</code> (AudioRoute), <code>Ctrl+Alt+N</code> (CamTune), <code>Ctrl+Alt+K</code> (CalQuick), <code>Ctrl+Alt+T</code> (TimePulse) — when a module is loaded inside PopDeck, its hotkey smartly opens/toggles that module inside the Unified Drawer (or focuses/hides its popped-out window if popped out!). When run standalone without PopDeck, each standalone `.exe` registers its own hotkey identically.</li>
           </ul>
         </li>
-        <li><strong>SignPath Foundation Compliance:</strong> Repository includes OSI <code>LICENSE</code>, <code>CODE_SIGNING_POLICY.md</code> (explicit SignPath attribution, solo Author/Reviewer/Approver role declaration, zero-telemetry Privacy Policy, clean removal steps), and tag-triggered GitHub Actions CI (<code>v*.*.*</code>) signing both <code>SnapDeck.exe</code> and standalone/module release assets with trusted Authenticode certificates.</li>
+        <li><strong>SignPath Foundation Compliance:</strong> Repository includes OSI <code>LICENSE</code>, <code>CODE_SIGNING_POLICY.md</code> (explicit SignPath attribution, solo Author/Reviewer/Approver role declaration, zero-telemetry Privacy Policy, clean removal steps), and tag-triggered GitHub Actions CI (<code>v*.*.*</code>) signing both <code>PopDeck.exe</code> and standalone/module release assets with trusted Authenticode certificates.</li>
       </ul>
     </section>
 
@@ -501,7 +501,7 @@
     <section id="sec-6">
       <h2>6. Visual Design System &amp; Theme Engine (Unified Suite Parity)</h2>
       <p>
-        SnapDeck shares 100% of its typography (<code>Segoe UI Variable Text</code>, tabular numerals), spacing rhythm,
+        PopDeck shares 100% of its typography (<code>Segoe UI Variable Text</code>, tabular numerals), spacing rhythm,
         <code>CornerRadius = 14</code>, <code>32×32 DIP</code> header buttons, smooth 8-tooth Fluent gear, <code>20/5</code> drop shadows, global slim <code>8 px</code> themed scrollbars, and frozen Dark/Light brush tokens byte-for-byte
         with <strong>AudioRoute v2.10.0</strong>, <strong>CamTune v2.6.0</strong>, <strong>CalQuick v1.12.0</strong>, and <strong>TimePulse v1.3.0</strong>:
       </p>
@@ -511,7 +511,7 @@
             <th>Resource Key</th>
             <th>Dark Theme (ARGB)</th>
             <th>Light Theme (ARGB)</th>
-            <th>Role in SnapDeck</th>
+            <th>Role in PopDeck</th>
           </tr>
         </thead>
         <tbody>
@@ -569,18 +569,18 @@
 
     <!-- SECTION 7 -->
     <section id="sec-7">
-      <h2>7. Modular Plugin Architecture (`ISnapWidgetModule`) &amp; Schema</h2>
+      <h2>7. Modular Plugin Architecture (`IPopWidgetModule`) &amp; Schema</h2>
 
-      <h3>§7.1 Dual-Host Architecture (One Module → Both SnapDeck &amp; Standalone `.exe`)</h3>
+      <h3>§7.1 Dual-Host Architecture (One Module → Both PopDeck &amp; Standalone `.exe`)</h3>
       <div class="diagram-wrap">
-        <svg viewBox="0 0 780 284" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SnapDeck Modular Plugin & Pop-Out Architecture">
+        <svg viewBox="0 0 780 284" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PopDeck Modular Plugin & Pop-Out Architecture">
           <defs>
             <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#60cdff" />
             </marker>
           </defs>
           <rect x="12" y="18" width="194" height="72" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
-          <text x="109" y="45" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">SnapDeck Edge Rail</text>
+          <text x="109" y="45" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">PopDeck Edge Rail</text>
           <text x="109" y="64" text-anchor="middle" fill="var(--muted)" font-size="11">48 px Rail · 380 px Drawer</text>
           <text x="109" y="80" text-anchor="middle" fill="var(--muted)" font-size="10.5">All-Docked · Peek · Tray</text>
 
@@ -591,7 +591,7 @@
 
           <rect x="256" y="18" width="210" height="72" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
           <text x="361" y="45" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">ModuleHost &amp; Contract</text>
-          <text x="361" y="64" text-anchor="middle" fill="var(--muted)" font-size="11">ISnapWidgetModule (.NET 8)</text>
+          <text x="361" y="64" text-anchor="middle" fill="var(--muted)" font-size="11">IPopWidgetModule (.NET 8)</text>
           <text x="361" y="80" text-anchor="middle" fill="var(--muted)" font-size="10.5">Shared Theme · Scale · Hotkeys</text>
 
           <rect x="256" y="148" width="210" height="72" rx="10" fill="var(--surface)" stroke="var(--warning)" stroke-width="1.5" />
@@ -600,19 +600,19 @@
           <text x="361" y="208" text-anchor="middle" fill="var(--muted)" font-size="10.5">SHA-256 + WinVerifyTrust</text>
 
           <rect x="516" y="12" width="250" height="46" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
-          <text x="641" y="33" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">modules\AudioRoute.Module.dll</text>
+          <text x="641" y="33" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">modules\AudioRoute.PopDeck.dll</text>
           <text x="641" y="49" text-anchor="middle" fill="var(--muted)" font-size="10.5">Also ships as standalone AudioRoute.exe</text>
 
           <rect x="516" y="66" width="250" height="46" rx="10" fill="var(--surface)" stroke="var(--success)" stroke-width="1.5" />
-          <text x="641" y="87" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">modules\CamTune.Module.dll</text>
+          <text x="641" y="87" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">modules\CamTune.PopDeck.dll</text>
           <text x="641" y="103" text-anchor="middle" fill="var(--muted)" font-size="10.5">Also ships as standalone CamTune.exe</text>
 
           <rect x="516" y="120" width="250" height="46" rx="10" fill="var(--surface)" stroke="#a78bfa" stroke-width="1.5" />
-          <text x="641" y="141" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">modules\CalQuick.Module.dll</text>
+          <text x="641" y="141" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">modules\CalQuick.PopDeck.dll</text>
           <text x="641" y="157" text-anchor="middle" fill="var(--muted)" font-size="10.5">Also ships as standalone CalQuick.exe</text>
 
           <rect x="516" y="174" width="250" height="46" rx="10" fill="var(--surface)" stroke="#fb923c" stroke-width="1.5" />
-          <text x="641" y="195" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">modules\TimePulse.Module.dll</text>
+          <text x="641" y="195" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">modules\TimePulse.PopDeck.dll</text>
           <text x="641" y="211" text-anchor="middle" fill="var(--muted)" font-size="10.5">Also ships as standalone TimePulse.exe</text>
 
           <rect x="516" y="230" width="250" height="36" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
@@ -629,16 +629,16 @@
         </svg>
       </div>
 
-      <h3>§7.2 Minimal Shared Plugin Interface (<code>SnapDeck.Contracts</code>)</h3>
+      <h3>§7.2 Minimal Shared Plugin Interface (<code>PopDeck.Contracts</code>)</h3>
       <p>
-        Each widget keeps 100% of its existing code and implements one tiny <code>ISnapWidgetModule</code> interface
+        Each widget keeps 100% of its existing code and implements one tiny <code>IPopWidgetModule</code> interface
         (~25 lines) so one codebase builds both a standalone <code>.exe</code> (for single-app users) and a native
-        SnapDeck <code>.Module.dll</code> plugin. <strong>SnapDeck intentionally supports native <code>*.Module.dll</code>
+        PopDeck <code>.PopDeck.dll</code> plugin. <strong>PopDeck intentionally supports native <code>*.PopDeck.dll</code>
         plugins only (no external <code>.exe</code> picker or fallback)</strong> so every item on the rail guarantees
         100% consistent Unified Drawer docking, <code>⊞ All Docked</code> merging, single-tray ownership, live theme
         synchronization, and seamless <code>↗ Pop-out</code> / <code>↙ Dock</code>:
       </p>
-<pre>public interface ISnapWidgetModule : IDisposable
+<pre>public interface IPopWidgetModule : IDisposable
 {
     int ContractApiVersion { get; }         // 1 (additive-only; checked before load!)
     string Id { get; }                      // "audioroute" | "camtune" | "calquick"
@@ -648,7 +648,7 @@
     string AccentColorHex { get; }          // "#60CDFF"
     ImageSource? GetIcon();                 // Embedded Option I 256px PNG
 
-    void Initialize(ISnapHostContext host); // Shared theme, toast, active portable DataDir
+    void Initialize(IPopHostContext host); // Shared theme, toast, active portable DataDir
     FrameworkElement CreateMainView();      // Main body (re-parentable Docked &lt;-&gt; Pop-out!)
     FrameworkElement? CreateSideDrawer();   // Optional sidecar (CamTune Preview / CalQuick Agenda)
     FrameworkElement? CreateSettingsView(); // Optional module-specific Settings section
@@ -658,22 +658,22 @@
     event Action&lt;WidgetBadgeState&gt;? BadgeChanged; // Live dot + header pill (Mic Muted / LIVE / 8m)
 }</pre>
       <ul>
-        <li><strong>Contract Compatibility Guard (<code>ContractApiVersion = 1</code>):</strong> App versions (e.g., AudioRoute <code>v2.6 → v2.7 → v3.0</code>) evolve completely independently of SnapDeck. Because <code>ISnapWidgetModule</code> is additive-only, any v1 module runs on any SnapDeck v1.x+. Before loading, SnapDeck checks <code>ContractApiVersion</code>; if a future module ever requires a newer host API, SnapDeck shows a clean <em>"Update SnapDeck to load"</em> badge instead of crashing.</li>
-        <li><strong>Early Badge Subscription &amp; Lazy Secondary Views:</strong> <code>ModuleLoader.LoadModule()</code> subscribes to <code>ISnapWidgetModule.BadgeChanged</code> <em>before</em> invoking <code>Initialize()</code> so startup badges (muted mic, upcoming meeting alert) are never lost, and defers calling <code>CreateSideDrawer()</code> / <code>CreateSettingsView()</code> until first opened (<code>EnsureSideDrawerView()</code> / <code>EnsureSettingsView()</code>) to keep startup memory lean.</li>
-        <li><strong>100% Pure Portable Collision-Free Filenames (No <code>%APPDATA%</code> Fallback):</strong> Everything lives purely portably right beside <code>SnapDeck.exe</code> using prefixed filenames: <code>snapdeck-settings.json</code>, <code>audioroute-settings.json</code>, <code>camtune-settings.json</code>, <code>calquick-settings.json</code>, and <code>timepulse-settings.json</code> (no <code>%APPDATA%</code> fallback or legacy <code>settings.json</code> migration).</li>
-        <li><strong>Crash Isolation Guard:</strong> SnapDeck wraps every module's lifecycle and UI callbacks in fault boundaries so a bug in one widget module displays an inline recovery card (<em>"AudioRoute paused · Reload Module"</em>) without crashing the Edge Rail or sibling modules.</li>
+        <li><strong>Contract Compatibility Guard (<code>ContractApiVersion = 1</code>):</strong> App versions (e.g., AudioRoute <code>v2.6 → v2.7 → v3.0</code>) evolve completely independently of PopDeck. Because <code>IPopWidgetModule</code> is additive-only, any v1 module runs on any PopDeck v1.x+. Before loading, PopDeck checks <code>ContractApiVersion</code>; if a future module ever requires a newer host API, PopDeck shows a clean <em>"Update PopDeck to load"</em> badge instead of crashing.</li>
+        <li><strong>Early Badge Subscription &amp; Lazy Secondary Views:</strong> <code>ModuleLoader.LoadModule()</code> subscribes to <code>IPopWidgetModule.BadgeChanged</code> <em>before</em> invoking <code>Initialize()</code> so startup badges (muted mic, upcoming meeting alert) are never lost, and defers calling <code>CreateSideDrawer()</code> / <code>CreateSettingsView()</code> until first opened (<code>EnsureSideDrawerView()</code> / <code>EnsureSettingsView()</code>) to keep startup memory lean.</li>
+        <li><strong>100% Pure Portable Collision-Free Filenames (No <code>%APPDATA%</code> Fallback):</strong> Everything lives purely portably right beside <code>PopDeck.exe</code> using prefixed filenames: <code>popdeck-settings.json</code>, <code>audioroute-settings.json</code>, <code>camtune-settings.json</code>, <code>calquick-settings.json</code>, and <code>timepulse-settings.json</code> (no <code>%APPDATA%</code> fallback or legacy <code>settings.json</code> migration).</li>
+        <li><strong>Crash Isolation Guard:</strong> PopDeck wraps every module's lifecycle and UI callbacks in fault boundaries so a bug in one widget module displays an inline recovery card (<em>"AudioRoute paused · Reload Module"</em>) without crashing the Edge Rail or sibling modules.</li>
       </ul>
 
-      <h3>§7.3 Zero-Maintenance Module Discovery (<code>catalog.json</code> → <code>releases/latest</code> + Local <code>.Module.dll</code>)</h3>
+      <h3>§7.3 Zero-Maintenance Module Discovery (<code>catalog.json</code> → <code>releases/latest</code> + Local <code>.PopDeck.dll</code>)</h3>
       <p>
-        <strong>Normal app updates require zero edits to SnapDeck or <code>catalog.json</code>, and brand-new apps never
-        require rebuilding <code>SnapDeck.exe</code>.</strong> Each app's own CI release builds and signs both its
-        standalone <code>.exe</code> and its <code>.Module.dll</code> (plus <code>SHA256SUMS.txt</code>) in one tag run.
+        <strong>Normal app updates require zero edits to PopDeck or <code>catalog.json</code>, and brand-new apps never
+        require rebuilding <code>PopDeck.exe</code>.</strong> Each app's own CI release builds and signs both its
+        standalone <code>.exe</code> and its <code>.PopDeck.dll</code> (plus <code>SHA256SUMS.txt</code>) in one tag run.
         Clicking the rail's <code>+</code> button opens the floating Module Catalog popover backed by:
       </p>
       <ol>
-        <li><strong>Remote <code>catalog.json</code> Repo Index (1-Click Signed Install/Update):</strong> On explicit user click (never at silent startup), SnapDeck fetches a tiny repo index hosted in the SnapDeck GitHub repo (e.g., <code>https://raw.githubusercontent.com/arpkan/snap-deck/main/catalog.json</code>). Each entry points only to the app's GitHub <code>repo</code>—SnapDeck queries each repo's <code>/releases/latest</code> API and signed <code>SHA256SUMS.txt</code> automatically! You only add a 5-line entry to <code>catalog.json</code> once when you create a brand-new app; everyday app updates appear automatically with zero manual edits. Clicking <strong>Install/Update</strong> downloads the signed <code>*.Module-{arch}.dll</code>, verifies SHA-256 + Win32 <code>WinVerifyTrust</code>, saves it into <code>modules\</code>, and mounts it live.</li>
-        <li><strong><code>+ Import local .Module.dll…</code> (Optional Offline / Dev Builds):</strong> At the bottom of the Catalog popover, users or developers can pick a local <code>*.Module.dll</code> file (only <code>.Module.dll</code>—never <code>.exe</code>) to copy/load into <code>modules\</code> for full Unified Drawer docking + <code>↗ Pop-out</code>. SnapDeck also auto-discovers any <code>modules\*.Module.dll</code> dropped in manually on startup.</li>
+        <li><strong>Remote <code>catalog.json</code> Repo Index (1-Click Signed Install/Update):</strong> On explicit user click (never at silent startup), PopDeck fetches a tiny repo index hosted in the PopDeck GitHub repo (e.g., <code>https://raw.githubusercontent.com/arpkan/pop-deck/main/catalog.json</code>). Each entry points only to the app's GitHub <code>repo</code>—PopDeck queries each repo's <code>/releases/latest</code> API and signed <code>SHA256SUMS.txt</code> automatically! You only add a 5-line entry to <code>catalog.json</code> once when you create a brand-new app; everyday app updates appear automatically with zero manual edits. Clicking <strong>Install/Update</strong> downloads the signed <code>*.Module-{arch}.dll</code>, verifies SHA-256 + Win32 <code>WinVerifyTrust</code>, saves it into <code>modules\</code>, and mounts it live.</li>
+        <li><strong><code>+ Import local .PopDeck.dll…</code> (Optional Offline / Dev Builds):</strong> At the bottom of the Catalog popover, users or developers can pick a local <code>*.PopDeck.dll</code> file (only <code>.PopDeck.dll</code>—never <code>.exe</code>) to copy/load into <code>modules\</code> for full Unified Drawer docking + <code>↗ Pop-out</code>. PopDeck also auto-discovers any <code>modules\*.PopDeck.dll</code> dropped in manually on startup.</li>
       </ol>
 <pre>// Remote catalog.json (edit ONLY once when launching a brand-new app — never on normal updates!)
 {
@@ -684,7 +684,7 @@
       "displayName": "AudioRoute",
       "description": "Audio routing &amp; per-app volume",
       "repo": "arpkan/audio-route",
-      "assetPattern": "AudioRoute.Module-win-{arch}.dll",
+      "assetPattern": "AudioRoute.PopDeck-win-{arch}.dll",
       "checksumAsset": "SHA256SUMS.txt",
       "defaultHotkey": "Ctrl+Alt+M",
       "accentHex": "#60CDFF"
@@ -694,7 +694,7 @@
       "displayName": "CamTune",
       "description": "Webcam lighting &amp; live preview",
       "repo": "arpkan/cam-tune",
-      "assetPattern": "CamTune.Module-win-{arch}.dll",
+      "assetPattern": "CamTune.PopDeck-win-{arch}.dll",
       "checksumAsset": "SHA256SUMS.txt",
       "defaultHotkey": "Ctrl+Alt+N",
       "accentHex": "#6EE7B7"
@@ -704,7 +704,7 @@
       "displayName": "CalQuick",
       "description": "Month glance, quick-add &amp; holidays",
       "repo": "arpkan/cal-quick",
-      "assetPattern": "CalQuick.Module-win-{arch}.dll",
+      "assetPattern": "CalQuick.PopDeck-win-{arch}.dll",
       "checksumAsset": "SHA256SUMS.txt",
       "defaultHotkey": "Ctrl+Alt+K",
       "accentHex": "#A78BFA"
@@ -714,7 +714,7 @@
       "displayName": "TimePulse",
       "description": "3 world clocks with weather &amp; visual timer",
       "repo": "arpkan/time-pulse",
-      "assetPattern": "TimePulse.Module-win-{arch}.dll",
+      "assetPattern": "TimePulse.PopDeck-win-{arch}.dll",
       "checksumAsset": "SHA256SUMS.txt",
       "defaultHotkey": "Ctrl+Alt+T",
       "accentHex": "#FB923C"
@@ -725,15 +725,15 @@
       <h3>§7.4 Pre-Existing Standalone Apps: Portable <code>DataDir</code> Linking &amp; Non-Destructive Handover</h3>
       <p>
         Users who already run standalone <code>AudioRoute.exe</code>, <code>CamTune.exe</code>, or <code>CalQuick.exe</code>
-        in their own portable folders transition into SnapDeck with <strong>zero moved <code>.exe</code> files, zero duplicated
+        in their own portable folders transition into PopDeck with <strong>zero moved <code>.exe</code> files, zero duplicated
         settings files, and zero hotkey conflicts</strong>:
       </p>
       <ul>
-        <li><strong>Original <code>.exe</code> Never Moved or Deleted:</strong> Installing a <code>.Module.dll</code> places only the lightweight plugin inside <code>SnapDeck\modules\</code>. Any pre-existing standalone <code>.exe</code> stays untouched wherever the user put it.</li>
-        <li><strong>Shared Single-Source Portable Config (<code>DataDir</code> Pointer):</strong> Instead of copying a pre-existing app's config (which would create two diverging files), SnapDeck stores a <code>DataDir</code> folder pointer in <code>snapdeck-settings.json</code> (e.g., <code>"DataDir": "C:\\Apps\\CalQuick"</code>) and passes it directly into <code>ISnapWidgetModule.Initialize(host)</code> via <code>host.ActiveDataDir</code>. Both SnapDeck and the pre-existing standalone <code>.exe</code> read and write the <strong>exact same pure-portable <code>&lt;app&gt;-settings.json</code></strong> (plus CalQuick's <code>calquick-tokens.bin</code> / <code>calquick-cache.json</code> / <code>calquick-imports\</code> and TimePulse's <code>timepulse-weather-cache.json</code>)—zero <code>%APPDATA%</code> fallback and never out of sync.</li>
-        <li><strong>Running Standalone Detection &amp; Safe Handover:</strong> Before loading a module whose standalone single-instance mutex is already active (e.g., <code>CalQuick.exe</code> is open), SnapDeck displays a non-destructive inline prompt inside the Unified Drawer:
-          <em>"CalQuick is already running standalone — <strong>[Move into SnapDeck]</strong> · <strong>[Keep Standalone]</strong>"</em>.
-          Choosing <strong>Move into SnapDeck</strong>: (1) records the standalone app's folder as <code>DataDir</code>, (2) signals its graceful exit event (<code>Local\&lt;App&gt;_Net8_Exit_Event</code>), (3) disables the old standalone Windows <code>Run</code> auto-start entry so only SnapDeck auto-starts, and (4) mounts the module cleanly without any hotkey collision.</li>
+        <li><strong>Original <code>.exe</code> Never Moved or Deleted:</strong> Installing a <code>.PopDeck.dll</code> places only the lightweight plugin inside <code>PopDeck\modules\</code>. Any pre-existing standalone <code>.exe</code> stays untouched wherever the user put it.</li>
+        <li><strong>Shared Single-Source Portable Config (<code>DataDir</code> Pointer):</strong> Instead of copying a pre-existing app's config (which would create two diverging files), PopDeck stores a <code>DataDir</code> folder pointer in <code>popdeck-settings.json</code> (e.g., <code>"DataDir": "C:\\Apps\\CalQuick"</code>) and passes it directly into <code>IPopWidgetModule.Initialize(host)</code> via <code>host.ActiveDataDir</code>. Both PopDeck and the pre-existing standalone <code>.exe</code> read and write the <strong>exact same pure-portable <code>&lt;app&gt;-settings.json</code></strong> (plus CalQuick's <code>calquick-tokens.bin</code> / <code>calquick-cache.json</code> / <code>calquick-imports\</code> and TimePulse's <code>timepulse-weather-cache.json</code>)—zero <code>%APPDATA%</code> fallback and never out of sync.</li>
+        <li><strong>Running Standalone Detection &amp; Safe Handover:</strong> Before loading a module whose standalone single-instance mutex is already active (e.g., <code>CalQuick.exe</code> is open), PopDeck displays a non-destructive inline prompt inside the Unified Drawer:
+          <em>"CalQuick is already running standalone — <strong>[Move into PopDeck]</strong> · <strong>[Keep Standalone]</strong>"</em>.
+          Choosing <strong>Move into PopDeck</strong>: (1) records the standalone app's folder as <code>DataDir</code>, (2) signals its graceful exit event (<code>Local\&lt;App&gt;_Net8_Exit_Event</code>), (3) disables the old standalone Windows <code>Run</code> auto-start entry so only PopDeck auto-starts, and (4) mounts the module cleanly without any hotkey collision.</li>
       </ul>
 
       <h3>§7.5 Source Module Map</h3>
@@ -745,24 +745,24 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><code>SnapDeck.Contracts/ISnapWidgetModule.cs</code></td><td>Tiny shared interface &amp; <code>ISnapHostContext</code> (including <code>ActiveDataDir</code>) referenced by SnapDeck and each widget module.</td></tr>
+          <tr><td><code>PopDeck.Contracts/IPopWidgetModule.cs</code></td><td>Tiny shared interface &amp; <code>IPopHostContext</code> (including <code>ActiveDataDir</code>) referenced by PopDeck and each widget module.</td></tr>
           <tr><td><code>src/App.cs</code></td><td>STA entry point, single-instance mutex &amp; wakeup event watcher, explicit-shutdown WPF lifecycle, <code>--selftest</code> runner.</td></tr>
           <tr><td><code>src/Models.cs</code></td><td>DTOs: <code>DeckSettings</code>, <code>ModuleEntry</code> (including portable <code>DataDir</code>), <code>DashboardPreset</code> (layout mode, drawer width, module subset/order, card spans, Compact/Full <code>FullModuleIds</code>), <code>CatalogManifest</code>, <code>PopoutWindowState</code>, <code>WidgetBadgeState</code>.</td></tr>
-          <tr><td><code>src/ModuleLoader.cs</code></td><td>Auto-discovers <code>modules\*.Module.dll</code> via <code>AssemblyLoadContext</code>, checks <code>ContractApiVersion</code>, resolves portable <code>DataDir</code> pointers, and detects running standalone mutexes for safe handover.</td></tr>
+          <tr><td><code>src/ModuleLoader.cs</code></td><td>Auto-discovers <code>modules\*.PopDeck.dll</code> via <code>AssemblyLoadContext</code>, checks <code>ContractApiVersion</code>, resolves portable <code>DataDir</code> pointers, and detects running standalone mutexes for safe handover.</td></tr>
           <tr><td><code>src/EdgeDockController.cs</code></td><td>Multi-monitor <code>rcWork</code> pinning (Right/Left edge), anchored inward drawer shift math, and optional <code>6 px</code> Edge Auto-Hide Peek timer/handle.</td></tr>
           <tr><td><code>src/PopoutHostWindow.cs</code></td><td>Borderless Fluent standalone host window for popped-out modules (<code>380 px</code>, free 2-axis resizing, independent Pin &amp; sidecar drawer, <code>↙ Dock</code> button).</td></tr>
-          <tr><td><code>src/ModuleUpdater.cs</code></td><td>User-initiated remote <code>catalog.json</code> fetch, automatic per-repo GitHub <code>releases/latest</code> + <code>SHA256SUMS.txt</code> + Win32 <code>WinVerifyTrust</code> verification, and <code>+ Import local .Module.dll…</code> handler.</td></tr>
-          <tr><td><code>src/SettingsManager.cs</code></td><td>Portable <code>snapdeck-settings.json</code> next to <code>SnapDeck.exe</code> + Windows <code>Run</code> registry toggle.</td></tr>
+          <tr><td><code>src/ModuleUpdater.cs</code></td><td>User-initiated remote <code>catalog.json</code> fetch, automatic per-repo GitHub <code>releases/latest</code> + <code>SHA256SUMS.txt</code> + Win32 <code>WinVerifyTrust</code> verification, and <code>+ Import local .PopDeck.dll…</code> handler.</td></tr>
+          <tr><td><code>src/SettingsManager.cs</code></td><td>Portable <code>popdeck-settings.json</code> next to <code>PopDeck.exe</code> + Windows <code>Run</code> registry toggle.</td></tr>
           <tr><td><code>src/ThemePalette.cs</code></td><td>Unified Dark/Light frozen brush palettes + <code>BrushScrimBg</code> + <code>BrushFocusRing</code> + <code>BrushSwitchTrackOff</code> + Windows 11 <code>AppsUseLightTheme</code> live sync.</td></tr>
           <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> for <code>Ctrl+Alt+D</code> + smart routing of loaded module hotkeys (<code>M</code>/<code>N</code>/<code>K</code>/<code>T</code>) with conflict detection.</td></tr>
-          <tr><td><code>src/TrayIconManager.cs</code></td><td>Single unified cached dual-state <code>NotifyIcon</code> (<code>snapdeck.ico</code> + <code>snapdeck-update.ico</code>) and context menu.</td></tr>
+          <tr><td><code>src/TrayIconManager.cs</code></td><td>Single unified cached dual-state <code>NotifyIcon</code> (<code>popdeck.ico</code> + <code>popdeck-update.ico</code>) and context menu.</td></tr>
           <tr><td><code>src/MainWindow.cs</code></td><td><code>48 px</code> Edge Icon Rail, anchored <code>380 px</code> Unified Dashboard Drawer, <code>⊞ All Docked</code> Bento/Stack host, floating Settings &amp; Catalog overlays, and floating toast.</td></tr>
         </tbody>
       </table>
 
-      <h3>§7.6 Settings JSON Schema (<code>snapdeck-settings.json</code>)</h3>
+      <h3>§7.6 Settings JSON Schema (<code>popdeck-settings.json</code>)</h3>
 <pre>{
-  "CatalogUrl": "https://raw.githubusercontent.com/arpkan/snap-deck/main/catalog.json",
+  "CatalogUrl": "https://raw.githubusercontent.com/arpkan/pop-deck/main/catalog.json",
   "RailAnchorLeftPx": 2504,
   "RailAnchorTopPx": 220,
   "HasPixelPosition": true,
@@ -897,22 +897,22 @@
     }
   ]
 }</pre>
-      <p class="muted" style="margin-top:6px;"><em>Note:</em> The array order of <code>Modules</code> in <code>snapdeck-settings.json</code> is the authoritative persisted order shared by the <code>48 px</code> side rail, <code>⊞ All Docked</code> view, Settings module list, and tray menu.</p>
+      <p class="muted" style="margin-top:6px;"><em>Note:</em> The array order of <code>Modules</code> in <code>popdeck-settings.json</code> is the authoritative persisted order shared by the <code>48 px</code> side rail, <code>⊞ All Docked</code> view, Settings module list, and tray menu.</p>
     </section>
 
     <!-- SECTION 8 -->
     <section id="sec-8">
       <h2>8. QA Verification Checklist</h2>
       <ul class="qa-list">
-        <li><span class="qa-id">QA-01</span><strong>Native ARM64 &amp; x64 Builds &amp; Dual Standalone Mode:</strong> <code>SnapDeck.exe</code> runs natively with zero NuGet bloat; each widget module builds cleanly as both a standalone <code>.exe</code> (for single-app users) and a <code>modules\*.Module.dll</code> plugin.</li>
+        <li><span class="qa-id">QA-01</span><strong>Native ARM64 &amp; x64 Builds &amp; Dual Standalone Mode:</strong> <code>PopDeck.exe</code> runs natively with zero NuGet bloat; each widget module builds cleanly as both a standalone <code>.exe</code> (for single-app users) and a <code>modules\*.PopDeck.dll</code> plugin.</li>
         <li><span class="qa-id">QA-02</span><strong>Anchored <code>48 px</code> Edge Rail &amp; Inward Unified Drawer:</strong> Clicking any rail icon expands the <code>380 px</code> Unified Drawer inward (Left when right-docked, Right when left-docked) while keeping the <code>48 px</code> rail strictly motionless (<code>DeltaX_rail = 0 px</code>, <code>DeltaY_rail = 0 px</code>); clicking the active icon again collapses cleanly back to the rail.</li>
-        <li><span class="qa-id">QA-03</span><strong>Seamless <code>↗ Pop-out</code> &amp; <code>↙ Dock Back</code> Lifecycle:</strong> Popping out AudioRoute, CamTune, or CalQuick creates an independent floating window (freely draggable, resizable, pinnable, with its own sidecar drawer) without interrupting live audio/camera/calendar state; rail icon shows <code>↗</code> badge; clicking <code>↙ Dock</code> re-attaches seamlessly back inside SnapDeck and persists state across restarts.</li>
-        <li><span class="qa-id">QA-04</span><strong>Flexible <code>⊞ All Docked</code> Grid, Free 2D Drag &amp; User-Saved Dashboard Presets:</strong> Switching between <code>Auto</code> / <code>1-Col</code> / <code>2-Col Bento</code> / <code>3-Col Board</code> reflows docked modules and widens/narrows the drawer inward cleanly (<code>DeltaX_rail = 0 px</code>, clamped inside <code>rcWork</code>) with <code>VerticalAlignment = Top</code>; grabbing any card header drags it to any column and row; other cards make room and close gaps with no overlap and an <code>8 px</code> gap, with a landing outline and no board background; card moves and <code>Tidy</code> can be undone (<code>1-Col</code> uses live swap-as-you-drag; zero <code>↑</code>/<code>↓</code> arrow buttons cluttering headers, <code>Alt+Arrow</code> keyboard accessible); cards support <code>↔</code> 2-column span toggles and <strong>Compact / Full</strong> mode toggles (<code>⤢</code>/<code>⤡</code>); popped-out modules show compact <code>Focus / ↙ Dock</code> chips; the bookmark button persists custom board arrangements (subset, order, layout mode, drawer width, spans, <code>FullModuleIds</code>) to <code>snapdeck-settings.json</code> and custom deletes support 4.5 s Undo.</li>
+        <li><span class="qa-id">QA-03</span><strong>Seamless <code>↗ Pop-out</code> &amp; <code>↙ Dock Back</code> Lifecycle:</strong> Popping out AudioRoute, CamTune, or CalQuick creates an independent floating window (freely draggable, resizable, pinnable, with its own sidecar drawer) without interrupting live audio/camera/calendar state; rail icon shows <code>↗</code> badge; clicking <code>↙ Dock</code> re-attaches seamlessly back inside PopDeck and persists state across restarts.</li>
+        <li><span class="qa-id">QA-04</span><strong>Flexible <code>⊞ All Docked</code> Grid, Free 2D Drag &amp; User-Saved Dashboard Presets:</strong> Switching between <code>Auto</code> / <code>1-Col</code> / <code>2-Col Bento</code> / <code>3-Col Board</code> reflows docked modules and widens/narrows the drawer inward cleanly (<code>DeltaX_rail = 0 px</code>, clamped inside <code>rcWork</code>) with <code>VerticalAlignment = Top</code>; grabbing any card header drags it to any column and row; other cards make room and close gaps with no overlap and an <code>8 px</code> gap, with a landing outline and no board background; card moves and <code>Tidy</code> can be undone (<code>1-Col</code> uses live swap-as-you-drag; zero <code>↑</code>/<code>↓</code> arrow buttons cluttering headers, <code>Alt+Arrow</code> keyboard accessible); cards support <code>↔</code> 2-column span toggles and <strong>Compact / Full</strong> mode toggles (<code>⤢</code>/<code>⤡</code>); popped-out modules show compact <code>Focus / ↙ Dock</code> chips; the bookmark button persists custom board arrangements (subset, order, layout mode, drawer width, spans, <code>FullModuleIds</code>) to <code>popdeck-settings.json</code> and custom deletes support 4.5 s Undo.</li>
         <li><span class="qa-id">QA-05</span><strong>Edge Pinning, Multi-Monitor Clamping &amp; Optional Auto-Hide Peek:</strong> Dragging the rail snaps cleanly to Right/Left edges of any monitor inside <code>rcWork</code>; optional Edge Auto-Hide Peek tucks to a <code>6 px</code> glowing handle on focus loss and expands on hover or <code>Ctrl+Alt+D</code>.</li>
         <li><span class="qa-id">QA-06</span><strong>Floating Overlays &amp; Locked-Height Settings:</strong> Settings, Module Catalog/Updates, and Scene Editor open without moving the layout (<code>DeltaH = 0 px</code>, <code>DeltaY = 0 px</code>) using <code>BrushScrimBg</code> click-away scrims and <code>Esc</code> dismissal.</li>
         <li><span class="qa-id">QA-07</span><strong>Suite Theme &amp; Visual Parity:</strong> Matches AudioRoute v2.10.0, CamTune v2.6.0, CalQuick v1.12.0, and TimePulse v1.3.0 pixel-for-pixel (<code>CornerRadius = 14</code>, <code>32×32 DIP</code> buttons, smooth 8-tooth Fluent gear, <code>3×18</code> active rail edge bar, global slim themed scrollbars, live <code>Windows Dark/Light</code> Appearance tag, dedicated <code>UI SIZE (THIS MONITOR)</code> &amp; <code>APPEARANCE</code> cards, <code>20/5</code> shadows); switching Dark/Light/Auto re-themes the rail, Unified Drawer, and every popped-out window live.</li>
-        <li><span class="qa-id">QA-08</span><strong>Smart Global Hotkeys &amp; 100% Pure Portable Single-Source Configs:</strong> <code>Ctrl+Alt+D</code> toggles SnapDeck; <code>Ctrl+Alt+M/N/K/T</code> route directly to the docked drawer or popped-out window (surfacing registration conflicts via toast &amp; Settings note); fresh configs write purely portably to <code>&lt;app&gt;-settings.json</code> beside <code>SnapDeck.exe</code> (zero <code>%APPDATA%</code> fallback or legacy migration), while pre-existing standalone apps link via <code>DataDir</code> without copying or moving the <code>.exe</code>. Embedded module Settings hide standalone host-owned controls.</li>
-        <li><span class="qa-id">QA-09</span><strong>Strictly Native <code>.Module.dll</code> Catalog, Auto-Updates &amp; Safe Handover:</strong> Remote <code>catalog.json</code> indexes repos once and resolves new app releases automatically via GitHub <code>releases/latest</code> + <code>SHA256SUMS.txt</code> (zero edits to SnapDeck or <code>catalog.json</code> on normal updates); <code>ContractApiVersion</code> is verified before load; <code>+ Import local .Module.dll…</code> accepts only native <code>*.Module.dll</code> plugins (no external <code>.exe</code> fallback); launching a module whose standalone <code>.exe</code> is already running triggers the non-destructive <em>Move into SnapDeck / Keep Standalone</em> handover prompt cleanly.</li>
+        <li><span class="qa-id">QA-08</span><strong>Smart Global Hotkeys &amp; 100% Pure Portable Single-Source Configs:</strong> <code>Ctrl+Alt+D</code> toggles PopDeck; <code>Ctrl+Alt+M/N/K/T</code> route directly to the docked drawer or popped-out window (surfacing registration conflicts via toast &amp; Settings note); fresh configs write purely portably to <code>&lt;app&gt;-settings.json</code> beside <code>PopDeck.exe</code> (zero <code>%APPDATA%</code> fallback or legacy migration), while pre-existing standalone apps link via <code>DataDir</code> without copying or moving the <code>.exe</code>. Embedded module Settings hide standalone host-owned controls.</li>
+        <li><span class="qa-id">QA-09</span><strong>Strictly Native <code>.PopDeck.dll</code> Catalog, Auto-Updates &amp; Safe Handover:</strong> Remote <code>catalog.json</code> indexes repos once and resolves new app releases automatically via GitHub <code>releases/latest</code> + <code>SHA256SUMS.txt</code> (zero edits to PopDeck or <code>catalog.json</code> on normal updates); <code>ContractApiVersion</code> is verified before load; <code>+ Import local .PopDeck.dll…</code> accepts only native <code>*.PopDeck.dll</code> plugins (no external <code>.exe</code> fallback); launching a module whose standalone <code>.exe</code> is already running triggers the non-destructive <em>Move into PopDeck / Keep Standalone</em> handover prompt cleanly.</li>
         <li><span class="qa-id">QA-10</span><strong>Signed Module Updates &amp; SignPath Compliance:</strong> Zero unsolicited startup network calls; user-triggered Install/Update verifies SHA-256 + Authenticode (<code>WinVerifyTrust</code>); <code>CODE_SIGNING_POLICY.md</code>, OSI <code>LICENSE</code>, and CI workflow satisfy SignPath Foundation requirements.</li>
       </ul>
     </section>
@@ -930,13 +930,25 @@
         </thead>
         <tbody>
           <tr>
+            <td><code>v2.3</code></td>
+            <td>2026-12-31</td>
+            <td>
+              <strong>SnapDeck is now called PopDeck</strong> (App <code>v2.0.0</code>). Earlier rows in this table use the new name for the same app.
+              (1) On first start, PopDeck copies <code>snapdeck-settings.json</code> from its own folder to <code>popdeck-settings.json</code>, keeps the old file, and moves the Start with Windows entry of that folder;
+              (2) if SnapDeck is still running, PopDeck offers to close it first, because both use the same shortcuts and widgets;
+              (3) widget files are now <code>*.PopDeck.dll</code>. A <code>*.Module.dll</code> made for SnapDeck keeps its place and shows <code>Update</code>, which updates all of them; SnapDeck ignores the new files;
+              (4) the catalog is <code>popdeck-catalog.json</code>. <code>catalog.json</code> stays for SnapDeck and offers it no new versions;
+              (5) the welcome page says what PopDeck is, and a one-time message explains the new name.
+            </td>
+          </tr>
+          <tr>
             <td><code>v2.2</code></td>
             <td>2026-12-30</td>
             <td>
               (1) <strong>Each deck remembers its own size</strong> (§3.1): every All Docked preset and every app's single view has its own width and height, applied when switching; replaces the shared <code>DrawerCustomHeightDip</code>;
               (2) <strong>Settings aligned with the suite</strong> (§4): <code>← Back</code> instead of <code>Done</code>, the same card order, app icons in Installed Modules, <code>10%</code> UI size steps, and no scroll jump after a change;
-              (3) CamTune's camera icon is now its live video button inside SnapDeck, and asking for one app's side panel while another's is open switches to it instead of only closing;
-              (4) When Windows closes SnapDeck, for example at a restart, it no longer starts hidden the next time;
+              (3) CamTune's camera icon is now its live video button inside PopDeck, and asking for one app's side panel while another's is open switches to it instead of only closing;
+              (4) When Windows closes PopDeck, for example at a restart, it no longer starts hidden the next time;
               (5) Self-tests: <code>125/125</code> PASS with all four modules, <code>97/97</code> without.
             </td>
           </tr>
@@ -988,11 +1000,11 @@
             <td><code>v1.7</code></td>
             <td>2026-12-30</td>
             <td>
-              Shipped <strong>SnapDeck v1.2.0</strong> (<code>76/76 --selftest</code> PASS) with connected Compact-Mode modules (<strong>AudioRoute v2.10.0</strong>, <strong>CamTune v2.6.0</strong>, <strong>CalQuick v1.12.0</strong>, <strong>TimePulse v1.3.0</strong>), upgrading <strong><code>⊞ All Docked</code></strong> into a <strong>flexible, user-presettable Bento/Board dashboard</strong> (§2.2, §3.2, §7.5–7.6, QA-04):
+              Shipped <strong>PopDeck v1.2.0</strong> (<code>76/76 --selftest</code> PASS) with connected Compact-Mode modules (<strong>AudioRoute v2.10.0</strong>, <strong>CamTune v2.6.0</strong>, <strong>CalQuick v1.12.0</strong>, <strong>TimePulse v1.3.0</strong>), upgrading <strong><code>⊞ All Docked</code></strong> into a <strong>flexible, user-presettable Bento/Board dashboard</strong> (§2.2, §3.2, §7.5–7.6, QA-04):
               (1) Added 4 instant layout modes (<code>Auto</code>, <code>1-Col</code> <code>380 px</code>,
               <code>2-Col Bento</code> <code>720 px</code>, <code>3-Col Board</code> <code>980 px</code>, resizable up to
               <code>1140 px</code> inside <code>rcWork</code> while keeping the <code>48 px</code> rail strictly anchored);
-              (2) Replaced card <code>↑</code>/<code>↓</code> arrow buttons with <strong>free 2D drag-and-drop card moving</strong> (live swap-as-you-drag across rows &amp; columns via <code>⋮⋮</code> / card header, plus <code>Alt+Arrow</code> keyboard accessibility), <code>↔</code> 1×/2× column span toggles (<code>26×26 DIP</code>), and per-card <strong>Compact / Full mode</strong> toggles (<code>⤢</code>/<code>⤡</code> + <code>ISnapWidgetModule.SetCompactMode(bool)</code>, including CalQuick's 1-week strip + Quick-Add and TimePulse's single-row natural-aspect-ratio Local city tile + tappable circle + <code>−1m</code>/<code>+1m</code>/Reset);
+              (2) Replaced card <code>↑</code>/<code>↓</code> arrow buttons with <strong>free 2D drag-and-drop card moving</strong> (live swap-as-you-drag across rows &amp; columns via <code>⋮⋮</code> / card header, plus <code>Alt+Arrow</code> keyboard accessibility), <code>↔</code> 1×/2× column span toggles (<code>26×26 DIP</code>), and per-card <strong>Compact / Full mode</strong> toggles (<code>⤢</code>/<code>⤡</code> + <code>IPopWidgetModule.SetCompactMode(bool)</code>, including CalQuick's 1-week strip + Quick-Add and TimePulse's single-row natural-aspect-ratio Local city tile + tappable circle + <code>−1m</code>/<code>+1m</code>/Reset);
               (3) Replaced fixed scenes with full <strong>User-Saved Dashboard Presets</strong> (<code>DashboardPresets</code>,
               roomy <code>28 DIP</code> preset pills &amp; <code>26 DIP</code> layout pills, zero-shift <code>+ Save Preset</code> floating popover with name, 8-color dot swatch, module checkboxes, layout mode, width, order, spans, Compact/Full <code>FullModuleIds</code>, and 4.5 s Undo delete toast);
               (4) Aligned Settings <strong>UI Size (This Monitor)</strong> and <strong>Appearance</strong> into two
@@ -1005,12 +1017,12 @@
             <td><code>v1.6</code></td>
             <td>2026-12-29</td>
             <td>
-              Synced specification with shipped <strong>SnapDeck v1.1.2</strong> and connected suite modules (<strong>AudioRoute v2.9.2</strong>, <strong>CamTune v2.5.2</strong>, <strong>CalQuick v1.11.0</strong>, <strong>TimePulse v1.2.2</strong>) following full QA verification (<code>62/62 --selftest</code> PASS, <code>SD-01</code>–<code>SD-16</code> resolved):
+              Synced specification with shipped <strong>PopDeck v1.1.2</strong> and connected suite modules (<strong>AudioRoute v2.9.2</strong>, <strong>CamTune v2.5.2</strong>, <strong>CalQuick v1.11.0</strong>, <strong>TimePulse v1.2.2</strong>) following full QA verification (<code>62/62 --selftest</code> PASS, <code>SD-01</code>–<code>SD-16</code> resolved):
               (1) Live swap-as-you-drag vertical icon reordering directly on the <code>48 px</code> side rail + <code>↑</code>/<code>↓</code> buttons on <code>⊞ All Docked</code> cards + <code>Sort A–Z</code>;
               (2) Native <code>DragMove()</code> on Drawer header bar, enlarged <code>22 px</code> rail grip, empty rail surface, and <code>PopoutHostWindow</code> header with resize thumbs scoped strictly to Row 1 + double-click bottom edge Auto-Fit reset (<code>MaxHeight = 980</code>, NaN-safe);
               (3) Exact post-<code>Loaded</code> physical-pixel startup/docked/undocked position persistence + <code>Application.SessionEnding</code> flush;
               (4) Strict in-place <code>OnModuleBadgeUpdated</code> updates (preserving CamTune Live Preview &amp; CalQuick Day Agenda sidecars), early startup badge subscription, and lazy <code>SettingsView</code>/<code>SideDrawerView</code> creation;
-              (5) Embedded module host ownership (hiding standalone Quit/Startup/Hotkeys/Scale/Theme in embedded Settings, routing Settings <code>← Back</code>, Sidecar <code>✕</code>/day-click, toasts, and Settings modals to SnapDeck);
+              (5) Embedded module host ownership (hiding standalone Quit/Startup/Hotkeys/Scale/Theme in embedded Settings, routing Settings <code>← Back</code>, Sidecar <code>✕</code>/day-click, toasts, and Settings modals to PopDeck);
               (6) Global slim Fluent <code>ScrollBar</code> style in <code>Application.Current.Resources</code>, keyboard focusability (<code>BrushFocusRing</code>) + priority <code>Esc</code> dismissal, hotkey conflict feedback, Settings UI Size presets + live theme tag, and <code>CornerRadius = 14</code> / <code>20/5</code> shadow / <code>3×18</code> active edge bar parity.
             </td>
           </tr>
@@ -1018,8 +1030,8 @@
             <td><code>v1.5</code></td>
             <td>2026-12-29</td>
             <td>
-              Aligned SnapDeck with the suite's pure-portable &amp; startup visibility standards (§4, §7.2, §7.6):
-              (1) Pure portable <code>snapdeck-settings.json</code> beside <code>SnapDeck.exe</code> (removed <code>%APPDATA%</code> fallback &amp; legacy <code>settings.json</code> migration);
+              Aligned PopDeck with the suite's pure-portable &amp; startup visibility standards (§4, §7.2, §7.6):
+              (1) Pure portable <code>popdeck-settings.json</code> beside <code>PopDeck.exe</code> (removed <code>%APPDATA%</code> fallback &amp; legacy <code>settings.json</code> migration);
               (2) Added <strong>Start Minimized to Tray</strong> + <code>LastWindowVisible</code> persistence;
               (3) Added optional <code>RequireSignedModules</code> setting so SHA-256 verification is always enforced while <code>WinVerifyTrust</code> badges signed vs. pre-SignPath unsigned builds cleanly.
             </td>
@@ -1030,9 +1042,9 @@
             <td>
               Added the new 4th suite app <strong>TimePulse</strong> (<code>arpkan/time-pulse</code>, <code>Ctrl+Alt+T</code>,
               <code>timepulse-settings.json</code>) across the dual-host architecture diagram, Focus scene, hotkey routing,
-              full 4-app <code>catalog.json</code> index under <code>arpkan</code>, and <code>snapdeck-settings.json</code>
+              full 4-app <code>catalog.json</code> index under <code>arpkan</code>, and <code>popdeck-settings.json</code>
               schema (§1, §5.2, §6, §7.1–7.6, QA-08), finalized <code>@arpkan</code> in <code>CODE_SIGNING_POLICY.md</code>,
-              and refined the finalized SnapDeck icon to <strong>Option D3 — Ruby Magenta Pop-Out Deck</strong>
+              and refined the finalized PopDeck icon to <strong>Option D3 — Ruby Magenta Pop-Out Deck</strong>
               (<code>#f472b6 → #db2777 → #9d174d</code>) for clear color separation from TimePulse's warm orange (§5.1).
             </td>
           </tr>
@@ -1040,18 +1052,18 @@
             <td><code>v1.3</code></td>
             <td>2026-12-29</td>
             <td>
-              Tightened SnapDeck to <strong>strictly native <code>*.Module.dll</code> plugins &amp; zero-maintenance
+              Tightened PopDeck to <strong>strictly native <code>*.PopDeck.dll</code> plugins &amp; zero-maintenance
               auto-updates</strong>:
               (1) Removed half-functional External <code>.exe</code> Fallback and <code>.exe</code> file picking so every
               module on the rail guarantees 100% Unified Drawer docking, <code>⊞ All Docked</code>, single tray, live
               theming, and <code>↗ Pop-out</code> (§1, §7.2–7.6, QA-09);
               (2) Simplified <code>catalog.json</code> into a static per-app repo index that automatically queries each
               repo's GitHub <code>releases/latest</code> + <code>SHA256SUMS.txt</code> so normal app updates require zero
-              edits to SnapDeck or <code>catalog.json</code> (§7.3);
-              (3) Added <code>int ContractApiVersion =&gt; 1;</code> compatibility guard to <code>ISnapWidgetModule</code> (§7.2);
+              edits to PopDeck or <code>catalog.json</code> (§7.3);
+              (3) Added <code>int ContractApiVersion =&gt; 1;</code> compatibility guard to <code>IPopWidgetModule</code> (§7.2);
               (4) Finalized and generated the <strong>Option I (Variant D — Rose Coral Pop-Out Deck)</strong> multi-size
-              asset bundle in <code>assets\</code> (<code>snapdeck.svg</code>, <code>snapdeck-update.svg</code>,
-              <code>snapdeck.png</code>, <code>snapdeck.ico</code>, <code>snapdeck-update.ico</code>) for clean visual
+              asset bundle in <code>assets\</code> (<code>popdeck.svg</code>, <code>popdeck-update.svg</code>,
+              <code>popdeck.png</code>, <code>popdeck.ico</code>, <code>popdeck-update.ico</code>) for clean visual
               separation from CalQuick (§5.1).
             </td>
           </tr>
@@ -1060,9 +1072,9 @@
             <td>2026-12-29</td>
             <td>
               Finalized <strong>zero-rebuild module discovery &amp; 100% portable pre-existing app integration</strong>:
-              (1) Added remote <code>catalog.json</code> manifest schema so new future apps appear in SnapDeck's <code>+</code>
-              catalog without rebuilding <code>SnapDeck.exe</code> (§7.3);
-              (2) Added <code>+ Import local file…</code> supporting both local <code>*.Module.dll</code> plugins and
+              (1) Added remote <code>catalog.json</code> manifest schema so new future apps appear in PopDeck's <code>+</code>
+              catalog without rebuilding <code>PopDeck.exe</code> (§7.3);
+              (2) Added <code>+ Import local file…</code> supporting both local <code>*.PopDeck.dll</code> plugins and
               non-destructive standalone <code>*.exe</code> External Fallback shortcuts (§7.3);
               (3) Specified <strong>100% portable shared single-source settings</strong> via <code>DataDir</code> pointers
               (zero <code>%LocalAppData%</code> requirement, zero duplicated configs, original <code>.exe</code> never moved
@@ -1073,15 +1085,15 @@
             <td><code>v1.1</code></td>
             <td>2026-12-29</td>
             <td>
-              Redesigned <strong>SnapDeck</strong> around <strong>Idea 3 — Pinned <code>48 px</code> Edge Icon Rail +
+              Redesigned <strong>PopDeck</strong> around <strong>Idea 3 — Pinned <code>48 px</code> Edge Icon Rail +
               Anchored <code>380 px</code> Unified Dashboard Drawer + Seamless <code>↗ Pop-out</code> / <code>↙ Dock</code></strong>:
               (1) All installed widgets (AudioRoute, CamTune, CalQuick) dock seamlessly inside ONE unified glass drawer
               with single-widget tabs and an <code>⊞ All Docked</code> stacked/Bento view (§2, §3.1, §3.2);
               (2) Added 1-click <strong><code>↗ Pop-out</code></strong> to detach any widget into a fully independent
               floating window (with its own pin, resizing, and sidecar drawers) and <strong><code>↙ Dock Back</code></strong>
               without losing live state (§3.3);
-              (3) Defined the lightweight <code>ISnapWidgetModule</code> shared plugin contract so each widget ships both
-              as a standalone <code>.exe</code> and as a SnapDeck <code>modules\*.Module.dll</code> plugin with collision-free
+              (3) Defined the lightweight <code>IPopWidgetModule</code> shared plugin contract so each widget ships both
+              as a standalone <code>.exe</code> and as a PopDeck <code>modules\*.PopDeck.dll</code> plugin with collision-free
               <code>&lt;app&gt;-settings.json</code> files (§1, §7.1–7.4).
             </td>
           </tr>
@@ -1089,7 +1101,7 @@
             <td><code>v1.0</code></td>
             <td>2026-12-29</td>
             <td>
-              Initial standalone specification for <strong>SnapDeck</strong> configured as Option A (Compact Vertical
+              Initial standalone specification for <strong>PopDeck</strong> configured as Option A (Compact Vertical
               Deck launcher with multi-window Snap-Stack orchestration, magnetic edge pinning, Auto-Hide Peek,
               <code>32×32 DIP</code> header parity, and SignPath Foundation readiness).
             </td>

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>PopDeck</AssemblyName>
+    <RootNamespace>PopDeck</RootNamespace>
+    <AssemblyTitle>PopDeck</AssemblyTitle>
+    <Product>PopDeck</Product>
+    <Version>2.0.0</Version>
+    <Description>Lightweight native Windows 11 pinned 48 px edge icon rail, unified dashboard drawer, and pop-out host for the PopDeck widget suite.</Description>
+    <ApplicationIcon>assets\popdeck.ico</ApplicationIcon>
+    <RuntimeIdentifiers>win-arm64;win-x64</RuntimeIdentifiers>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="PopDeck.Contracts\PopDeck.Contracts.csproj" />
+    <Compile Include="src\**\*.cs" />
+    <EmbeddedResource Include="assets\popdeck.ico" LogicalName="PopDeck.assets.popdeck.ico" />
+    <EmbeddedResource Include="assets\popdeck-update.ico" LogicalName="PopDeck.assets.popdeck-update.ico" />
+    <EmbeddedResource Include="assets\popdeck.png" LogicalName="PopDeck.assets.popdeck.png" />
+  </ItemGroup>
+</Project>

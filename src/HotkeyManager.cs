@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 
-namespace SnapDeck
+namespace PopDeck
 {
     public sealed class HotkeyManager : IDisposable
     {

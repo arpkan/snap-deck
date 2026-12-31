@@ -16,12 +16,12 @@ $targets = switch ($Arch) {
     "all"   { @("win-arm64", "win-x64") }
 }
 
-$csproj = Join-Path $PSScriptRoot "SnapDeck.csproj"
+$csproj = Join-Path $PSScriptRoot "PopDeck.csproj"
 $distDir = Join-Path $PSScriptRoot "dist"
 New-Item -ItemType Directory -Path $distDir -Force | Out-Null
 
 foreach ($rid in $targets) {
-    Write-Host "Publishing native $rid SnapDeck.exe using $dotnet ..."
+    Write-Host "Publishing native $rid PopDeck.exe using $dotnet ..."
     $publishDir = Join-Path $PSScriptRoot "bin\publish-$rid"
 
     & $dotnet publish $csproj `
@@ -37,14 +37,14 @@ foreach ($rid in $targets) {
         throw "dotnet publish ($rid) failed with exit code $LASTEXITCODE"
     }
 
-    $builtExe = Join-Path $publishDir "SnapDeck.exe"
-    $distExe = Join-Path $distDir "SnapDeck-$rid.exe"
+    $builtExe = Join-Path $publishDir "PopDeck.exe"
+    $distExe = Join-Path $distDir "PopDeck-$rid.exe"
     Copy-Item $builtExe $distExe -Force
     Write-Host "Built standalone executable: $distExe"
 
     $hostRid = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "win-arm64" } else { "win-x64" }
     if ($rid -eq $hostRid) {
-        $localExe = Join-Path $PSScriptRoot "SnapDeck.exe"
+        $localExe = Join-Path $PSScriptRoot "PopDeck.exe"
         Copy-Item $builtExe $localExe -Force
         Write-Host "Updated local executable:    $localExe"
     }

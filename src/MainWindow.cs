@@ -16,12 +16,12 @@ using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Microsoft.Win32;
-using SnapDeck.Contracts;
+using PopDeck.Contracts;
 
-namespace SnapDeck
+namespace PopDeck
 {
     /// <summary>
-    /// SnapDeck Host Shell: Permanent 48 px Pinned Edge Icon Rail + Anchored 380 px Unified
+    /// PopDeck Host Shell: Permanent 48 px Pinned Edge Icon Rail + Anchored 380 px Unified
     /// Dashboard Drawer (Single-Widget, All-Docked Bento/Stack with Scenes, Locked-Height Settings)
     /// + Layer 20 Floating Popovers (Module Catalog & Updates, Standalone Handover) + Edge Auto-Hide Peek.
     /// </summary>
@@ -176,7 +176,7 @@ namespace SnapDeck
             _catalog = ModuleUpdater.CreateBuiltInCatalog();
             _isLightTheme = ThemePalette.ResolveIsLight(_settings.ThemePreference);
 
-            Title = "SnapDeck";
+            Title = "PopDeck";
             WindowStartupLocation = WindowStartupLocation.Manual;
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
@@ -214,7 +214,7 @@ namespace SnapDeck
                 Opacity = 0.78,
                 VerticalAlignment = VerticalAlignment.Center,
                 Visibility = Visibility.Collapsed,
-                ToolTip = "SnapDeck — Hover or click to expand (Ctrl+Alt+D)"
+                ToolTip = "PopDeck — Hover or click to expand (Ctrl+Alt+D)"
             };
             _peekPill.SetResourceReference(Border.BackgroundProperty, "BrushAccent");
             _peekPill.MouseEnter += (_, _) =>
@@ -237,7 +237,7 @@ namespace SnapDeck
                 Height = 22,
                 Background = Brushes.Transparent,
                 Cursor = Cursors.SizeAll,
-                ToolTip = "Drag to move SnapDeck (snaps to Left/Right monitor edge)"
+                ToolTip = "Drag to move PopDeck (snaps to Left/Right monitor edge)"
             };
             var gripDots = new StackPanel
             {
@@ -294,12 +294,12 @@ namespace SnapDeck
             _pinRailBtn.Click += (_, _) => ToggleTopmost();
             railStack.Children.Add(_pinRailBtn);
 
-            _settingsRailBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateGearIcon(15), "SnapDeck Settings", 32, 8);
+            _settingsRailBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateGearIcon(15), "PopDeck Settings", 32, 8);
             _settingsRailBtn.Margin = new Thickness(0, 2, 0, 2);
             _settingsRailBtn.Click += (_, _) => ToggleSettingsMode();
             railStack.Children.Add(_settingsRailBtn);
 
-            var hideRailBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateHideIcon(13), "Hide SnapDeck to Tray (Ctrl+Alt+D)", 32, 8);
+            var hideRailBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateHideIcon(13), "Hide PopDeck to Tray (Ctrl+Alt+D)", 32, 8);
             hideRailBtn.Margin = new Thickness(0, 2, 0, 2);
             hideRailBtn.Click += (_, _) => HideToTray();
             railStack.Children.Add(hideRailBtn);
@@ -711,6 +711,7 @@ namespace SnapDeck
             ApplyScaleForCurrentMonitor();
             RestoreSavedPopouts();
             CheckForStandaloneHandovers();
+            if (_settings.ShowRenameNotice && _pendingHandovers.Count == 0) ShowRenameNoticePopover();
             UpdateTrayTooltip();
         }
 
@@ -1028,7 +1029,7 @@ namespace SnapDeck
             var instance = ModuleLoader.LoadModule(
                 dllPath,
                 _settings.RequireSignedModules,
-                modId => new SnapHostContextImpl(
+                modId => new PopHostContextImpl(
                     getDataDir: () => ResolveModuleDataDir(modId),
                     getIsLight: () => _isLightTheme,
                     showToast: (msg, label, cb, ms) => Dispatcher.BeginInvoke(() => ShowModuleToast(modId, msg, label, cb, ms)),
@@ -1064,8 +1065,7 @@ namespace SnapDeck
             // Dispose and unload any existing instance for this DLL FIRST before loading a new
             // collectible AssemblyLoadContext, preventing COM singleton RCW type-identity clashes
             // (e.g. AudioRoute MMDeviceEnumerator / CamTune DirectShow) across reloads.
-            string stemId = System.IO.Path.GetFileNameWithoutExtension(dllPath)
-                .Replace(".Module", "", StringComparison.OrdinalIgnoreCase)
+            string stemId = ModuleLoader.ModuleStem(dllPath)
                 .Trim()
                 .ToLowerInvariant();
 
@@ -1141,6 +1141,9 @@ namespace SnapDeck
             {
                 if (!string.IsNullOrWhiteSpace(mod.DllPath) && File.Exists(mod.DllPath))
                     File.Delete(mod.DllPath);
+                // An old SnapDeck version of the same widget would show up again in its place
+                string snapDeckDll = System.IO.Path.Combine(SettingsManager.ActiveModulesDir, ModuleLoader.ModuleStem(mod.DllPath) + ModuleLoader.SnapDeckSuffix);
+                if (File.Exists(snapDeckDll)) File.Delete(snapDeckDll);
             }
             catch { }
 
@@ -1263,11 +1266,117 @@ namespace SnapDeck
             }
         }
 
+        /// <summary>Shown once after SnapDeck settings were taken over.</summary>
+        private void ShowRenameNoticePopover()
+        {
+            if (!IsDrawerVisible)
+            {
+                _settings.ActiveRailTab = "all";
+                SyncDrawerToState(initialLayout: false);
+            }
+
+            bool oldWidgets = _modules.Any(m => m.LoadStatus == ModuleLoadStatus.MadeForSnapDeck);
+            var stack = new StackPanel();
+            var title = new TextBlock
+            {
+                Text = "SnapDeck is now called PopDeck",
+                FontSize = 14,
+                FontWeight = FontWeights.SemiBold,
+                Margin = new Thickness(0, 0, 0, 6)
+            };
+            title.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
+            stack.Children.Add(title);
+
+            var desc = new TextBlock
+            {
+                Text = oldWidgets
+                    ? "Your settings are unchanged. Your widgets need one update to work in PopDeck."
+                    : "Your settings and widgets are unchanged.",
+                FontSize = 12,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 14)
+            };
+            desc.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            stack.Children.Add(desc);
+
+            void Done()
+            {
+                _settings.ShowRenameNotice = false;
+                SaveSettings();
+                ClosePopover();
+            }
+            var btnRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            var okBtn = UiHelpers.CreateFluentPillButton(oldWidgets ? "Later" : "OK", isPrimary: !oldWidgets);
+            okBtn.Click += (_, _) => Done();
+            btnRow.Children.Add(okBtn);
+            if (oldWidgets)
+            {
+                var updateBtn = UiHelpers.CreateFluentPillButton("Update widgets", isPrimary: true);
+                updateBtn.Margin = new Thickness(8, 0, 0, 0);
+                updateBtn.Click += (_, _) => { Done(); _ = UpdateSnapDeckWidgetsAsync(); };
+                btnRow.Children.Add(updateBtn);
+            }
+            stack.Children.Add(btnRow);
+            OpenCustomPopover(stack);
+        }
+
+        private bool _updatingSnapDeckWidgets;
+
+        /// <summary>Replaces every widget made for SnapDeck with its PopDeck version. Runs only when the user asks.</summary>
+        private async Task UpdateSnapDeckWidgetsAsync()
+        {
+            if (_updatingSnapDeckWidgets) return;
+            _updatingSnapDeckWidgets = true;
+            try
+            {
+                ShowToast("Looking for updates…", durationMs: 120000);
+                _catalog = await _updater.FetchCatalogManifestAsync(_settings.CatalogUrl, CancellationToken.None);
+                _cachedReleaseInfos = await _updater.QueryLatestReleasesAsync(_catalog, CancellationToken.None);
+                int updated = 0;
+                string? problem = null;
+                foreach (var old in _modules.Where(m => m.LoadStatus == ModuleLoadStatus.MadeForSnapDeck).ToList())
+                {
+                    var info = _cachedReleaseInfos.FirstOrDefault(i => string.Equals(i.Item.Id, old.Id, StringComparison.OrdinalIgnoreCase));
+                    if (info == null || string.IsNullOrWhiteSpace(info.DownloadUrl))
+                    {
+                        problem = $"{old.DisplayName}: {info?.ErrorMessage ?? "not in the catalog"}";
+                        continue;
+                    }
+                    ShowToast($"Updating {old.DisplayName}…", durationMs: 120000);
+                    try
+                    {
+                        var res = await _updater.DownloadAndInstallModuleAsync(info, SettingsManager.ActiveModulesDir, _settings.RequireSignedModules, CancellationToken.None);
+                        if (res.Ok && !string.IsNullOrWhiteSpace(res.InstalledDllPath))
+                        {
+                            ReloadOrAddModuleDll(res.InstalledDllPath);
+                            updated++;
+                        }
+                        else problem = $"{old.DisplayName}: {res.Message}";
+                    }
+                    catch (Exception ex)
+                    {
+                        problem = $"{old.DisplayName}: {ex.Message}";
+                    }
+                }
+                if (problem != null) ShowToast(problem, durationMs: 6000);
+                else ShowToast(updated == 1 ? "1 widget updated" : $"{updated} widgets updated");
+            }
+            catch (Exception ex)
+            {
+                ShowToast($"Update failed: {ex.Message}", durationMs: 6000);
+            }
+            finally
+            {
+                _updatingSnapDeckWidgets = false;
+            }
+        }
+
         private void ShowNextHandoverPopover()
         {
             if (_pendingHandoverIndex < 0 || _pendingHandoverIndex >= _pendingHandovers.Count)
             {
                 ClosePopover();
+                if (_settings.ShowRenameNotice) ShowRenameNoticePopover();
                 return;
             }
 
@@ -1291,7 +1400,7 @@ namespace SnapDeck
 
             var desc = new TextBlock
             {
-                Text = $"Move {item.DisplayName} into SnapDeck? SnapDeck will link its existing settings folder"
+                Text = $"Move {item.DisplayName} into PopDeck? PopDeck will link its existing settings folder"
                      + (string.IsNullOrWhiteSpace(procDir) ? "" : $" ({procDir})")
                      + ", close the standalone window gracefully, and disable its duplicate Windows startup entry.",
                 FontSize = 12,
@@ -1310,7 +1419,7 @@ namespace SnapDeck
                 ShowNextHandoverPopover();
             };
 
-            var moveBtn = UiHelpers.CreateFluentPillButton("Move into SnapDeck", isPrimary: true);
+            var moveBtn = UiHelpers.CreateFluentPillButton("Move into PopDeck", isPrimary: true);
             moveBtn.Click += (_, _) =>
             {
                 if (!string.IsNullOrWhiteSpace(procDir) && Directory.Exists(procDir))
@@ -1328,7 +1437,7 @@ namespace SnapDeck
                 }
 
                 ShowToast(signaled
-                    ? $"{item.DisplayName} moved into SnapDeck"
+                    ? $"{item.DisplayName} moved into PopDeck"
                     : $"Linked {item.DisplayName} — close standalone app if still open");
                 _pendingHandoverIndex++;
                 ShowNextHandoverPopover();
@@ -1480,7 +1589,7 @@ namespace SnapDeck
             openItem.Click += (_, _) => ShowAndOpenTab(mod.Id);
             cm.Items.Add(openItem);
 
-            var popItem = new MenuItem { Header = mod.IsPoppedOut ? "↙ Dock Back into SnapDeck" : "↗ Pop Out to Floating Window" };
+            var popItem = new MenuItem { Header = mod.IsPoppedOut ? "↙ Dock Back into PopDeck" : "↗ Pop Out to Floating Window" };
             popItem.Click += (_, _) =>
             {
                 if (mod.IsPoppedOut) mod.PopoutWindow?.DockBack();
@@ -1904,7 +2013,7 @@ namespace SnapDeck
             {
                 if (mod.IsPoppedOut)
                 {
-                    var dockBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateDockBackIcon(), "Dock back into SnapDeck");
+                    var dockBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateDockBackIcon(), "Dock back into PopDeck");
                     dockBtn.Click += (_, _) => mod.PopoutWindow?.DockBack();
                     _drawerActionsStack.Children.Add(dockBtn);
                 }
@@ -2129,7 +2238,7 @@ namespace SnapDeck
             _allDockedScroller = null;
             CloseBoardLayoutMenu();
 
-            var appPng = UiHelpers.LoadEmbeddedPng("SnapDeck.assets.snapdeck.png");
+            var appPng = UiHelpers.LoadEmbeddedPng("PopDeck.assets.popdeck.png");
             if (appPng != null)
             {
                 _drawerTitleStack.Children.Add(new Image
@@ -2144,7 +2253,7 @@ namespace SnapDeck
 
             var title = new TextBlock
             {
-                Text = "SnapDeck",
+                Text = "PopDeck",
                 FontSize = 13.5,
                 FontWeight = FontWeights.SemiBold,
                 VerticalAlignment = VerticalAlignment.Center
@@ -3084,8 +3193,17 @@ namespace SnapDeck
             if (mod.LoadStatus != ModuleLoadStatus.Loaded)
             {
                 var err = new TextBlock { Text = mod.ErrorMessage ?? "Failed to load", FontSize = 11.5, TextWrapping = TextWrapping.Wrap };
-                err.SetResourceReference(TextBlock.ForegroundProperty, "BrushError");
+                bool madeForSnapDeck = mod.LoadStatus == ModuleLoadStatus.MadeForSnapDeck;
+                err.SetResourceReference(TextBlock.ForegroundProperty, madeForSnapDeck ? "BrushTextPrimary" : "BrushError");
                 sp.Children.Add(err);
+                if (madeForSnapDeck)
+                {
+                    var updateBtn = UiHelpers.CreateFluentPillButton("Update", isPrimary: true);
+                    updateBtn.HorizontalAlignment = HorizontalAlignment.Left;
+                    updateBtn.Margin = new Thickness(0, 10, 0, 0);
+                    updateBtn.Click += (_, _) => _ = UpdateSnapDeckWidgetsAsync();
+                    sp.Children.Add(updateBtn);
+                }
             }
             else if (mod.IsPoppedOut)
             {
@@ -3718,7 +3836,7 @@ namespace SnapDeck
             card.SetResourceReference(Border.BorderBrushProperty, "BrushSectionBorder");
 
             var sp = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-            var png = UiHelpers.LoadEmbeddedPng("SnapDeck.assets.snapdeck.png");
+            var png = UiHelpers.LoadEmbeddedPng("PopDeck.assets.popdeck.png");
             if (png != null)
             {
                 sp.Children.Add(new Image
@@ -3733,7 +3851,7 @@ namespace SnapDeck
 
             var heading = new TextBlock
             {
-                Text = "Welcome to SnapDeck",
+                Text = "Welcome to PopDeck",
                 FontSize = 15,
                 FontWeight = FontWeights.SemiBold,
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -3744,7 +3862,7 @@ namespace SnapDeck
 
             var desc = new TextBlock
             {
-                Text = "No widget modules are installed yet. Install AudioRoute, CamTune, CalQuick, or TimePulse from the Module Catalog or import a local *.Module.dll.",
+                Text = "Small tools in a drawer at the edge of your screen.\n\nNo widget modules are installed yet. Install AudioRoute, CamTune, CalQuick, or TimePulse from the Module Catalog or import a local *.PopDeck.dll.",
                 FontSize = 12,
                 TextAlignment = TextAlignment.Center,
                 TextWrapping = TextWrapping.Wrap,
@@ -3759,7 +3877,7 @@ namespace SnapDeck
             primaryBtn.Click += (_, _) => OpenCatalogPopover();
             sp.Children.Add(primaryBtn);
 
-            var importBtn = UiHelpers.CreateFluentPillButton("Import local .Module.dll…", isPrimary: false, height: 28, fontSize: 11.5);
+            var importBtn = UiHelpers.CreateFluentPillButton("Import local .PopDeck.dll…", isPrimary: false, height: 28, fontSize: 11.5);
             importBtn.HorizontalAlignment = HorizontalAlignment.Center;
             importBtn.Click += (_, _) => PromptImportLocalDll();
             sp.Children.Add(importBtn);
@@ -3815,18 +3933,20 @@ namespace SnapDeck
                 Padding = new Thickness(14),
                 VerticalAlignment = VerticalAlignment.Top
             };
-            card.SetResourceReference(Border.BackgroundProperty, "BrushErrorBg");
-            card.SetResourceReference(Border.BorderBrushProperty, "BrushError");
+            bool madeForSnapDeck = mod.LoadStatus == ModuleLoadStatus.MadeForSnapDeck;
+            card.SetResourceReference(Border.BackgroundProperty, madeForSnapDeck ? "BrushSectionBg" : "BrushErrorBg");
+            card.SetResourceReference(Border.BorderBrushProperty, madeForSnapDeck ? "BrushSectionBorder" : "BrushError");
 
             var sp = new StackPanel();
             var title = new TextBlock
             {
-                Text = mod.LoadStatus == ModuleLoadStatus.IncompatibleApi ? "Incompatible Module API" : "Module Failed to Load",
+                Text = madeForSnapDeck ? $"{mod.DisplayName} needs an update"
+                    : mod.LoadStatus == ModuleLoadStatus.IncompatibleApi ? "Incompatible Module API" : "Module Failed to Load",
                 FontSize = 13,
                 FontWeight = FontWeights.SemiBold,
                 Margin = new Thickness(0, 0, 0, 4)
             };
-            title.SetResourceReference(TextBlock.ForegroundProperty, "BrushError");
+            title.SetResourceReference(TextBlock.ForegroundProperty, madeForSnapDeck ? "BrushTextPrimary" : "BrushError");
             sp.Children.Add(title);
 
             var msg = new TextBlock
@@ -3840,9 +3960,13 @@ namespace SnapDeck
             sp.Children.Add(msg);
 
             var row = new StackPanel { Orientation = Orientation.Horizontal };
-            var retryBtn = UiHelpers.CreateFluentPillButton("Retry Load", false);
+            var retryBtn = UiHelpers.CreateFluentPillButton(madeForSnapDeck ? "Update" : "Retry Load", madeForSnapDeck);
             retryBtn.Margin = new Thickness(0, 0, 8, 0);
-            retryBtn.Click += (_, _) => ReloadOrAddModuleDll(mod.DllPath);
+            retryBtn.Click += (_, _) =>
+            {
+                if (madeForSnapDeck) _ = UpdateSnapDeckWidgetsAsync();
+                else ReloadOrAddModuleDll(mod.DllPath);
+            };
             var rmBtn = UiHelpers.CreateFluentPillButton("Remove", false);
             rmBtn.Click += (_, _) => RemoveModule(mod);
             row.Children.Add(retryBtn);
@@ -4052,7 +4176,7 @@ namespace SnapDeck
             AddButton(UiHelpers.CreateChevronIcon(up: true), "Move up", index > 0, () => MoveModuleOrder(mod, -1));
             AddButton(UiHelpers.CreateChevronIcon(up: false), "Move down", index < _modules.Count - 1, () => MoveModuleOrder(mod, +1));
             AddButton(mod.IsPoppedOut ? UiHelpers.CreateDockBackIcon(12) : UiHelpers.CreatePopoutIcon(12),
-                mod.IsPoppedOut ? "Dock back into SnapDeck" : "Pop out to floating window", loaded, () =>
+                mod.IsPoppedOut ? "Dock back into PopDeck" : "Pop out to floating window", loaded, () =>
                 {
                     if (mod.IsPoppedOut) mod.PopoutWindow?.DockBack();
                     else PopOutModule(mod);
@@ -4114,7 +4238,7 @@ namespace SnapDeck
                 SaveSettings();
             }));
 
-            AddRow(CreateSwitchRow("Global Hotkeys", "Ctrl+Alt+D for SnapDeck, plus one for each module", _settings.HotkeysEnabled, v =>
+            AddRow(CreateSwitchRow("Global Hotkeys", "Ctrl+Alt+D for PopDeck, plus one for each module", _settings.HotkeysEnabled, v =>
             {
                 _settings.HotkeysEnabled = v;
                 SaveSettings();
@@ -4540,7 +4664,9 @@ namespace SnapDeck
                 nTb.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
                 nameRow.Children.Add(nTb);
 
-                string verLabel = installed != null
+                string verLabel = installed?.LoadStatus == ModuleLoadStatus.MadeForSnapDeck
+                    ? (canUpdate ? $"  SnapDeck version → {info.LatestTag}" : "  SnapDeck version")
+                    : installed != null
                     ? (canUpdate ? $"  v{installed.Version} → {info.LatestTag}" : $"  v{installed.Version}")
                     : (string.IsNullOrWhiteSpace(info.LatestTag) ? "" : $"  {info.LatestTag}");
                 if (!string.IsNullOrEmpty(verLabel))
@@ -4615,7 +4741,7 @@ namespace SnapDeck
             foot.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             foot.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            var importBtn = UiHelpers.CreateFluentPillButton("+ Import local .Module.dll…", false, 26, 11);
+            var importBtn = UiHelpers.CreateFluentPillButton("+ Import local .PopDeck.dll…", false, 26, 11);
             importBtn.HorizontalAlignment = HorizontalAlignment.Left;
             importBtn.Click += (_, _) => PromptImportLocalDll();
             Grid.SetColumn(importBtn, 0);
@@ -4650,8 +4776,8 @@ namespace SnapDeck
         {
             var dlg = new OpenFileDialog
             {
-                Title = "Import SnapDeck Widget Module (*.Module.dll)",
-                Filter = "SnapDeck Modules (*.Module.dll)|*.Module.dll|All Files (*.*)|*.*",
+                Title = "Import PopDeck Widget Module (*.PopDeck.dll)",
+                Filter = "PopDeck Modules (*.PopDeck.dll)|*.PopDeck.dll|All Files (*.*)|*.*",
                 CheckFileExists = true
             };
             if (dlg.ShowDialog() == true)
@@ -4984,10 +5110,10 @@ namespace SnapDeck
                             _modules.Any(m => m.Badge.HasAlert || m.Badge.Severity == WidgetBadgeSeverity.Error);
 
             string tip = loadedCount == 0
-                ? "SnapDeck • No modules installed"
+                ? "PopDeck • No modules installed"
                 : popCount > 0
-                    ? $"SnapDeck • {loadedCount} modules ({popCount} popped out)"
-                    : $"SnapDeck • {loadedCount} modules";
+                    ? $"PopDeck • {loadedCount} modules ({popCount} popped out)"
+                    : $"PopDeck • {loadedCount} modules";
 
             if (_hasPendingCatalogUpdate) tip += " • Update available";
             _tray.UpdateStatus(hasAlert, tip);
@@ -5039,7 +5165,7 @@ namespace SnapDeck
 
         public void FlushStateForSessionEnding()
         {
-            // Otherwise closing the window counts as hiding it, and SnapDeck starts hidden after a Windows restart
+            // Otherwise closing the window counts as hiding it, and PopDeck starts hidden after a Windows restart
             _isShuttingDown = true;
             PersistRailAnchorFromCurrentRect();
             foreach (var mod in _modules)
@@ -5237,7 +5363,7 @@ namespace SnapDeck
             UpdateLayout();
             Check(!_isPeeking && _railBorder.Visibility == Visibility.Visible, "ExitPeekMode restores 48 DIP rail");
 
-            // 6. Verify dynamically loaded native *.Module.dll plugins + QA defect regression checks (SD-01..SD-16)
+            // 6. Verify dynamically loaded native *.PopDeck.dll plugins + QA defect regression checks (SD-01..SD-16)
             Check(_railBorder.CornerRadius.TopLeft == 14.0 && _drawerBorder.CornerRadius.TopLeft == 14.0,
                 "SD-14: Rail & Drawer CornerRadius == 14 DIP");
             Check(_drawerBorder.MaxHeight == MaxDrawerHeight,
@@ -5321,7 +5447,7 @@ namespace SnapDeck
                     firstLoaded.PopoutWindow?.DockBack();
                     UpdateLayout();
                     Check(!firstLoaded.IsPoppedOut && firstLoaded.PopoutWindow == null,
-                        $"DockBack seamlessly returned {firstLoaded.DisplayName} to SnapDeck");
+                        $"DockBack seamlessly returned {firstLoaded.DisplayName} to PopDeck");
 
                     // Verify undocked position persists across DockBack -> PopOut cycle
                     var entry = SettingsManager.GetOrCreateModuleEntry(_settings, firstLoaded.Id);
@@ -5379,7 +5505,7 @@ namespace SnapDeck
                 }
             }
 
-            // 7. Verify SnapDeck rail window position save & restore
+            // 7. Verify PopDeck rail window position save & restore
             _settings.PinnedEdge = "Left";
             RebuildHorizontalOrder();
             _settings.HasPixelPosition = true;
@@ -5835,26 +5961,26 @@ namespace SnapDeck
             _settings.PinnedEdge = "Right";
             RebuildHorizontalOrder();
             ShowAndOpenTab("all");
-            SaveShot("snapdeck-all-dark.png");
+            SaveShot("popdeck-all-dark.png");
 
             // 2. Dark Mode — Single Module (TimePulse or first loaded)
             var tp = _modules.FirstOrDefault(m => string.Equals(m.Id, "timepulse", StringComparison.OrdinalIgnoreCase)) ?? _modules.FirstOrDefault();
             if (tp != null)
             {
                 ShowAndOpenTab(tp.Id);
-                SaveShot("snapdeck-single-dark.png");
+                SaveShot("popdeck-single-dark.png");
             }
 
             // 3. Light Mode — All Docked + 48 px Pinned Edge Rail
             ApplyTheme(true);
             ShowAndOpenTab("all");
-            SaveShot("snapdeck-all-light.png");
+            SaveShot("popdeck-all-light.png");
 
             // 4. Dark Mode — Module Catalog Popover
             ApplyTheme(false);
             RenderCatalogPopoverContent(isLoading: false, releaseInfos: null);
             _drawerScrim.Visibility = Visibility.Visible;
-            SaveShot("snapdeck-catalog-dark.png");
+            SaveShot("popdeck-catalog-dark.png");
             ClosePopover();
 
             _isShuttingDown = true;

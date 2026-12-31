@@ -4,7 +4,7 @@
     {
       "id": "audioroute",
       "displayName": "AudioRoute",
-      "description": "Audio routing & per-app volume",
+      "description": "New versions need PopDeck: github.com/arpkan/pop-deck",
       "repo": "arpkan/audio-route",
       "assetPattern": "AudioRoute.Module.dll",
       "archAssetPattern": "AudioRoute.Module-win-{arch}.dll",
@@ -19,7 +19,7 @@
     {
       "id": "camtune",
       "displayName": "CamTune",
-      "description": "Webcam lighting, presets & live preview",
+      "description": "New versions need PopDeck: github.com/arpkan/pop-deck",
       "repo": "arpkan/cam-tune",
       "assetPattern": "CamTune.Module.dll",
       "archAssetPattern": "CamTune.Module-win-{arch}.dll",
@@ -34,7 +34,7 @@
     {
       "id": "calquick",
       "displayName": "CalQuick",
-      "description": "Month glance, quick-add & holidays",
+      "description": "New versions need PopDeck: github.com/arpkan/pop-deck",
       "repo": "arpkan/cal-quick",
       "assetPattern": "CalQuick.Module.dll",
       "archAssetPattern": "CalQuick.Module-win-{arch}.dll",
@@ -49,7 +49,7 @@
     {
       "id": "timepulse",
       "displayName": "TimePulse",
-      "description": "3 world clocks with weather & visual timer",
+      "description": "New versions need PopDeck: github.com/arpkan/pop-deck",
       "repo": "arpkan/time-pulse",
       "assetPattern": "TimePulse.Module.dll",
       "archAssetPattern": "TimePulse.Module-win-{arch}.dll",

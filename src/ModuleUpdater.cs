@@ -8,7 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace SnapDeck
+namespace PopDeck
 {
     /// <summary>
     /// User-initiated module catalog fetcher, GitHub releases/latest resolver, SHA-256 checksum
@@ -23,7 +23,7 @@ namespace SnapDeck
         public ModuleUpdater()
         {
             _http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("SnapDeck/1.0 (Windows 11 Desktop Widget Suite)");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("PopDeck/1.0 (Windows 11 Desktop Widget Suite)");
             _http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         }
 
@@ -41,8 +41,8 @@ namespace SnapDeck
                     DisplayName = "AudioRoute",
                     Description = "Audio routing & per-app volume",
                     Repo = "arpkan/audio-route",
-                    AssetPattern = "AudioRoute.Module.dll",
-                    ArchAssetPattern = "AudioRoute.Module-win-{arch}.dll",
+                    AssetPattern = "AudioRoute.PopDeck.dll",
+                    ArchAssetPattern = "AudioRoute.PopDeck-win-{arch}.dll",
                     ChecksumAsset = "SHA256SUMS.txt",
                     DefaultHotkey = "Ctrl+Alt+M",
                     AccentHex = "#60CDFF",
@@ -57,8 +57,8 @@ namespace SnapDeck
                     DisplayName = "CamTune",
                     Description = "Webcam lighting, presets & live preview",
                     Repo = "arpkan/cam-tune",
-                    AssetPattern = "CamTune.Module.dll",
-                    ArchAssetPattern = "CamTune.Module-win-{arch}.dll",
+                    AssetPattern = "CamTune.PopDeck.dll",
+                    ArchAssetPattern = "CamTune.PopDeck-win-{arch}.dll",
                     ChecksumAsset = "SHA256SUMS.txt",
                     DefaultHotkey = "Ctrl+Alt+N",
                     AccentHex = "#6EE7B7",
@@ -73,8 +73,8 @@ namespace SnapDeck
                     DisplayName = "CalQuick",
                     Description = "Month glance, quick-add & holidays",
                     Repo = "arpkan/cal-quick",
-                    AssetPattern = "CalQuick.Module.dll",
-                    ArchAssetPattern = "CalQuick.Module-win-{arch}.dll",
+                    AssetPattern = "CalQuick.PopDeck.dll",
+                    ArchAssetPattern = "CalQuick.PopDeck-win-{arch}.dll",
                     ChecksumAsset = "SHA256SUMS.txt",
                     DefaultHotkey = "Ctrl+Alt+K",
                     AccentHex = "#A78BFA",
@@ -89,8 +89,8 @@ namespace SnapDeck
                     DisplayName = "TimePulse",
                     Description = "3 world clocks with weather & visual timer",
                     Repo = "arpkan/time-pulse",
-                    AssetPattern = "TimePulse.Module.dll",
-                    ArchAssetPattern = "TimePulse.Module-win-{arch}.dll",
+                    AssetPattern = "TimePulse.PopDeck.dll",
+                    ArchAssetPattern = "TimePulse.PopDeck-win-{arch}.dll",
                     ChecksumAsset = "SHA256SUMS.txt",
                     DefaultHotkey = "Ctrl+Alt+T",
                     AccentHex = "#FB923C",
@@ -191,7 +191,7 @@ namespace SnapDeck
                     DownloadUrl = dlUrl,
                     AssetName = matchedName,
                     ChecksumUrl = sumUrl,
-                    ErrorMessage = dlUrl == null ? "No .Module.dll in latest release yet" : null
+                    ErrorMessage = dlUrl == null ? "No PopDeck version has been released yet" : null
                 };
             }
             catch (Exception ex)
@@ -207,7 +207,7 @@ namespace SnapDeck
             CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(info.DownloadUrl) || string.IsNullOrWhiteSpace(info.AssetName))
-                return (false, "Release does not include a SnapDeck .Module.dll asset yet.", null, AuthenticodeStatus.Unsigned);
+                return (false, "This release has no PopDeck version yet.", null, AuthenticodeStatus.Unsigned);
 
             if (string.IsNullOrWhiteSpace(info.ChecksumUrl))
                 return (false, "Release is missing SHA256SUMS.txt checksum manifest.", null, AuthenticodeStatus.Unsigned);
@@ -266,8 +266,10 @@ namespace SnapDeck
                 return (false, "Selected file does not exist.", null, AuthenticodeStatus.Unsigned);
 
             string fileName = Path.GetFileName(sourcePath);
-            if (!fileName.EndsWith(".Module.dll", StringComparison.OrdinalIgnoreCase))
-                return (false, "Only native *.Module.dll plugins can be imported into SnapDeck.", null, AuthenticodeStatus.Unsigned);
+            if (fileName.EndsWith(ModuleLoader.SnapDeckSuffix, StringComparison.OrdinalIgnoreCase))
+                return (false, $"This file was made for SnapDeck. Use {ModuleLoader.ModuleStem(fileName)}{ModuleLoader.ModuleSuffix} instead.", null, AuthenticodeStatus.Unsigned);
+            if (!fileName.EndsWith(ModuleLoader.ModuleSuffix, StringComparison.OrdinalIgnoreCase))
+                return (false, "Only native *.PopDeck.dll plugins can be imported into PopDeck.", null, AuthenticodeStatus.Unsigned);
 
             var sig = VerifyAuthenticode(sourcePath);
             if (sig == AuthenticodeStatus.InvalidSignature)
@@ -297,8 +299,8 @@ namespace SnapDeck
         public static string NormalizeModuleFileName(string displayName)
         {
             string clean = (displayName ?? "Widget").Trim().Replace(" ", "");
-            if (clean.EndsWith(".Module.dll", StringComparison.OrdinalIgnoreCase)) return clean;
-            return $"{clean}.Module.dll";
+            if (clean.EndsWith(".PopDeck.dll", StringComparison.OrdinalIgnoreCase)) return clean;
+            return $"{clean}.PopDeck.dll";
         }
 
         public static Dictionary<string, string> ParseSha256Sums(string content)

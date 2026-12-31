@@ -6,7 +6,7 @@ modules/
 *.pdb
 *.dll
 *.bak*
-snapdeck-settings.json
+popdeck-settings.json
 *-settings.json
 *-cache.json
 *-tokens.bin

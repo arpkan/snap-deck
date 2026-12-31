@@ -6,12 +6,12 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
 using System.Threading;
-using SnapDeck.Contracts;
+using PopDeck.Contracts;
 
-namespace SnapDeck
+namespace PopDeck
 {
     /// <summary>
-    /// Collectible AssemblyLoadContext for *.Module.dll plugins that defers SnapDeck.Contracts
+    /// Collectible AssemblyLoadContext for *.PopDeck.dll plugins that defers PopDeck.Contracts
     /// and all .NET/WPF/WinForms framework assemblies to AssemblyLoadContext.Default so single-file
     /// PublishSingleFile hosts share exact interface type identity with loaded modules.
     /// </summary>
@@ -30,8 +30,8 @@ namespace SnapDeck
             string? name = assemblyName.Name;
             if (string.IsNullOrWhiteSpace(name)) return null;
 
-            // Always share SnapDeck.Contracts and framework assemblies from Default ALC
-            if (string.Equals(name, "SnapDeck.Contracts", StringComparison.OrdinalIgnoreCase) ||
+            // Always share PopDeck.Contracts and framework assemblies from Default ALC
+            if (string.Equals(name, "PopDeck.Contracts", StringComparison.OrdinalIgnoreCase) ||
                 name.StartsWith("System.", StringComparison.OrdinalIgnoreCase) ||
                 name.StartsWith("Microsoft.", StringComparison.OrdinalIgnoreCase) ||
                 name.StartsWith("Presentation", StringComparison.OrdinalIgnoreCase) ||
@@ -53,7 +53,7 @@ namespace SnapDeck
         }
     }
 
-    public sealed class SnapHostContextImpl : ISnapHostContext
+    public sealed class PopHostContextImpl : IPopHostContext
     {
         private readonly Func<string> _getDataDir;
         private readonly Func<bool> _getIsLight;
@@ -61,7 +61,7 @@ namespace SnapDeck
         private readonly Action _toggleSideDrawer;
         private readonly Action _toggleSettings;
 
-        public SnapHostContextImpl(
+        public PopHostContextImpl(
             Func<string> getDataDir,
             Func<bool> getIsLight,
             Action<string, string?, Action?, int> showToast,
@@ -87,9 +87,20 @@ namespace SnapDeck
 
     public static class ModuleLoader
     {
-        /// <summary>
-        /// Discovers all native *.Module.dll plugins in modulesDir (strictly .Module.dll only).
-        /// </summary>
+        public const string ModuleSuffix = ".PopDeck.dll";
+        /// <summary>Widgets from before the rename. The different ending keeps SnapDeck from loading PopDeck widgets in a shared folder.</summary>
+        public const string SnapDeckSuffix = ".Module.dll";
+
+        /// <summary>"C:\x\CalQuick.PopDeck.dll" and "CalQuick.Module.dll" -> "CalQuick".</summary>
+        public static string ModuleStem(string dllPath)
+        {
+            string file = Path.GetFileName(dllPath);
+            foreach (string suffix in new[] { ModuleSuffix, SnapDeckSuffix })
+                if (file.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) return file.Substring(0, file.Length - suffix.Length);
+            return Path.GetFileNameWithoutExtension(file);
+        }
+
+        /// <summary>All *.PopDeck.dll plugins in modulesDir, plus SnapDeck widgets that have no PopDeck version yet.</summary>
         public static List<string> DiscoverModuleDlls(string modulesDir)
         {
             var result = new List<string>();
@@ -98,9 +109,10 @@ namespace SnapDeck
 
             try
             {
-                foreach (string file in Directory.GetFiles(modulesDir, "*.Module.dll", SearchOption.TopDirectoryOnly))
+                result.AddRange(Directory.GetFiles(modulesDir, "*" + ModuleSuffix, SearchOption.TopDirectoryOnly));
+                foreach (string file in Directory.GetFiles(modulesDir, "*" + SnapDeckSuffix, SearchOption.TopDirectoryOnly))
                 {
-                    result.Add(file);
+                    if (!File.Exists(Path.Combine(modulesDir, ModuleStem(file) + ModuleSuffix))) result.Add(file);
                 }
                 result.Sort(StringComparer.OrdinalIgnoreCase);
             }
@@ -110,18 +122,31 @@ namespace SnapDeck
         }
 
         /// <summary>
-        /// Loads a single *.Module.dll via a collectible ModuleLoadContext, verifies Authenticode
+        /// Loads a single *.PopDeck.dll via a collectible ModuleLoadContext, verifies Authenticode
         /// and ContractApiVersion, and initializes it with fault isolation.
         /// </summary>
         public static LoadedModuleInstance LoadModule(
             string dllPath,
             bool requireSigned,
-            Func<string, ISnapHostContext> hostContextFactory,
+            Func<string, IPopHostContext> hostContextFactory,
             Func<string, string> resolveDataDir,
             Action<string, WidgetBadgeState>? onBadgeChanged = null)
         {
-            string fallbackName = Path.GetFileNameWithoutExtension(dllPath).Replace(".Module", "", StringComparison.OrdinalIgnoreCase);
+            string fallbackName = ModuleStem(dllPath);
             string fallbackId = fallbackName.ToLowerInvariant();
+            if (dllPath.EndsWith(SnapDeckSuffix, StringComparison.OrdinalIgnoreCase))
+            {
+                return new LoadedModuleInstance
+                {
+                    Id = fallbackId,
+                    DisplayName = fallbackName,
+                    Version = "0.0.0",
+                    DllPath = dllPath,
+                    LoadStatus = ModuleLoadStatus.MadeForSnapDeck,
+                    ErrorMessage = $"This {fallbackName} was made for SnapDeck. Update it to use it in PopDeck. Its settings stay as they are."
+                };
+            }
+
             var sigStatus = ModuleUpdater.VerifyAuthenticode(dllPath);
 
             if (sigStatus == AuthenticodeStatus.InvalidSignature)
@@ -161,7 +186,7 @@ namespace SnapDeck
                 Type? moduleType = null;
                 foreach (var t in GetLoadableTypes(asm))
                 {
-                    if (!t.IsAbstract && !t.IsInterface && typeof(ISnapWidgetModule).IsAssignableFrom(t))
+                    if (!t.IsAbstract && !t.IsInterface && typeof(IPopWidgetModule).IsAssignableFrom(t))
                     {
                         moduleType = t;
                         break;
@@ -178,11 +203,11 @@ namespace SnapDeck
                         DllPath = dllPath,
                         SignatureStatus = sigStatus,
                         LoadStatus = ModuleLoadStatus.Faulted,
-                        ErrorMessage = "No ISnapWidgetModule implementation found in DLL."
+                        ErrorMessage = "No IPopWidgetModule implementation found in DLL."
                     };
                 }
 
-                var mod = (ISnapWidgetModule?)Activator.CreateInstance(moduleType);
+                var mod = (IPopWidgetModule?)Activator.CreateInstance(moduleType);
                 if (mod == null)
                 {
                     alc.Unload();
@@ -197,7 +222,7 @@ namespace SnapDeck
                     };
                 }
 
-                if (mod.ContractApiVersion > SnapContractVersion.Current)
+                if (mod.ContractApiVersion > PopContractVersion.Current)
                 {
                     int reqVer = mod.ContractApiVersion;
                     string id = string.IsNullOrWhiteSpace(mod.Id) ? fallbackId : mod.Id.Trim().ToLowerInvariant();
@@ -211,7 +236,7 @@ namespace SnapDeck
                         DllPath = dllPath,
                         SignatureStatus = sigStatus,
                         LoadStatus = ModuleLoadStatus.IncompatibleApi,
-                        ErrorMessage = $"Requires SnapDeck API v{reqVer} — update SnapDeck to load."
+                        ErrorMessage = $"Requires PopDeck API v{reqVer} — update PopDeck to load."
                     };
                 }
 
@@ -294,7 +319,7 @@ namespace SnapDeck
         }
 
         /// <summary>
-        /// Attempts to find the directory of a running standalone process so SnapDeck can link its
+        /// Attempts to find the directory of a running standalone process so PopDeck can link its
         /// portable DataDir without copying or moving the standalone .exe.
         /// </summary>
         public static string? TryFindRunningProcessDirectory(string? processName)
@@ -320,7 +345,7 @@ namespace SnapDeck
 
         /// <summary>
         /// Signals a standalone sibling widget to shut down gracefully via its Exit event
-        /// (if implemented) and disables its legacy Windows Run key so only SnapDeck auto-starts.
+        /// (if implemented) and disables its legacy Windows Run key so only PopDeck auto-starts.
         /// </summary>
         public static bool TryRequestStandaloneGracefulExit(string? exitEventName, string? runKeyName)
         {

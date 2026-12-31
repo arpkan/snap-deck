@@ -6,12 +6,14 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Win32;
 
-namespace SnapDeck
+namespace PopDeck
 {
     public static class SettingsManager
     {
         private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        private const string AppRunName = "SnapDeck";
+        private const string AppRunName = "PopDeck";
+        /// <summary>Not catalog.json: that file still serves old SnapDeck copies, which cannot run the new widgets.</summary>
+        public const string DefaultCatalogUrl = "https://raw.githubusercontent.com/arpkan/pop-deck/main/popdeck-catalog.json";
 
         public static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
         {
@@ -20,15 +22,16 @@ namespace SnapDeck
             Converters = { new JsonStringEnumConverter() }
         };
 
-        /// <summary>Pure portable directory directly beside SnapDeck.exe (no %APPDATA% fallback).</summary>
+        /// <summary>Pure portable directory directly beside PopDeck.exe (no %APPDATA% fallback).</summary>
         public static string ActiveDataDir =>
             Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
 
-        public static string ActiveSettingsPath => Path.Combine(ActiveDataDir, "snapdeck-settings.json");
+        public static string ActiveSettingsPath => Path.Combine(ActiveDataDir, "popdeck-settings.json");
         public static string ActiveModulesDir => Path.Combine(ActiveDataDir, "modules");
 
         public static DeckSettings Load()
         {
+            bool tookOver = SnapDeckUpgrade.TakeOver(ActiveDataDir, ActiveSettingsPath, RunKeyPath, AppRunName, Environment.ProcessPath ?? string.Empty);
             try
             {
                 DeckSettings? settings = null;
@@ -38,7 +41,9 @@ namespace SnapDeck
                     settings = JsonSerializer.Deserialize<DeckSettings>(json, JsonOptions);
                 }
                 settings ??= new DeckSettings();
+                if (tookOver) settings.ShowRenameNotice = true;
                 Normalize(settings);
+                if (tookOver) Save(settings);
                 return settings;
             }
             catch
@@ -52,7 +57,8 @@ namespace SnapDeck
         public static void Normalize(DeckSettings s)
         {
             s.CatalogUrl = string.IsNullOrWhiteSpace(s.CatalogUrl)
-                ? "https://raw.githubusercontent.com/arpkan/snap-deck/main/catalog.json"
+                || string.Equals(s.CatalogUrl.Trim(), SnapDeckUpgrade.OldCatalogUrl, StringComparison.OrdinalIgnoreCase)
+                ? DefaultCatalogUrl
                 : s.CatalogUrl.Trim();
 
             s.PinnedEdge = string.Equals(s.PinnedEdge, "Left", StringComparison.OrdinalIgnoreCase)

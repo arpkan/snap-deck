@@ -7,13 +7,13 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Threading;
-using SnapDeck.Contracts;
+using PopDeck.Contracts;
 
-namespace SnapDeck
+namespace PopDeck
 {
     /// <summary>
     /// Independent, borderless Windows 11 Fluent floating host window for any popped-out
-    /// ISnapWidgetModule. Re-parents the live MainView (and optional SideDrawerView / SettingsView)
+    /// IPopWidgetModule. Re-parents the live MainView (and optional SideDrawerView / SettingsView)
     /// without resetting widget state, persists physical-pixel coordinates, and docks seamlessly back.
     /// </summary>
     public sealed class PopoutHostWindow : Window
@@ -74,7 +74,7 @@ namespace SnapDeck
             _onDockRequested = onDockRequested;
             _onSettingsChanged = onSettingsChanged;
 
-            Title = $"SnapDeck — {instance.DisplayName}";
+            Title = $"PopDeck — {instance.DisplayName}";
             WindowStartupLocation = WindowStartupLocation.Manual;
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
@@ -208,7 +208,7 @@ namespace SnapDeck
                 actions.Children.Add(_sideDrawerButton);
             }
 
-            var dockBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateDockBackIcon(), "Dock back into SnapDeck");
+            var dockBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateDockBackIcon(), "Dock back into PopDeck");
             dockBtn.Click += (_, _) => DockBack();
             actions.Children.Add(dockBtn);
 

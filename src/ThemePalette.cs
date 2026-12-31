@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using Microsoft.Win32;
 
-namespace SnapDeck
+namespace PopDeck
 {
     public sealed class ThemeBrushSet
     {
@@ -46,8 +46,8 @@ namespace SnapDeck
     }
 
     /// <summary>
-    /// Unified Windows 11 Fluent Dark/Light palette shared across the SnapDeck Edge Rail,
-    /// Unified Drawer, all PopoutHostWindows, and every hosted ISnapWidgetModule view.
+    /// Unified Windows 11 Fluent Dark/Light palette shared across the PopDeck Edge Rail,
+    /// Unified Drawer, all PopoutHostWindows, and every hosted IPopWidgetModule view.
     /// </summary>
     public static class ThemePalette
     {

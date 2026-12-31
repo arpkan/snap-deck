@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "modules": [
+    {
+      "id": "audioroute",
+      "displayName": "AudioRoute",
+      "description": "Audio routing & per-app volume",
+      "repo": "arpkan/audio-route",
+      "assetPattern": "AudioRoute.PopDeck.dll",
+      "archAssetPattern": "AudioRoute.PopDeck-win-{arch}.dll",
+      "checksumAsset": "SHA256SUMS.txt",
+      "defaultHotkey": "Ctrl+Alt+M",
+      "accentHex": "#60CDFF",
+      "standaloneMutex": "Local\\AudioRoute_Net8_SingleInstance_Mutex",
+      "standaloneExitEvent": "Local\\AudioRoute_Net8_Exit_Event",
+      "standaloneRunName": "AudioRoute",
+      "settingsFileName": "audioroute-settings.json"
+    },
+    {
+      "id": "camtune",
+      "displayName": "CamTune",
+      "description": "Webcam lighting, presets & live preview",
+      "repo": "arpkan/cam-tune",
+      "assetPattern": "CamTune.PopDeck.dll",
+      "archAssetPattern": "CamTune.PopDeck-win-{arch}.dll",
+      "checksumAsset": "SHA256SUMS.txt",
+      "defaultHotkey": "Ctrl+Alt+N",
+      "accentHex": "#6EE7B7",
+      "standaloneMutex": "Local\\CamTune_Net8_SingleInstance_Mutex",
+      "standaloneExitEvent": "Local\\CamTune_Net8_Exit_Event",
+      "standaloneRunName": "CamTune",
+      "settingsFileName": "camtune-settings.json"
+    },
+    {
+      "id": "calquick",
+      "displayName": "CalQuick",
+      "description": "Month glance, quick-add & holidays",
+      "repo": "arpkan/cal-quick",
+      "assetPattern": "CalQuick.PopDeck.dll",
+      "archAssetPattern": "CalQuick.PopDeck-win-{arch}.dll",
+      "checksumAsset": "SHA256SUMS.txt",
+      "defaultHotkey": "Ctrl+Alt+K",
+      "accentHex": "#A78BFA",
+      "standaloneMutex": "Local\\CalQuick_Net8_SingleInstance_Mutex",
+      "standaloneExitEvent": "Local\\CalQuick_Net8_Exit_Event",
+      "standaloneRunName": "CalQuick",
+      "settingsFileName": "calquick-settings.json"
+    },
+    {
+      "id": "timepulse",
+      "displayName": "TimePulse",
+      "description": "3 world clocks with weather & visual timer",
+      "repo": "arpkan/time-pulse",
+      "assetPattern": "TimePulse.PopDeck.dll",
+      "archAssetPattern": "TimePulse.PopDeck-win-{arch}.dll",
+      "checksumAsset": "SHA256SUMS.txt",
+      "defaultHotkey": "Ctrl+Alt+T",
+      "accentHex": "#FB923C",
+      "standaloneMutex": "Local\\TimePulse_Net8_SingleInstance_Mutex",
+      "standaloneExitEvent": "Local\\TimePulse_Net8_Exit_Event",
+      "standaloneRunName": "TimePulse",
+      "settingsFileName": "timepulse-settings.json"
+    }
+  ]
+}

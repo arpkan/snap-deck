@@ -10,7 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace SnapDeck
+namespace PopDeck
 {
     public static class UiHelpers
     {
@@ -454,8 +454,8 @@ namespace SnapDeck
 
         /// <summary>
         /// Registers the slim Fluent ScrollBar style globally on both the host Window and
-        /// Application.Current.Resources so every ScrollViewer inside SnapDeck and every
-        /// dynamically hosted *.Module.dll (AudioRoute, CamTune, CalQuick, TimePulse) uses
+        /// Application.Current.Resources so every ScrollViewer inside PopDeck and every
+        /// dynamically hosted *.PopDeck.dll (AudioRoute, CamTune, CalQuick, TimePulse) uses
         /// the exact matching Dark/Light themed scrollbar instead of the classic Windows bar.
         /// </summary>
         public static void ApplyGlobalSlimScrollBarStyle(Window window)

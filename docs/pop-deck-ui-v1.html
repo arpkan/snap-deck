@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnapDeck — UI Design v1.11</title>
+  <title>PopDeck — UI Design v1.11</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -151,14 +151,14 @@
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">SnapDeck — Interactive UI Design (v1.11)</h1>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">PopDeck — Interactive UI Design (v1.11)</h1>
           <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + Column Board + ↗ Pop-out · App v1.2.1</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
           Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one anchored Unified Dashboard Drawer</strong> — drag cards between columns on one <strong class="text-[var(--foreground)]">tidy board</strong> (other cards make room and close gaps, so nothing overlaps), save custom <strong class="text-[var(--foreground)]">Dashboard Presets</strong>, or click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> to float any widget!
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./snap-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.2 →</a>
+          <a href="./pop-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.2 →</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
           <span class="text-xs text-[var(--muted-foreground)]">Try dragging any card header (other cards make room and close gaps), clicking <code>Tidy</code>, or saving a custom preset!</span>
         </div>
@@ -214,7 +214,7 @@
             <!-- Free Desktop Area hosting any Popped-Out Independent Floating Windows -->
             <div id="popout-desktop-area" class="flex-1 min-w-[180px] flex flex-wrap items-start gap-3 content-start"></div>
 
-            <!-- SnapDeck Edge Dock Assembly: [Unified Drawer] + [48 px Edge Rail] (Rail stays strictly anchored!) -->
+            <!-- PopDeck Edge Dock Assembly: [Unified Drawer] + [48 px Edge Rail] (Rail stays strictly anchored!) -->
             <div id="rail-assembly" class="flex items-start gap-2 shrink-0">
 
               <!-- ANCHORED UNIFIED DASHBOARD DRAWER (380 px default) -->
@@ -249,7 +249,7 @@
 
               <!-- Optional 6 px Auto-Hide Peek Handle -->
               <div id="peek-handle" class="hidden items-center justify-center py-20 shrink-0">
-                <button onclick="setPeekTucked(false)" onmouseenter="setPeekTucked(false)" title="Hover or click to reveal SnapDeck Rail (Ctrl+Alt+D)"
+                <button onclick="setPeekTucked(false)" onmouseenter="setPeekTucked(false)" title="Hover or click to reveal PopDeck Rail (Ctrl+Alt+D)"
                   class="rounded-full cursor-pointer transition"
                   style="width:7px;height:76px;background:var(--w-accent);box-shadow:0 0 14px var(--w-accent);opacity:0.88;"></button>
               </div>
@@ -265,7 +265,7 @@
                 <span id="tray-status-note" class="text-xs"></span>
               </div>
               <div class="relative">
-                <button onclick="toggleTrayMenu()" title="Click to open SnapDeck tray menu"
+                <button onclick="toggleTrayMenu()" title="Click to open PopDeck tray menu"
                   class="w-8 h-8 rounded-lg flex items-center justify-center border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer relative">
                   <svg class="w-5 h-5" viewBox="0 0 100 100">
                     <defs>
@@ -329,27 +329,27 @@
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.6 · 2026-12-30</span>
-          <span class="text-[var(--muted-foreground)]">Synced with shipped <strong class="text-[var(--foreground)]">SnapDeck v1.2.0</strong> (Spec v1.7, <code>76/76 --selftest</code> PASS) and connected Compact-Mode modules (<strong class="text-[var(--foreground)]">AudioRoute v2.10.0</strong>, <strong class="text-[var(--foreground)]">CamTune v2.6.0</strong>, <strong class="text-[var(--foreground)]">CalQuick v1.12.0</strong>, <strong class="text-[var(--foreground)]">TimePulse v1.3.0</strong>): live <strong class="text-[var(--foreground)]">Flexible Bento / Board Grid</strong> (<code>Auto</code>, <code>1-Col</code>, <code>2-Col Bento</code>, <code>3-Col Board</code>), free 2D drag-and-drop card moving, <code>↔</code> 2-col span &amp; <strong>Compact / Full</strong> toggles (<code>⤢</code>/<code>⤡</code> — including CalQuick's 1-week strip + Quick-Add and TimePulse's single-row natural-aspect-ratio Local city tile + tappable <code>▶</code>/<code>❚❚</code> circle + <code>−1m</code>/<code>+1m</code>/Reset), roomy <code>28 DIP</code> <strong class="text-[var(--foreground)]">Saved Dashboard Presets</strong> pills + <code>+ Save Preset</code> popover, and exact suite-parity <strong class="text-[var(--foreground)]">UI SIZE (THIS MONITOR)</strong> &amp; <strong class="text-[var(--foreground)]">APPEARANCE</strong> Settings cards.</span>
+          <span class="text-[var(--muted-foreground)]">Synced with shipped <strong class="text-[var(--foreground)]">PopDeck v1.2.0</strong> (Spec v1.7, <code>76/76 --selftest</code> PASS) and connected Compact-Mode modules (<strong class="text-[var(--foreground)]">AudioRoute v2.10.0</strong>, <strong class="text-[var(--foreground)]">CamTune v2.6.0</strong>, <strong class="text-[var(--foreground)]">CalQuick v1.12.0</strong>, <strong class="text-[var(--foreground)]">TimePulse v1.3.0</strong>): live <strong class="text-[var(--foreground)]">Flexible Bento / Board Grid</strong> (<code>Auto</code>, <code>1-Col</code>, <code>2-Col Bento</code>, <code>3-Col Board</code>), free 2D drag-and-drop card moving, <code>↔</code> 2-col span &amp; <strong>Compact / Full</strong> toggles (<code>⤢</code>/<code>⤡</code> — including CalQuick's 1-week strip + Quick-Add and TimePulse's single-row natural-aspect-ratio Local city tile + tappable <code>▶</code>/<code>❚❚</code> circle + <code>−1m</code>/<code>+1m</code>/Reset), roomy <code>28 DIP</code> <strong class="text-[var(--foreground)]">Saved Dashboard Presets</strong> pills + <code>+ Save Preset</code> popover, and exact suite-parity <strong class="text-[var(--foreground)]">UI SIZE (THIS MONITOR)</strong> &amp; <strong class="text-[var(--foreground)]">APPEARANCE</strong> Settings cards.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.5 · 2026-12-29</span>
-          <span class="text-[var(--muted-foreground)]">Synced interactive UI design with shipped <strong class="text-[var(--foreground)]">SnapDeck v1.1.2</strong> &amp; Spec v1.6: added live swap-as-you-drag side-rail icon reordering, <code>↑</code>/<code>↓</code> &amp; <code>Sort A–Z</code> controls, updated live module versions (<strong class="text-[var(--foreground)]">AudioRoute v2.9.2</strong>, <strong class="text-[var(--foreground)]">CamTune v2.5.2</strong>, <strong class="text-[var(--foreground)]">CalQuick v1.11.0</strong>, <strong class="text-[var(--foreground)]">TimePulse v1.2.2</strong>), pure-portable storage, <code>Esc</code> priority dismissal, keyboard focus ring, global themed scrollbars, and embedded module host-ownership callouts.</span>
+          <span class="text-[var(--muted-foreground)]">Synced interactive UI design with shipped <strong class="text-[var(--foreground)]">PopDeck v1.1.2</strong> &amp; Spec v1.6: added live swap-as-you-drag side-rail icon reordering, <code>↑</code>/<code>↓</code> &amp; <code>Sort A–Z</code> controls, updated live module versions (<strong class="text-[var(--foreground)]">AudioRoute v2.9.2</strong>, <strong class="text-[var(--foreground)]">CamTune v2.5.2</strong>, <strong class="text-[var(--foreground)]">CalQuick v1.11.0</strong>, <strong class="text-[var(--foreground)]">TimePulse v1.2.2</strong>), pure-portable storage, <code>Esc</code> priority dismissal, keyboard focus ring, global themed scrollbars, and embedded module host-ownership callouts.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.4 · 2026-12-29</span>
-          <span class="text-[var(--muted-foreground)]">Added live <strong class="text-[var(--foreground)]">TimePulse</strong> (<code>Ctrl+Alt+T</code> · 3 world clocks with weather + proportional Emerald timer dial) as the 4th real suite module on the Edge Rail, Focus scene, and <code>arpkan</code> Module Catalog, and updated the SnapDeck icon to <strong class="text-[var(--foreground)]">Option D3 — Ruby Magenta Pop-Out Deck</strong>.</span>
+          <span class="text-[var(--muted-foreground)]">Added live <strong class="text-[var(--foreground)]">TimePulse</strong> (<code>Ctrl+Alt+T</code> · 3 world clocks with weather + proportional Emerald timer dial) as the 4th real suite module on the Edge Rail, Focus scene, and <code>arpkan</code> Module Catalog, and updated the PopDeck icon to <strong class="text-[var(--foreground)]">Option D3 — Ruby Magenta Pop-Out Deck</strong>.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.3 · 2026-12-29</span>
-          <span class="text-[var(--muted-foreground)]">Tightened to <strong class="text-[var(--foreground)]">strictly native <code>*.Module.dll</code> plugins</strong> (removed half-functional <code>.exe</code> fallback picker) with zero-maintenance <code>catalog.json</code> → GitHub <code>releases/latest</code> auto-update checks, 1-click <code>+ Import local .Module.dll…</code>, and the finalized <strong class="text-[var(--foreground)]">Option D — Rose Coral Pop-Out Deck</strong> icon across rail, header, and tray.</span>
+          <span class="text-[var(--muted-foreground)]">Tightened to <strong class="text-[var(--foreground)]">strictly native <code>*.PopDeck.dll</code> plugins</strong> (removed half-functional <code>.exe</code> fallback picker) with zero-maintenance <code>catalog.json</code> → GitHub <code>releases/latest</code> auto-update checks, 1-click <code>+ Import local .PopDeck.dll…</code>, and the finalized <strong class="text-[var(--foreground)]">Option D — Rose Coral Pop-Out Deck</strong> icon across rail, header, and tray.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.2 · 2026-12-29</span>
-          <span class="text-[var(--muted-foreground)]">Upgraded the floating <strong class="text-[var(--foreground)]">+ Module Catalog</strong> popover with remote <code>catalog.json</code> zero-rebuild discovery, <strong class="text-[var(--foreground)]">+ Import local file…</strong> (<code>*.Module.dll</code> or non-destructive fallback <code>*.exe</code>), <strong class="text-[var(--foreground)]">100% portable <code>DataDir</code> linking</strong> badges, and an interactive <strong class="text-[var(--foreground)]">Pre-Existing Running App Handover</strong> prompt.</span>
+          <span class="text-[var(--muted-foreground)]">Upgraded the floating <strong class="text-[var(--foreground)]">+ Module Catalog</strong> popover with remote <code>catalog.json</code> zero-rebuild discovery, <strong class="text-[var(--foreground)]">+ Import local file…</strong> (<code>*.PopDeck.dll</code> or non-destructive fallback <code>*.exe</code>), <strong class="text-[var(--foreground)]">100% portable <code>DataDir</code> linking</strong> badges, and an interactive <strong class="text-[var(--foreground)]">Pre-Existing Running App Handover</strong> prompt.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.1 · 2026-12-29</span>
-          <span class="text-[var(--muted-foreground)]">Redesigned <strong class="text-[var(--foreground)]">SnapDeck</strong> to <strong class="text-[var(--foreground)]">Idea 3 — Pinned 48 px Edge Icon Rail + Anchored 380 px Unified Dashboard Drawer + Seamless ↗ Pop-out / ↙ Dock</strong>: click any widget on the rail to open it inside one shared glass frame (or <code>⊞ All Docked</code> to view them stacked together), click <code>↗ Pop-out</code> to float any widget as a fully independent desktop app, and click <code>↙ Dock</code> to snap it straight back in.</span>
+          <span class="text-[var(--muted-foreground)]">Redesigned <strong class="text-[var(--foreground)]">PopDeck</strong> to <strong class="text-[var(--foreground)]">Idea 3 — Pinned 48 px Edge Icon Rail + Anchored 380 px Unified Dashboard Drawer + Seamless ↗ Pop-out / ↙ Dock</strong>: click any widget on the rail to open it inside one shared glass frame (or <code>⊞ All Docked</code> to view them stacked together), click <code>↗ Pop-out</code> to float any widget as a fully independent desktop app, and click <code>↙ Dock</code> to snap it straight back in.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v1.0 · 2026-12-29</span>
@@ -361,7 +361,7 @@
 
 <script>
   const SVG = {
-    snapdeck: `<svg class="w-5 h-5" viewBox="0 0 100 100"><defs><linearGradient id="sd-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="52%" stop-color="#db2777"/><stop offset="100%" stop-color="#9d174d"/></linearGradient></defs><rect x="44" y="9" width="46" height="46" rx="14" fill="url(#sd-r)"/><path d="M60 22 H77 V39 M76 23 L60 39" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="30" width="62" height="60" rx="18" fill="#fdf2f8" fill-opacity="0.93" stroke="#ffffff" stroke-width="2.2"/><rect x="21" y="44" width="18" height="33" rx="6" fill="#0f172a" fill-opacity="0.88"/><rect x="44" y="44" width="17" height="14" rx="5" fill="#db2777"/><rect x="44" y="63" width="17" height="14" rx="5" fill="#0f172a" fill-opacity="0.42"/></svg>`,
+    popdeck: `<svg class="w-5 h-5" viewBox="0 0 100 100"><defs><linearGradient id="sd-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="52%" stop-color="#db2777"/><stop offset="100%" stop-color="#9d174d"/></linearGradient></defs><rect x="44" y="9" width="46" height="46" rx="14" fill="url(#sd-r)"/><path d="M60 22 H77 V39 M76 23 L60 39" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="10" y="30" width="62" height="60" rx="18" fill="#fdf2f8" fill-opacity="0.93" stroke="#ffffff" stroke-width="2.2"/><rect x="21" y="44" width="18" height="33" rx="6" fill="#0f172a" fill-opacity="0.88"/><rect x="44" y="44" width="17" height="14" rx="5" fill="#db2777"/><rect x="44" y="63" width="17" height="14" rx="5" fill="#0f172a" fill-opacity="0.42"/></svg>`,
     audio: `<svg class="w-5 h-5" viewBox="0 0 100 100"><rect x="24" y="10" width="64" height="62" rx="18" fill="#0ea5e9"/><rect x="10" y="24" width="72" height="62" rx="18" fill="#e0f2fe" fill-opacity="0.93"/><path d="M30 47h10l12-11v34L40 59H30z" fill="#0f172a"/><path d="M59 45c4 4 4 12 0 16" stroke="#0284c7" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`,
     cam: `<svg class="w-5 h-5" viewBox="0 0 100 100"><rect x="24" y="10" width="64" height="62" rx="18" fill="#10b981"/><rect x="10" y="24" width="72" height="62" rx="18" fill="#ecfdf5" fill-opacity="0.93"/><circle cx="46" cy="55" r="16" fill="#0f172a"/><circle cx="46" cy="55" r="7" fill="#34d399"/></svg>`,
     cal: `<svg class="w-5 h-5" viewBox="0 0 100 100"><rect x="24" y="10" width="64" height="62" rx="18" fill="#6366f1"/><rect x="10" y="24" width="72" height="62" rx="18" fill="#f5f3ff" fill-opacity="0.93"/><rect x="20" y="34" width="52" height="10" rx="5" fill="#0f172a"/><circle cx="34" cy="60" r="6" fill="#0284c7"/><circle cx="56" cy="72" r="6" fill="#10b981"/></svg>`,
@@ -396,7 +396,7 @@
     {
       id: 'ux-a11y', tag: 'Spec §2.2 · §3.1',
       title: 'Esc Priority Dismissal & Host Ownership',
-      desc: 'Press Esc to step out cleanly (modal → Settings → collapse drawer). Embedded modules inherit global slim themed scrollbars and hide standalone Quit/Startup/UI Size/Appearance controls in favor of SnapDeck Settings.',
+      desc: 'Press Esc to step out cleanly (modal → Settings → collapse drawer). Embedded modules inherit global slim themed scrollbars and hide standalone Quit/Startup/UI Size/Appearance controls in favor of PopDeck Settings.',
       action: () => applyScenario('settings')
     },
     {
@@ -407,8 +407,8 @@
     },
     {
       id: 'modules', tag: 'Spec §4 · §7.2–7.4',
-      title: 'Native .Module.dll Catalog + Pure-Portable DataDir',
-      desc: 'Strictly native .Module.dll plugins via catalog.json → GitHub releases/latest; pure-portable <app>-settings.json beside SnapDeck.exe (zero %APPDATA% fallback) or linked directly to pre-existing standalone folders.',
+      title: 'Native .PopDeck.dll Catalog + Pure-Portable DataDir',
+      desc: 'Strictly native .PopDeck.dll plugins via catalog.json → GitHub releases/latest; pure-portable <app>-settings.json beside PopDeck.exe (zero %APPDATA% fallback) or linked directly to pre-existing standalone folders.',
       action: () => { applyScenario('settings'); openModal('catalog'); }
     }
   ];
@@ -464,11 +464,11 @@
       tpRunning: true,
       tpPreset: '15m Sprint',
       modules: [
-        { id: 'audioroute', name: 'AudioRoute', hk: 'Ctrl+Alt+M', ver: 'v2.10.0', installed: true,  poppedOut: false, updateVer: null,   color: '#60cdff', badge: 'Playing',        icon: SVG.audio,     desc: 'Audio routing & per-app volume',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
-        { id: 'camtune',    name: 'CamTune',    hk: 'Ctrl+Alt+N', ver: 'v2.6.0',  installed: true,  poppedOut: false, updateVer: null,   color: '#6ee7b7', badge: 'LIVE',           icon: SVG.cam,       desc: 'Webcam lighting & live preview',             dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
-        { id: 'calquick',   name: 'CalQuick',   hk: 'Ctrl+Alt+K', ver: 'v1.12.0', installed: true,  poppedOut: false, updateVer: null,   color: '#a78bfa', badge: '8m · Design',    icon: SVG.cal,       desc: 'Month glance, quick-add & holidays',         dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
-        { id: 'timepulse',  name: 'TimePulse',  hk: 'Ctrl+Alt+T', ver: 'v1.3.0',  installed: true,  poppedOut: false, updateVer: null,   color: '#fb923c', badge: '10:48 · Sprint', icon: SVG.timepulse, desc: '3 world clocks with weather & visual timer', dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll' },
-        { id: 'clipvault',  name: 'ClipVault',  hk: 'Ctrl+Alt+V', ver: 'v1.0.0',  installed: false, poppedOut: false, updateVer: null,   color: '#2dd4bf', badge: null,             icon: SVG.lumi,      desc: 'Portable clipboard history & snippets',      dataDir: 'Portable: SnapDeck\\',           mode: 'ModuleDll', preExistingRunning: true, preExistingDir: 'C:\\Apps\\ClipVault' }
+        { id: 'audioroute', name: 'AudioRoute', hk: 'Ctrl+Alt+M', ver: 'v2.10.0', installed: true,  poppedOut: false, updateVer: null,   color: '#60cdff', badge: 'Playing',        icon: SVG.audio,     desc: 'Audio routing & per-app volume',             dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
+        { id: 'camtune',    name: 'CamTune',    hk: 'Ctrl+Alt+N', ver: 'v2.6.0',  installed: true,  poppedOut: false, updateVer: null,   color: '#6ee7b7', badge: 'LIVE',           icon: SVG.cam,       desc: 'Webcam lighting & live preview',             dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
+        { id: 'calquick',   name: 'CalQuick',   hk: 'Ctrl+Alt+K', ver: 'v1.12.0', installed: true,  poppedOut: false, updateVer: null,   color: '#a78bfa', badge: '8m · Design',    icon: SVG.cal,       desc: 'Month glance, quick-add & holidays',         dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
+        { id: 'timepulse',  name: 'TimePulse',  hk: 'Ctrl+Alt+T', ver: 'v1.3.0',  installed: true,  poppedOut: false, updateVer: null,   color: '#fb923c', badge: '10:48 · Sprint', icon: SVG.timepulse, desc: '3 world clocks with weather & visual timer', dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
+        { id: 'clipvault',  name: 'ClipVault',  hk: 'Ctrl+Alt+V', ver: 'v1.0.0',  installed: false, poppedOut: false, updateVer: null,   color: '#2dd4bf', badge: null,             icon: SVG.lumi,      desc: 'Portable clipboard history & snippets',      dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll', preExistingRunning: true, preExistingDir: 'C:\\Apps\\ClipVault' }
       ]
     };
   }
@@ -816,14 +816,14 @@
     state.activeTab = id;
     state.peekTucked = false;
     render();
-    showToast(`Docked ${mod.name} back into SnapDeck`);
+    showToast(`Docked ${mod.name} back into PopDeck`);
   }
 
   function dockAllBack() {
     state.modules.forEach(m => m.poppedOut = false);
     state.activeTab = 'all';
     render();
-    showToast('Docked all windows back into SnapDeck');
+    showToast('Docked all windows back into PopDeck');
   }
 
   function installOrUpdateModule(id) {
@@ -837,7 +837,7 @@
         return;
       }
       m.installed = true;
-      showToast(`Installed signed ${m.name}.Module.dll (${m.ver})`);
+      showToast(`Installed signed ${m.name}.PopDeck.dll (${m.ver})`);
     } else if (m.updateVer) {
       m.ver = m.updateVer; m.updateVer = null; m.badge = 'Ready';
       showToast(`Updated ${m.name} to signed ${m.ver}`);
@@ -854,7 +854,7 @@
       m.installed = true;
       m.preExistingRunning = false;
       m.dataDir = `Linked: ${m.preExistingDir}`;
-      showToast(`Moved ${m.name} into SnapDeck · Linked ${m.preExistingDir}\\${m.id}-settings.json (exe untouched)`);
+      showToast(`Moved ${m.name} into PopDeck · Linked ${m.preExistingDir}\\${m.id}-settings.json (exe untouched)`);
     } else {
       showToast(`Kept ${m.name}.exe running standalone`);
     }
@@ -863,11 +863,11 @@
 
   function simulateLocalImport() {
     const m = state.modules.find(x => x.id === 'clipvault');
-    if (m) { m.installed = true; m.preExistingRunning = false; m.dataDir = 'Portable: SnapDeck\\'; m.mode = 'ModuleDll'; }
+    if (m) { m.installed = true; m.preExistingRunning = false; m.dataDir = 'Portable: PopDeck\\'; m.mode = 'ModuleDll'; }
     state.modal = null;
     state.activeTab = 'clipvault';
     render();
-    showToast('Imported ClipVault.Module.dll into modules\\ (Docked + Pop-out ready)');
+    showToast('Imported ClipVault.PopDeck.dll into modules\\ (Docked + Pop-out ready)');
   }
 
   function applyScenario(name) {
@@ -1109,7 +1109,7 @@
     return `
       <div class="rounded-[10px] p-2.5 space-y-1.5" style="background:var(--w-section);border:1px solid var(--w-section-border);">
         <div class="flex items-center justify-between text-xs"><span class="font-semibold" style="color:#2dd4bf;">ClipVault · Recent Snippets</span><span class="text-[10.5px]" style="color:var(--w-muted);">3 pinned</span></div>
-        <div class="px-2 py-1 rounded text-[11px] font-mono truncate" style="background:var(--w-control);border:1px solid var(--w-section-border);">https://github.com/arpkan/snap-deck</div>
+        <div class="px-2 py-1 rounded text-[11px] font-mono truncate" style="background:var(--w-control);border:1px solid var(--w-section-border);">https://github.com/arpkan/pop-deck</div>
       </div>
     `;
   }
@@ -1155,7 +1155,7 @@
       <button onclick="clickRailTab('all')" title="All Docked View (Ctrl+Alt+D)"
         class="btn-semantic relative w-9 h-9 rounded-[9px] flex items-center justify-center cursor-pointer"
         style="background:${allAct ? 'var(--w-accent-bg)' : 'transparent'};border:1px solid ${allAct ? 'var(--w-accent)' : 'transparent'};">
-        ${SVG.snapdeck}
+        ${SVG.popdeck}
         ${allAct ? `<span class="absolute ${activeEdgeBar} top-2 bottom-2 w-[2.5px]" style="background:var(--w-accent);"></span>` : ''}
       </button>
       <div class="w-6 h-px" style="background:var(--w-section-border);"></div>
@@ -1167,7 +1167,7 @@
       <button onclick="state.pinnedTop=!state.pinnedTop;showToast(state.pinnedTop?'Pinned Always on Top':'Unpinned');render();" title="Always on Top"
         class="btn-semantic w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
         style="background:${state.pinnedTop ? 'var(--w-accent-bg)' : 'transparent'};border:1px solid ${state.pinnedTop ? 'var(--w-accent)' : 'transparent'};color:${state.pinnedTop ? 'var(--w-accent)' : 'var(--w-muted)'};">${SVG.pin}</button>
-      <button onclick="clickRailTab('settings')" title="SnapDeck Settings"
+      <button onclick="clickRailTab('settings')" title="PopDeck Settings"
         class="btn-semantic w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer"
         style="background:${setAct ? 'var(--w-accent-bg)' : 'transparent'};border:1px solid ${setAct ? 'var(--w-accent)' : 'transparent'};color:${setAct ? 'var(--w-accent)' : 'var(--w-muted)'};">${SVG.gear}</button>
       <button onclick="state.activeTab=null;state.trayMenuOpen=true;showToast('Collapsed to System Tray (Ctrl+Alt+D)');render();" title="Hide to Tray (Ctrl+Alt+D)"
@@ -1199,8 +1199,8 @@
 
       hdr.innerHTML = `
         <div class="flex items-center gap-2 min-w-0">
-          ${SVG.snapdeck}
-          <span class="text-[13px] font-semibold truncate">SnapDeck · All Docked</span>
+          ${SVG.popdeck}
+          <span class="text-[13px] font-semibold truncate">PopDeck · All Docked</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button onclick="openModal('catalog')" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">+ Modules</button>
@@ -1362,7 +1362,7 @@
           <div class="h-px" style="background:var(--w-section-border);"></div>
           ${renderFluentSwitch('Start Minimized to Tray', 'Start hidden in tray; otherwise remember last state', state.startMinimized, "state.startMinimized=!state.startMinimized;render();")}
           <div class="h-px" style="background:var(--w-section-border);"></div>
-          ${renderFluentSwitch('Global Hotkeys', 'Ctrl+Alt+D for SnapDeck, plus one for each module', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
+          ${renderFluentSwitch('Global Hotkeys', 'Ctrl+Alt+D for PopDeck, plus one for each module', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
         </div>
 
         <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
@@ -1448,7 +1448,7 @@
             <span class="text-[13px] font-semibold truncate">${m.name}</span>
             <span class="text-[9.5px] px-1.5 py-0.5 rounded-full" style="background:var(--w-section);color:var(--w-muted);">Floating</span>
           </div>
-          <button onclick="dockBackModule('${m.id}')" title="Dock ${m.name} back into SnapDeck"
+          <button onclick="dockBackModule('${m.id}')" title="Dock ${m.name} back into PopDeck"
             class="btn-semantic inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] font-semibold cursor-pointer shrink-0"
             style="background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);">
             ${SVG.dock}<span>Dock</span>
@@ -1483,7 +1483,7 @@
           </div>
           <div class="flex items-center justify-end gap-1.5 pt-1">
             <button onclick="completeHandover(false)" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">Keep Standalone</button>
-            <button onclick="completeHandover(true)" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer" style="background:var(--w-accent);color:var(--w-accent-fg);">Move into SnapDeck</button>
+            <button onclick="completeHandover(true)" class="btn-semantic px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer" style="background:var(--w-accent);color:var(--w-accent-fg);">Move into PopDeck</button>
           </div>
         </div>
       `;
@@ -1537,12 +1537,12 @@
       host.innerHTML = `
         <div class="w-full rounded-[12px] p-3 space-y-2.5 shadow-2xl pop-up text-xs" style="background:var(--w-popover);border:1px solid var(--w-card-border);">
           <div class="flex items-center justify-between pb-1.5" style="border-bottom:1px solid var(--w-section-border);">
-            <span class="font-semibold" style="color:var(--w-text);">Import Local .Module.dll</span>
+            <span class="font-semibold" style="color:var(--w-text);">Import Local .PopDeck.dll</span>
             <button onclick="state.modal='catalog';renderModal();" class="btn-semantic w-5 h-5 rounded flex items-center justify-center cursor-pointer" style="color:var(--w-muted);">←</button>
           </div>
-          <p class="text-[11px]" style="color:var(--w-muted);">For offline or local dev builds — SnapDeck loads native <code>*.Module.dll</code> plugins only so every rail item is 100% dockable &amp; pop-out ready:</p>
+          <p class="text-[11px]" style="color:var(--w-muted);">For offline or local dev builds — PopDeck loads native <code>*.PopDeck.dll</code> plugins only so every rail item is 100% dockable &amp; pop-out ready:</p>
           <button onclick="simulateLocalImport()" class="w-full text-left p-2.5 rounded-lg cursor-pointer transition" style="background:var(--w-control);border:1px solid var(--w-accent);">
-            <div class="font-semibold" style="color:var(--w-accent);">Browse for *.Module.dll…</div>
+            <div class="font-semibold" style="color:var(--w-accent);">Browse for *.PopDeck.dll…</div>
             <div class="text-[10.5px]" style="color:var(--w-muted);">Copies into modules\\ · Verifies ContractApiVersion = 1</div>
           </button>
         </div>
@@ -1555,7 +1555,7 @@
         <div class="flex items-center justify-between pb-1.5" style="border-bottom:1px solid var(--w-section-border);">
           <div>
             <div class="font-semibold" style="color:var(--w-text);">Module Catalog &amp; Signed Updates</div>
-            <div class="text-[10px]" style="color:var(--w-muted);">catalog.json → GitHub releases/latest · Native .Module.dll only</div>
+            <div class="text-[10px]" style="color:var(--w-muted);">catalog.json → GitHub releases/latest · Native .PopDeck.dll only</div>
           </div>
           <button onclick="closeModal()" class="btn-semantic w-5 h-5 rounded flex items-center justify-center cursor-pointer" style="color:var(--w-muted);">✕</button>
         </div>
@@ -1582,7 +1582,7 @@
           `).join('')}
         </div>
         <div class="pt-1.5 flex items-center justify-between gap-2" style="border-top:1px solid var(--w-section-border);">
-          <button onclick="openModal('import')" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-accent);">+ Import local .Module.dll…</button>
+          <button onclick="openModal('import')" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-accent);">+ Import local .PopDeck.dll…</button>
           <span class="text-[10px]" style="color:var(--w-muted);">100% Portable</span>
         </div>
       </div>
@@ -1610,7 +1610,7 @@
       ${poppedCount ? `<button onclick="state.trayMenuOpen=false;dockAllBack();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] text-[var(--primary)] font-medium cursor-pointer">↙ Dock All Popped-Out Windows</button>` : ''}
       <div class="h-px bg-[var(--border)] my-1"></div>
       <button onclick="state.trayMenuOpen=false;if(!state.activeTab)state.activeTab='all';openModal('catalog');" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] cursor-pointer">Module Catalog &amp; Updates</button>
-      <button onclick="state.trayMenuOpen=false;showToast('Quit SnapDeck');" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] text-[var(--error)] font-medium cursor-pointer">Exit SnapDeck</button>
+      <button onclick="state.trayMenuOpen=false;showToast('Quit PopDeck');" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] text-[var(--error)] font-medium cursor-pointer">Exit PopDeck</button>
     `;
   }
 

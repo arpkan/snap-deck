@@ -5,14 +5,14 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Windows;
-using SnapDeck.Contracts;
+using PopDeck.Contracts;
 
-namespace SnapDeck
+namespace PopDeck
 {
     public sealed class App : Application
     {
-        private const string SingleInstanceMutexName = @"Local\SnapDeck_Net8_SingleInstance_Mutex";
-        private const string ShowWindowEventName = @"Local\SnapDeck_Net8_ShowWindow_Event";
+        private const string SingleInstanceMutexName = @"Local\PopDeck_Net8_SingleInstance_Mutex";
+        private const string ShowWindowEventName = @"Local\PopDeck_Net8_ShowWindow_Event";
 
         private static Mutex? _instanceMutex;
         private static EventWaitHandle? _showEvent;
@@ -69,6 +69,8 @@ namespace SnapDeck
 
             try
             {
+                if (!SnapDeckUpgrade.CloseRunningSnapDeck()) return 0;
+
                 _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowWindowEventName);
                 var app = new App();
                 app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -128,9 +130,74 @@ namespace SnapDeck
             })
             {
                 IsBackground = true,
-                Name = "SnapDeckShowListener"
+                Name = "PopDeckShowListener"
             };
             _showListenerThread.Start();
+        }
+
+        private static void RunSnapDeckUpgradeTests(Action<bool, string> assert)
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "popdeck-upgrade-" + Guid.NewGuid().ToString("N"));
+            string elsewhere = Path.Combine(dir, "elsewhere");
+            string runKey = @"Software\PopDeckSelfTest-" + Guid.NewGuid().ToString("N");
+            string oldPath = Path.Combine(dir, SnapDeckUpgrade.OldSettingsName), newPath = Path.Combine(dir, "popdeck-settings.json");
+            string newExe = Path.Combine(dir, "PopDeck.exe");
+            string? Run(string name)
+            {
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(runKey);
+                return key?.GetValue(name)?.ToString();
+            }
+            void SetOldRun(string exe)
+            {
+                using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(runKey);
+                key.DeleteValue("PopDeck", false);
+                key.SetValue("SnapDeck", $"\"{exe}\"");
+            }
+            bool TakeOver() => SnapDeckUpgrade.TakeOver(dir, newPath, runKey, "PopDeck", newExe);
+            try
+            {
+                Directory.CreateDirectory(elsewhere);
+                assert(!TakeOver() && !File.Exists(newPath), "Upgrade: nothing to take over without SnapDeck settings");
+
+                File.WriteAllText(oldPath, "{\"PinnedEdge\":\"Left\"}");
+                SetOldRun(Path.Combine(dir, "SnapDeck.exe"));
+                assert(TakeOver() && File.ReadAllText(newPath) == File.ReadAllText(oldPath), "Upgrade: SnapDeck settings are taken over and the old file stays");
+                assert(Run("PopDeck") == $"\"{newExe}\"" && Run("SnapDeck") == null, "Upgrade: Start with Windows moves from SnapDeck to PopDeck");
+
+                File.WriteAllText(newPath, "{}");
+                assert(!TakeOver() && File.ReadAllText(newPath) == "{}", "Upgrade: existing PopDeck settings are never replaced");
+
+                File.Delete(newPath);
+                SetOldRun(Path.Combine(elsewhere, "SnapDeck.exe"));
+                assert(TakeOver() && Run("PopDeck") == null && Run("SnapDeck") != null, "Upgrade: a SnapDeck in another folder keeps its startup entry");
+
+                var s = new DeckSettings { CatalogUrl = SnapDeckUpgrade.OldCatalogUrl };
+                SettingsManager.Normalize(s);
+                assert(s.CatalogUrl == SettingsManager.DefaultCatalogUrl, "Upgrade: the old catalog address moves to PopDeck's");
+                s.CatalogUrl = "https://example.com/my-catalog.json";
+                SettingsManager.Normalize(s);
+                assert(s.CatalogUrl == "https://example.com/my-catalog.json", "Upgrade: a custom catalog address is left alone");
+
+                // Widgets: a SnapDeck version is listed until the PopDeck version is beside it
+                string modules = Path.Combine(dir, "modules");
+                Directory.CreateDirectory(modules);
+                foreach (string f in new[] { "CalQuick.Module.dll", "CamTune.Module.dll", "CamTune.PopDeck.dll" })
+                    File.WriteAllText(Path.Combine(modules, f), "x");
+                var found = ModuleLoader.DiscoverModuleDlls(modules).Select(f => Path.GetFileName(f)).ToList();
+                assert(found.SequenceEqual(new[] { "CalQuick.Module.dll", "CamTune.PopDeck.dll" }), "Upgrade: old widgets are listed only until they are updated");
+                var old = ModuleLoader.LoadModule(Path.Combine(modules, "CalQuick.Module.dll"), false, _ => throw new InvalidOperationException(), _ => dir);
+                assert(old.Id == "calquick" && old.LoadStatus == ModuleLoadStatus.MadeForSnapDeck && ModuleUpdater.CompareVersions("v1.0.0", old.Version) > 0,
+                    "Upgrade: an old widget keeps its place and can be updated");
+                var import = ModuleUpdater.ImportLocalModuleDll(Path.Combine(modules, "CalQuick.Module.dll"), elsewhere, false);
+                assert(!import.Ok && import.Message.Contains("CalQuick.PopDeck.dll"), "Upgrade: importing an old widget file names the right one");
+                assert(ModuleUpdater.CreateBuiltInCatalog().Modules.All(m => m.AssetPattern.EndsWith(ModuleLoader.ModuleSuffix, StringComparison.Ordinal)
+                    && ModuleUpdater.NormalizeModuleFileName(m.DisplayName) == m.AssetPattern), "Catalog offers only PopDeck widget files");
+            }
+            finally
+            {
+                try { Directory.Delete(dir, true); } catch { }
+                try { Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(runKey, false); } catch { }
+            }
         }
 
         private static int RunSelfTest()
@@ -156,11 +223,11 @@ namespace SnapDeck
             try
             {
                 // 1. Contract API version
-                Assert(SnapContractVersion.Current == 1, "SnapContractVersion.Current == 1");
+                Assert(PopContractVersion.Current == 1, "PopContractVersion.Current == 1");
 
                 // 2. Pure portable storage paths
-                Assert(SettingsManager.ActiveSettingsPath.EndsWith("snapdeck-settings.json", StringComparison.OrdinalIgnoreCase),
-                    "Pure portable settings file name is snapdeck-settings.json");
+                Assert(SettingsManager.ActiveSettingsPath.EndsWith("popdeck-settings.json", StringComparison.OrdinalIgnoreCase),
+                    "Pure portable settings file name is popdeck-settings.json");
                 Assert(SettingsManager.ActiveModulesDir.EndsWith("modules", StringComparison.OrdinalIgnoreCase),
                     "ActiveModulesDir points to portable modules\\ folder");
 
@@ -200,6 +267,9 @@ namespace SnapDeck
                        oldSizes.Modules[1].DrawerHeightDip == 620 && oldSizes.Modules[1].DrawerWidthDip == 760,
                     "Normalize moves the old shared drawer height to each deck and keeps sizes already set per deck");
 
+                // 3b. Upgrade from SnapDeck, in a temporary folder and registry key
+                RunSnapDeckUpgradeTests(Assert);
+
                 // 4. Startup visibility truth table
                 Assert(ShouldStartHidden(true, true), "StartMinimized=true + LastVisible=true -> hidden");
                 Assert(ShouldStartHidden(true, false), "StartMinimized=true + LastVisible=false -> hidden");
@@ -215,12 +285,12 @@ namespace SnapDeck
                     "TryParseHotkey rejects modifier-less key");
 
                 // 6. ModuleUpdater SHA-256 & Version comparison
-                string sampleHash = ModuleUpdater.ComputeSha256Hex(Encoding.UTF8.GetBytes("snapdeck-test"));
+                string sampleHash = ModuleUpdater.ComputeSha256Hex(Encoding.UTF8.GetBytes("popdeck-test"));
                 Assert(sampleHash.Length == 64, "ComputeSha256Hex returns 64-char hex digest");
 
-                string sumsSample = $"{sampleHash}  TimePulse.Module.dll\n# comment\n{sampleHash} *AudioRoute.Module.dll\n";
+                string sumsSample = $"{sampleHash}  TimePulse.PopDeck.dll\n# comment\n{sampleHash} *AudioRoute.PopDeck.dll\n";
                 var parsedSums = ModuleUpdater.ParseSha256Sums(sumsSample);
-                Assert(parsedSums.Count == 2 && parsedSums["TimePulse.Module.dll"] == sampleHash && parsedSums["AudioRoute.Module.dll"] == sampleHash,
+                Assert(parsedSums.Count == 2 && parsedSums["TimePulse.PopDeck.dll"] == sampleHash && parsedSums["AudioRoute.PopDeck.dll"] == sampleHash,
                     "ParseSha256Sums parses both standard and binary-mode entries");
 
                 Assert(ModuleUpdater.CompareVersions("v1.2.0", "1.1.9") > 0, "CompareVersions v1.2.0 > 1.1.9");
@@ -265,10 +335,10 @@ namespace SnapDeck
                 lines.Add($"FAIL: Unhandled exception: {ex}");
             }
 
-            string summary = $"SnapDeck Self-Test: {passed} PASSED, {failed} FAILED";
+            string summary = $"PopDeck Self-Test: {passed} PASSED, {failed} FAILED";
             lines.Add(summary);
 
-            string outPath = Path.Combine(Path.GetTempPath(), "snapdeck-selftest.txt");
+            string outPath = Path.Combine(Path.GetTempPath(), "popdeck-selftest.txt");
             try { File.WriteAllLines(outPath, lines); } catch { }
 
             return failed == 0 ? 0 : 1;

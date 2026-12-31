@@ -4,7 +4,7 @@ using System.Drawing;
 using System.Reflection;
 using System.Windows.Forms;
 
-namespace SnapDeck
+namespace PopDeck
 {
     public sealed class TrayIconManager : IDisposable
     {
@@ -32,8 +32,8 @@ namespace SnapDeck
 
         public TrayIconManager()
         {
-            _iconNormal = LoadEmbeddedIcon("SnapDeck.assets.snapdeck.ico");
-            _iconUpdate = LoadEmbeddedIcon("SnapDeck.assets.snapdeck-update.ico");
+            _iconNormal = LoadEmbeddedIcon("PopDeck.assets.popdeck.ico");
+            _iconUpdate = LoadEmbeddedIcon("PopDeck.assets.popdeck-update.ico");
             _menu = new ContextMenuStrip();
             _boldFont = new Font(_menu.Font, FontStyle.Bold);
             _menu.Opening += (_, _) => RebuildMenu();
@@ -41,7 +41,7 @@ namespace SnapDeck
             _notifyIcon = new NotifyIcon
             {
                 Icon = _iconNormal,
-                Text = "SnapDeck",
+                Text = "PopDeck",
                 ContextMenuStrip = _menu,
                 Visible = true
             };
@@ -61,7 +61,7 @@ namespace SnapDeck
                 _showingAlert = hasAlertOrUpdate;
                 _notifyIcon.Icon = hasAlertOrUpdate ? _iconUpdate : _iconNormal;
             }
-            string clean = string.IsNullOrWhiteSpace(tooltip) ? "SnapDeck" : tooltip;
+            string clean = string.IsNullOrWhiteSpace(tooltip) ? "PopDeck" : tooltip;
             _notifyIcon.Text = clean.Length <= 63 ? clean : clean.Substring(0, 62) + "…";
         }
 
@@ -72,7 +72,7 @@ namespace SnapDeck
             _menu.Items.Clear();
             foreach (var old in oldItems) old.Dispose();
 
-            var showItem = new ToolStripMenuItem("Show / Hide SnapDeck (Ctrl+Alt+D)") { Font = _boldFont };
+            var showItem = new ToolStripMenuItem("Show / Hide PopDeck (Ctrl+Alt+D)") { Font = _boldFont };
             showItem.Click += (_, _) => ToggleShowRequested?.Invoke();
             _menu.Items.Add(showItem);
 
@@ -123,7 +123,7 @@ namespace SnapDeck
 
             _menu.Items.Add(new ToolStripSeparator());
 
-            var exitItem = new ToolStripMenuItem("Exit SnapDeck");
+            var exitItem = new ToolStripMenuItem("Exit PopDeck");
             exitItem.Click += (_, _) => ExitRequested?.Invoke();
             _menu.Items.Add(exitItem);
         }

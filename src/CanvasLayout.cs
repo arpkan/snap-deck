@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace SnapDeck
+namespace PopDeck
 {
     internal readonly record struct CardBox(string Id, double X, double Y, double W, double H)
     {

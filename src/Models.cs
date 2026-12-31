@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
-using SnapDeck.Contracts;
+using PopDeck.Contracts;
 
-namespace SnapDeck
+namespace PopDeck
 {
     public enum AuthenticodeStatus
     {
@@ -18,7 +18,9 @@ namespace SnapDeck
         Loaded,
         IncompatibleApi,
         Faulted,
-        PendingHandover
+        PendingHandover,
+        /// <summary>A *.Module.dll from before the rename. It cannot run here, but keeps its place until it is updated.</summary>
+        MadeForSnapDeck
     }
 
     public sealed class WorkspaceScene
@@ -132,7 +134,7 @@ namespace SnapDeck
 
     public sealed class DeckSettings
     {
-        public string CatalogUrl { get; set; } = "https://raw.githubusercontent.com/arpkan/snap-deck/main/catalog.json";
+        public string CatalogUrl { get; set; } = SettingsManager.DefaultCatalogUrl;
         public int RailAnchorLeftPx { get; set; }
         public int RailAnchorTopPx { get; set; }
         public bool HasPixelPosition { get; set; }
@@ -143,6 +145,8 @@ namespace SnapDeck
         public double DrawerWidthDip { get; set; } = 380.0;
         /// <summary>One height for every view, from versions before 1.3. Normalize moves it to each view and clears it.</summary>
         public double? DrawerCustomHeightDip { get; set; }
+        /// <summary>Set once when SnapDeck settings were taken over, until the "now called PopDeck" message is closed.</summary>
+        public bool ShowRenameNotice { get; set; }
         public string? ActiveRailTab { get; set; } = "all"; // null | "all" | <moduleId>
         public string ActiveDashboardPresetId { get; set; } = "all";
         public string AllDockedLayoutMode { get; set; } = "Bento2Col"; // "Auto" | "Stack1Col" | "Bento2Col" | "Board3Col"
@@ -205,7 +209,7 @@ namespace SnapDeck
         public AuthenticodeStatus SignatureStatus { get; init; } = AuthenticodeStatus.Unsigned;
         public ModuleLoadStatus LoadStatus { get; set; } = ModuleLoadStatus.Loaded;
         public string? ErrorMessage { get; set; }
-        public ISnapWidgetModule? Module { get; init; }
+        public IPopWidgetModule? Module { get; init; }
         internal ModuleLoadContext? LoadContext { get; init; }
         public FrameworkElement? MainView { get; set; }
         public FrameworkElement? SideDrawerView { get; set; }

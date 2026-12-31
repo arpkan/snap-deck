@@ -737,4 +737,48 @@ namespace PopDeck
 
         #endregion
     }
+
+    /// <summary>
+    /// Holds an app's side panel inside a card on the board. Live video keeps a 16:9 shape at any card width;
+    /// a list takes the height it needs, up to a limit, and scrolls beyond that.
+    /// </summary>
+    internal sealed class SidePanelHost : Decorator
+    {
+        public const double MinVideoHeight = 150.0;
+        public const double MinListHeight = 120.0;
+        public const double MaxListHeight = 400.0;
+
+        private readonly bool _isVideo;
+
+        public SidePanelHost(bool isVideo)
+        {
+            _isVideo = isVideo;
+            ClipToBounds = true;
+        }
+
+        protected override Size MeasureOverride(Size available)
+        {
+            double width = double.IsFinite(available.Width) ? available.Width : 300.0;
+            double height = _isVideo ? Math.Max(MinVideoHeight, Math.Round(width * 9.0 / 16.0)) : MaxListHeight;
+            Child?.Measure(new Size(width, height));
+            if (!_isVideo) height = Math.Clamp(Child?.DesiredSize.Height ?? 0, MinListHeight, MaxListHeight);
+            return new Size(width, height);
+        }
+
+        /// <summary>A panel that has nothing left to scroll passes the wheel on, so the board keeps scrolling.</summary>
+        protected override void OnPreviewMouseWheel(MouseWheelEventArgs e)
+        {
+            base.OnPreviewMouseWheel(e);
+            if (e.Handled) return;
+            for (var el = e.OriginalSource as DependencyObject; el != null && !ReferenceEquals(el, this);
+                 el = el is Visual ? VisualTreeHelper.GetParent(el) : LogicalTreeHelper.GetParent(el))
+            {
+                if (el is ScrollViewer sv && (e.Delta > 0 ? sv.VerticalOffset > 0.5 : sv.VerticalOffset < sv.ScrollableHeight - 0.5))
+                    return;
+            }
+            e.Handled = true;
+            (VisualTreeHelper.GetParent(this) as UIElement)?.RaiseEvent(
+                new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent, Source = this });
+        }
+    }
 }

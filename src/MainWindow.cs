@@ -77,6 +77,7 @@ namespace PopDeck
         private ScrollViewer? _allDockedScroller;
         private Button? _boardLayoutBtn;
         private TextBlock? _boardLayoutLabel;
+        private WrapPanel? _boardPresetRow;
         private Canvas? _boardLayoutMenu;
         private Grid? _allDockedBoardGrid;
         private Canvas? _allDockedCanvas;
@@ -96,6 +97,7 @@ namespace PopDeck
         private double _cardDragStartViewY;
         private List<CardBox> _cardDragRest = new List<CardBox>();       // every card, before the drag
         private List<CardBox> _cardDragNeighbours = new List<CardBox>(); // the others, with the dragged card taken out
+        private CardBox? _cardDragAttached;                              // the dragged app's panel, which moves along
         private List<CardBox>? _cardDragLayout;                          // what a drop right now would give
         private BoardSnapshot? _cardDragUndo;
         private DispatcherTimer? _cardDragScrollTimer;
@@ -139,7 +141,7 @@ namespace PopDeck
         private readonly DropShadowEffect _drawerShadow;
         private readonly Grid _drawerContentGrid;
         private readonly Grid _drawerHeaderGrid;
-        private readonly StackPanel _drawerTitleStack;
+        private readonly DockPanel _drawerTitleStack; // docked, so a long name is trimmed at the buttons
         private readonly TextBlock _drawerCenterTitle;
         private ScrollViewer? _deckSettingsScroll;
         private readonly StackPanel _drawerActionsStack;
@@ -340,8 +342,7 @@ namespace PopDeck
 
             _drawerHeaderGrid = new Grid
             {
-                Height = 44,
-                Margin = new Thickness(14, 6, 10, 2),
+                Margin = new Thickness(12, 8, 10, 6),
                 Background = Brushes.Transparent,
                 Cursor = Cursors.SizeAll
             };
@@ -349,8 +350,10 @@ namespace PopDeck
             _drawerHeaderGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             _drawerHeaderGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            _drawerTitleStack = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            _drawerActionsStack = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            _drawerTitleStack = new DockPanel { LastChildFill = false, VerticalAlignment = VerticalAlignment.Center };
+            _drawerActionsStack = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
+            _drawerHeaderGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto, MinHeight = 32 }); // Name and buttons
+            _drawerHeaderGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Presets that do not fit beside the name
             Grid.SetColumn(_drawerTitleStack, 0);
             Grid.SetColumn(_drawerActionsStack, 1);
             _drawerCenterTitle = new TextBlock
@@ -372,7 +375,7 @@ namespace PopDeck
             Grid.SetRow(_drawerHeaderGrid, 0);
             _drawerContentGrid.Children.Add(_drawerHeaderGrid);
 
-            _drawerBodyHost = new Grid { Margin = new Thickness(12, 2, 12, 12) };
+            _drawerBodyHost = new Grid { Margin = new Thickness(12, 0, 12, 12) };
             Grid.SetRow(_drawerBodyHost, 1);
             _drawerContentGrid.Children.Add(_drawerBodyHost);
 
@@ -1188,8 +1191,11 @@ namespace PopDeck
 
             try { mod.Module?.SetCompactMode(false); } catch { }
             UiHelpers.DetachFromParent(mod.MainView);
-            UiHelpers.DetachFromParent(mod.SideDrawerView);
+            mod.ReleaseSideDrawerView();
             UiHelpers.DetachFromParent(mod.SettingsView);
+            // Docking CamTune back later must not turn the camera on by itself
+            if (string.Equals(mod.Id, SettingsManager.CameraModuleId, StringComparison.OrdinalIgnoreCase))
+                foreach (var preset in _settings.DashboardPresets) preset.SetPanelOpen(mod.Id, false);
 
             var win = new PopoutHostWindow(
                 mod,
@@ -1872,8 +1878,8 @@ namespace PopDeck
                     {
                         if (string.Equals(_settings.ActiveRailTab, "all", StringComparison.OrdinalIgnoreCase))
                         {
-                            ApplySavedDeckSize();
                             CloseSecondarySideDrawerInternal();
+                            ApplySavedDeckSize();
                             RenderAllDockedView();
                         }
                         else
@@ -1883,13 +1889,14 @@ namespace PopDeck
                             if (mod == null)
                             {
                                 _settings.ActiveRailTab = "all";
+                                CloseSecondarySideDrawerInternal();
                                 ApplySavedDeckSize();
                                 RenderAllDockedView();
                             }
                             else
                             {
+                                RenderSingleModuleView(mod); // first: it decides whether the side panel stays open
                                 ApplySavedDeckSize();
-                                RenderSingleModuleView(mod);
                             }
                         }
                     }
@@ -1909,6 +1916,8 @@ namespace PopDeck
         }
 
         // Each deck (every All Docked preset and every app's own view) keeps its own drawer size.
+        private bool IsBoardShown => IsDrawerVisible && !_settingsOpen && IsBoardDeck;
+
         private bool IsBoardDeck => string.Equals(_settings.ActiveRailTab, "all", StringComparison.OrdinalIgnoreCase);
 
         private ModuleEntry? ActiveDeckEntry() =>
@@ -1944,6 +1953,8 @@ namespace PopDeck
         private void DetachAllHostedViewsFromDrawer(bool preserveOpenSidecar = false)
         {
             _drawerCenterTitle.Visibility = Visibility.Collapsed;
+            UiHelpers.DetachFromParent(_boardPresetRow);
+            _boardPresetRow = null;
             foreach (var m in _modules)
             {
                 if (!m.IsPoppedOut)
@@ -1951,7 +1962,7 @@ namespace PopDeck
                     UiHelpers.DetachFromParent(m.MainView);
                     UiHelpers.DetachFromParent(m.SettingsView);
                     if (!preserveOpenSidecar)
-                        UiHelpers.DetachFromParent(m.SideDrawerView);
+                        m.ReleaseSideDrawerView();
                 }
             }
             _drawerBodyHost.Children.Clear();
@@ -1981,19 +1992,7 @@ namespace PopDeck
             _drawerTitleStack.Children.Clear();
             _drawerActionsStack.Children.Clear();
 
-            var icon = UiHelpers.CreateModuleIconVisual(mod, 19);
-            if (icon is FrameworkElement fe) fe.Margin = new Thickness(0, 0, 8, 0);
-            _drawerTitleStack.Children.Add(icon);
-
-            var title = new TextBlock
-            {
-                Text = mod.DisplayName,
-                FontSize = 13.5,
-                FontWeight = FontWeights.SemiBold,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            title.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
-            _drawerTitleStack.Children.Add(title);
+            AddHeaderName(UiHelpers.CreateModuleIconVisual(mod, 20) as FrameworkElement, mod.DisplayName);
 
             // Always mount a live header pill element so OnModuleBadgeUpdated updates in-place (SD-01 / SD-05)
             var (pillBorder, pillText) = CreateLivePillBadge(mod);
@@ -2082,6 +2081,8 @@ namespace PopDeck
                 if (workWidthDip > 400.0)
                 {
                     double avail = Math.Floor(workWidthDip - RailWidthDip - DrawerGapDip - (ShadowPad * 2) - 16.0);
+                    // An open side panel shares the screen with the drawer, so the rail is never pushed off the edge
+                    if (_secondarySideDrawerOpen) avail -= SideDrawerWidthDip + DrawerGapDip;
                     return Math.Clamp(avail, MinDrawerWidth, ceiling);
                 }
             }
@@ -2192,7 +2193,12 @@ namespace PopDeck
             int next = cur >= 2 ? 1 : 2;
             preset.CardSpans[moduleId.ToLowerInvariant()] = next;
             SaveSettings();
-            RenderAllDockedView();
+            if (DashboardPreset.IsPanelCard(moduleId))
+            {
+                PackAllDockedCardsInPlace(animate: true);
+                if (next == 2 && _allDockedCardMap.TryGetValue(moduleId, out var panel)) ScrollCardIntoView(panel);
+            }
+            else RebuildModuleCard(moduleId);
         }
 
         private void TidyAllDockedCanvas()
@@ -2222,8 +2228,196 @@ namespace PopDeck
                 preset.FullModuleIds.Add(moduleId.ToLowerInvariant());
 
             SaveSettings();
-            RenderAllDockedView();
+            RebuildModuleCard(moduleId);
         }
+
+        /// <summary>
+        /// Rebuilds one app's card where it stands. The other cards are left alone, so live video keeps running
+        /// and the board keeps its scroll position.
+        /// </summary>
+        private void RebuildModuleCard(string moduleId)
+        {
+            var mod = _modules.FirstOrDefault(m => string.Equals(m.Id, moduleId, StringComparison.OrdinalIgnoreCase));
+            if (mod == null || !_allDockedCardMap.TryGetValue(moduleId, out var old) || old.Parent is not Panel board)
+            {
+                RenderAllDockedView();
+                return;
+            }
+            CancelCardDrag();
+            int at = board.Children.IndexOf(old);
+            UiHelpers.DetachFromParent(mod.MainView);
+            board.Children.RemoveAt(at);
+            var card = CreateAllDockedModuleCard(mod, _allDockedRenderedCols);
+            AddCardToBoard(mod.Id, card, at, glide: true);
+            if (_allDockedCanvas != null)
+            {
+                Canvas.SetLeft(card, Canvas.GetLeft(old));
+                Canvas.SetTop(card, Canvas.GetTop(old));
+            }
+            PackAllDockedCardsInPlace(animate: true);
+        }
+
+        private void AddCardToBoard(string cardId, Border card, int at = -1, bool glide = false)
+        {
+            Panel? board = _allDockedCanvas ?? (Panel?)_allDockedBoardGrid;
+            if (board == null) return;
+            if (_allDockedCanvas != null)
+            {
+                card.Margin = new Thickness(0);
+                card.SizeChanged += (_, ev) =>
+                {
+                    if (ev.HeightChanged) ApplyCanvasLayout(animate: glide || ev.PreviousSize.Height > 0);
+                };
+            }
+            _allDockedCardMap[cardId] = card;
+            if (at < 0) board.Children.Add(card);
+            else board.Children.Insert(at, card);
+        }
+
+        #region Side panels as cards on the board (live video, agenda)
+
+        /// <summary>
+        /// Every card on the board: each app, followed by its side panel when that is open. A panel card has no
+        /// place in _allDockedVisibleOrder, which stays the order of the apps.
+        /// </summary>
+        private IEnumerable<string> ShownCardIds()
+        {
+            foreach (string modId in _allDockedVisibleOrder)
+            {
+                yield return modId;
+                string panelId = DashboardPreset.PanelCardId(modId);
+                if (_allDockedCardMap.ContainsKey(panelId)) yield return panelId;
+            }
+        }
+
+        /// <summary>The open panel that still sits right under its app, and so moves along with it.</summary>
+        private string? AttachedPanelOf(string? cardId)
+        {
+            if (cardId == null || DashboardPreset.IsPanelCard(cardId)) return null;
+            string panelId = DashboardPreset.PanelCardId(cardId);
+            return _allDockedCardMap.ContainsKey(panelId) && !GetActiveDashboardPreset().CardCanvasPositions.ContainsKey(panelId)
+                ? panelId : null;
+        }
+
+        /// <summary>A panel without a place of its own sorts right after its app.</summary>
+        private CardBox UnderItsApp(CardBox panel, CardBox app) =>
+            panel with { X = ColumnLeftAt(app.X, _allDockedCardMap[panel.Id]), Y = app.Y + 0.001 };
+
+        /// <summary>Drops a card into the others; a panel attached to it lands right under it.</summary>
+        private List<CardBox> PlaceCard(CardBox target, List<CardBox> others, CardBox? attached)
+        {
+            var layout = CanvasLayout.Place(target, others);
+            return attached is CardBox panel
+                ? CanvasLayout.Stack(layout.Append(UnderItsApp(panel, layout.First(b => IsCard(b, target.Id)))))
+                : layout;
+        }
+
+        private bool SitsUnderItsApp(CardBox panel, List<CardBox> layout)
+        {
+            var app = layout.FirstOrDefault(b => IsCard(b, DashboardPreset.ModuleOfCard(panel.Id)));
+            if (app.Id == null || panel.Y <= app.Y || Math.Abs(UnderItsApp(panel, app).X - panel.X) > 0.01) return false;
+            return !layout.Any(b => !IsCard(b, panel.Id) && !IsCard(b, app.Id) &&
+                                    CanvasLayout.SharesColumn(b, panel) && b.Y > app.Y && b.Y < panel.Y);
+        }
+
+        private bool TryAddPanelCard(LoadedModuleInstance mod, bool glide = false)
+        {
+            if (mod.IsPoppedOut || mod.LoadStatus != ModuleLoadStatus.Loaded || !mod.SupportsSideDrawer) return false;
+            var view = mod.TakeSideDrawerViewForCard();
+            if (view == null) return false;
+            AddCardToBoard(DashboardPreset.PanelCardId(mod.Id), CreatePanelCard(mod, view), glide: glide);
+            return true;
+        }
+
+        private void SetPanelCardOpen(LoadedModuleInstance mod, bool open)
+        {
+            if (!_allDockedCardMap.ContainsKey(mod.Id)) return;
+            CancelCardDrag();
+            string panelId = DashboardPreset.PanelCardId(mod.Id);
+            if (open)
+            {
+                if (_allDockedCardMap.ContainsKey(panelId) || !TryAddPanelCard(mod, glide: true)) return;
+                PackAllDockedCardsInPlace(animate: true);
+                ScrollCardIntoView(_allDockedCardMap[panelId]);
+            }
+            else
+            {
+                if (!_allDockedCardMap.Remove(panelId, out var card)) return;
+                (card.Parent as Panel)?.Children.Remove(card);
+                mod.ReleaseSideDrawerView();
+                PackAllDockedCardsInPlace(animate: true);
+            }
+            GetActiveDashboardPreset().SetPanelOpen(mod.Id, open);
+            SaveSettings();
+        }
+
+        /// <summary>Scrolls only as far as needed to show the card, and never past its top edge.</summary>
+        private void ScrollCardIntoView(Border card)
+        {
+            if (_allDockedScroller is not { Content: FrameworkElement board } sv) return;
+            UpdateLayout();
+            double top = card.TranslatePoint(new Point(0, 0), board).Y;
+            double bottom = top + card.ActualHeight + CanvasLayout.Gap;
+            double offset = Math.Max(sv.VerticalOffset, bottom - sv.ViewportHeight);
+            offset = Math.Min(offset, top);
+            if (Math.Abs(offset - sv.VerticalOffset) > 0.5) sv.ScrollToVerticalOffset(offset);
+        }
+
+        private Border CreatePanelCard(LoadedModuleInstance mod, FrameworkElement view)
+        {
+            bool isMultiCol = _allDockedRenderedCols > 1;
+            bool isVideo = string.Equals(mod.Id, SettingsManager.CameraModuleId, StringComparison.OrdinalIgnoreCase);
+            string panelId = DashboardPreset.PanelCardId(mod.Id);
+            string name = isVideo ? "Live video" : mod.Id.ToLowerInvariant() == "calquick" ? "Agenda" : $"{mod.DisplayName} panel";
+
+            var card = new Border
+            {
+                CornerRadius = new CornerRadius(10),
+                BorderThickness = new Thickness(1),
+                Padding = new Thickness(10),
+                VerticalAlignment = VerticalAlignment.Top,
+                Margin = new Thickness(0, 0, 0, 8),
+                Tag = panelId
+            };
+            card.SetResourceReference(Border.BackgroundProperty, "BrushSectionBg");
+            card.SetResourceReference(Border.BorderBrushProperty, "BrushSectionBorder");
+            System.Windows.Automation.AutomationProperties.SetName(card, name);
+
+            var hdr = CreateCardHeader(panelId, "Drag to rearrange (or Alt+Arrow keys)");
+            var left = CreateCardHeaderLeft(mod);
+            var title = new TextBlock
+            {
+                Text = name,
+                FontSize = 12,
+                FontWeight = FontWeights.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            title.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
+            left.Children.Add(title);
+            hdr.Children.Add(left);
+
+            if (isMultiCol)
+            {
+                bool Wide() => GetCardSpanForActivePreset(panelId, _allDockedRenderedCols) >= 2;
+                string Tip() => Wide() ? "Reset to 1× column width" : "Span 2 columns";
+                var spanBtn = CreateCardHeaderToggleButton("↔", Wide(), Tip());
+                spanBtn.Click += (_, _) =>
+                {
+                    ToggleCardSpan(panelId);
+                    StyleCardHeaderToggle(spanBtn, Wide(), Tip());
+                };
+                Grid.SetColumn(spanBtn, 1);
+                hdr.Children.Add(spanBtn);
+            }
+
+            var sp = new StackPanel();
+            sp.Children.Add(hdr);
+            sp.Children.Add(new SidePanelHost(isVideo) { Child = view }); // the panel brings its own ✕
+            card.Child = sp;
+            return card;
+        }
+
+        #endregion
 
         private void RenderAllDockedView()
         {
@@ -2238,47 +2432,6 @@ namespace PopDeck
             _allDockedScroller = null;
             CloseBoardLayoutMenu();
 
-            var appPng = UiHelpers.LoadEmbeddedPng("PopDeck.assets.popdeck.png");
-            if (appPng != null)
-            {
-                _drawerTitleStack.Children.Add(new Image
-                {
-                    Source = appPng,
-                    Width = 19,
-                    Height = 19,
-                    Margin = new Thickness(0, 0, 8, 0),
-                    VerticalAlignment = VerticalAlignment.Center
-                });
-            }
-
-            var title = new TextBlock
-            {
-                Text = "PopDeck",
-                FontSize = 13.5,
-                FontWeight = FontWeights.SemiBold,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            title.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
-            _drawerTitleStack.Children.Add(title);
-
-            var sub = new TextBlock
-            {
-                Text = "All Docked",
-                FontSize = 11.5,
-                Margin = new Thickness(8, 1, 0, 0),
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            sub.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
-            _drawerTitleStack.Children.Add(sub);
-
-            var catalogBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreatePlusIcon(13), "Module Catalog & Updates");
-            catalogBtn.Click += (_, _) => OpenCatalogPopover();
-            _drawerActionsStack.Children.Add(catalogBtn);
-
-            var collapseBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateCloseIcon(), "Collapse Drawer");
-            collapseBtn.Click += (_, _) => CollapseDrawer();
-            _drawerActionsStack.Children.Add(collapseBtn);
-
             var activePreset = GetActiveDashboardPreset();
             string activeMode = SettingsManager.NormalizeLayoutMode(activePreset.LayoutMode);
             _settings.AllDockedLayoutMode = activeMode;
@@ -2287,14 +2440,13 @@ namespace PopDeck
             activePreset.UseCanvasColumns(cols);
 
             var rootStack = new Grid();
-            rootStack.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // Row 0: presets and layout button
-            rootStack.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // Row 1: cards
 
-            var topBar = new Grid { Margin = new Thickness(0, 0, 0, 5) };
-            topBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            topBar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var appPng = UiHelpers.LoadEmbeddedPng("PopDeck.assets.popdeck.png");
+            AddHeaderName(appPng == null ? null : new Image { Source = appPng, Width = 20, Height = 20 }, "PopDeck");
 
-            var presetRow = new WrapPanel();
+            // The presets share the row with the name when there is room, see FitBoardHeaderToWidth
+            var presetRow = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+            _boardPresetRow = presetRow;
             foreach (var preset in _settings.DashboardPresets)
             {
                 presetRow.Children.Add(CreateDashboardPresetPill(preset));
@@ -2308,13 +2460,18 @@ namespace PopDeck
             System.Windows.Automation.AutomationProperties.SetName(savePresetBtn, "Save this board as a preset");
             savePresetBtn.Click += (_, _) => OpenSavePresetPopover();
             presetRow.Children.Add(savePresetBtn);
-            topBar.Children.Add(presetRow);
-
             _boardLayoutBtn = CreateBoardLayoutButton(activeMode, () => ToggleBoardLayoutMenu(rootStack, activeMode, cols > 1));
-            UpdateBoardLayoutButton();
-            Grid.SetColumn(_boardLayoutBtn, 1);
-            topBar.Children.Add(_boardLayoutBtn);
-            rootStack.Children.Add(topBar);
+            _boardLayoutBtn.Margin = new Thickness(6, 2, 4, 0);
+            _drawerActionsStack.Children.Add(_boardLayoutBtn);
+
+            var catalogBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreatePlusIcon(13), "Module Catalog & Updates");
+            catalogBtn.Click += (_, _) => OpenCatalogPopover();
+            _drawerActionsStack.Children.Add(catalogBtn);
+
+            var collapseBtn = UiHelpers.CreateFluentIconButton(UiHelpers.CreateCloseIcon(), "Collapse Drawer");
+            collapseBtn.Click += (_, _) => CollapseDrawer();
+            _drawerActionsStack.Children.Add(collapseBtn);
+            FitBoardHeaderToWidth();
 
             var sv = UiHelpers.CreateSlimScrollViewer();
             _allDockedScroller = sv;
@@ -2347,9 +2504,8 @@ namespace PopDeck
                 foreach (var mod in visibleModules)
                 {
                     _allDockedVisibleOrder.Add(mod.Id);
-                    var card = CreateAllDockedModuleCard(mod, cols);
-                    _allDockedCardMap[mod.Id] = card;
-                    boardGrid.Children.Add(card);
+                    AddCardToBoard(mod.Id, CreateAllDockedModuleCard(mod, cols));
+                    if (activePreset.IsPanelOpen(mod.Id)) TryAddPanelCard(mod);
                 }
 
                 PackAllDockedCardsInPlace();
@@ -2370,21 +2526,14 @@ namespace PopDeck
                 foreach (var mod in visibleModules)
                 {
                     _allDockedVisibleOrder.Add(mod.Id);
-                    var card = CreateAllDockedModuleCard(mod, cols);
-                    card.Margin = new Thickness(0);
-                    card.SizeChanged += (_, ev) =>
-                    {
-                        if (ev.HeightChanged) ApplyCanvasLayout(animate: ev.PreviousSize.Height > 0);
-                    };
-                    _allDockedCardMap[mod.Id] = card;
-                    canvas.Children.Add(card);
+                    AddCardToBoard(mod.Id, CreateAllDockedModuleCard(mod, cols));
+                    if (activePreset.IsPanelOpen(mod.Id)) TryAddPanelCard(mod);
                 }
 
                 PackAllDockedCardsInPlace();
                 sv.Content = canvas;
             }
 
-            Grid.SetRow(sv, 1);
             rootStack.Children.Add(sv);
             _drawerBodyHost.Children.Add(rootStack);
         }
@@ -2393,7 +2542,7 @@ namespace PopDeck
         {
             if (_allDockedCanvas == null) return;
             double maxBottom = 160.0;
-            foreach (string modId in _allDockedVisibleOrder)
+            foreach (string modId in ShownCardIds())
             {
                 if (!_allDockedCardMap.TryGetValue(modId, out var card)) continue;
                 double top = Canvas.GetTop(card);
@@ -2414,7 +2563,7 @@ namespace PopDeck
             {
                 _allDockedBoardGrid.RowDefinitions.Clear();
                 int row = 0;
-                foreach (string modId in _allDockedVisibleOrder)
+                foreach (string modId in ShownCardIds())
                 {
                     if (!_allDockedCardMap.TryGetValue(modId, out var card)) continue;
                     _allDockedBoardGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -2432,10 +2581,10 @@ namespace PopDeck
             double gutter = CanvasLayout.Gap;
             double colW = GetCanvasColumnWidth();
 
-            foreach (string modId in _allDockedVisibleOrder)
+            foreach (string modId in ShownCardIds())
             {
                 if (!_allDockedCardMap.TryGetValue(modId, out var card)) continue;
-                var mod = _modules.FirstOrDefault(m => string.Equals(m.Id, modId, StringComparison.OrdinalIgnoreCase));
+                var mod = _modules.FirstOrDefault(m => string.Equals(m.Id, DashboardPreset.ModuleOfCard(modId), StringComparison.OrdinalIgnoreCase));
                 int span = (mod != null && !mod.IsPoppedOut) ? Math.Clamp(GetCardSpanForActivePreset(modId, cols), 1, cols) : 1;
                 double cardW = span >= 2 ? Math.Min(canvasW, colW * span + gutter * (span - 1)) : colW;
 
@@ -2544,11 +2693,57 @@ namespace PopDeck
             return btn;
         }
 
-        /// <summary>Icon only in a narrow drawer, so the presets keep their room.</summary>
-        private void UpdateBoardLayoutButton()
+        /// <summary>
+        /// Puts the presets beside the app name, or on a row of their own when they do not all fit there.
+        /// In a narrow drawer the layout button shows only its icon.
+        /// </summary>
+        private void FitBoardHeaderToWidth()
         {
             if (_boardLayoutLabel != null)
                 _boardLayoutLabel.Visibility = _drawerBorder.Width >= 460.0 ? Visibility.Visible : Visibility.Collapsed;
+            if (_boardPresetRow == null) return;
+
+            // The bottom margins take back the 5 px under the last row of pills
+            if (!ReferenceEquals(_boardPresetRow.Parent, _drawerTitleStack))
+            {
+                UiHelpers.DetachFromParent(_boardPresetRow);
+                _boardPresetRow.Margin = new Thickness(14, 0, 0, -5);
+                _drawerTitleStack.Children.Add(_boardPresetRow);
+            }
+            var unlimited = new Size(double.PositiveInfinity, double.PositiveInfinity);
+            _drawerTitleStack.Measure(unlimited);
+            _drawerActionsStack.Measure(unlimited);
+            double room = _drawerBorder.Width - 2 - _drawerHeaderGrid.Margin.Left - _drawerHeaderGrid.Margin.Right;
+            if (_drawerTitleStack.DesiredSize.Width + _drawerActionsStack.DesiredSize.Width > room)
+            {
+                _drawerTitleStack.Children.Remove(_boardPresetRow);
+                _boardPresetRow.Margin = new Thickness(0, 4, 0, -5);
+                Grid.SetRow(_boardPresetRow, 1);
+                Grid.SetColumnSpan(_boardPresetRow, 2);
+                _drawerHeaderGrid.Children.Add(_boardPresetRow);
+            }
+            _drawerHeaderGrid.InvalidateMeasure();
+        }
+
+        /// <summary>Icon and name at the left of the header, in the sizes all apps of the suite use.</summary>
+        private void AddHeaderName(FrameworkElement? icon, string name)
+        {
+            if (icon != null)
+            {
+                icon.Margin = new Thickness(0, 0, 9, 0);
+                icon.VerticalAlignment = VerticalAlignment.Center;
+                _drawerTitleStack.Children.Add(icon);
+            }
+            var title = new TextBlock
+            {
+                Text = name,
+                FontSize = 13,
+                FontWeight = FontWeights.SemiBold,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            title.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextPrimary");
+            _drawerTitleStack.Children.Add(title);
         }
 
         private void ToggleBoardLayoutMenu(Grid host, string activeMode, bool canTidy)
@@ -2590,11 +2785,11 @@ namespace PopDeck
 
             // A Canvas takes no space of its own, so opening the menu cannot resize the drawer or move a card
             _boardLayoutMenu = new Canvas();
-            Canvas.SetRight(card, 0);
-            Canvas.SetTop(card, 32);
+            var corner = _boardLayoutBtn!.TranslatePoint(new Point(_boardLayoutBtn.ActualWidth, _boardLayoutBtn.ActualHeight), host);
+            Canvas.SetRight(card, host.ActualWidth - corner.X);
+            Canvas.SetTop(card, corner.Y + 4);
             _boardLayoutMenu.Children.Add(card);
             Panel.SetZIndex(_boardLayoutMenu, 60);
-            Grid.SetRowSpan(_boardLayoutMenu, 2);
             host.Children.Add(_boardLayoutMenu);
             _boardLayoutBtn?.SetResourceReference(Control.BorderBrushProperty, "BrushAccent");
             host.UpdateLayout();
@@ -2938,11 +3133,13 @@ namespace PopDeck
                 var spansCopy = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                 foreach (var kv in active.CardSpans)
                 {
-                    if (orderedIds.Contains(kv.Key, StringComparer.OrdinalIgnoreCase))
+                    if (orderedIds.Contains(DashboardPreset.ModuleOfCard(kv.Key), StringComparer.OrdinalIgnoreCase))
                         spansCopy[kv.Key.ToLowerInvariant()] = Math.Clamp(kv.Value, 1, 2);
                 }
-                var canvasPosCopy = DashboardPreset.CopyPositions(active.CardCanvasPositions, orderedIds);
-                var columnLayoutsCopy = active.CopySavedColumnLayouts(orderedIds);
+                var cardIds = orderedIds.Concat(orderedIds.Select(DashboardPreset.PanelCardId)).ToList();
+                var canvasPosCopy = DashboardPreset.CopyPositions(active.CardCanvasPositions, cardIds);
+                var columnLayoutsCopy = active.CopySavedColumnLayouts(cardIds);
+                var panelsCopy = active.OpenPanelIds.Where(id => orderedIds.Contains(id, StringComparer.OrdinalIgnoreCase)).ToList();
                 var fullCopy = active.FullModuleIds
                     .Where(id => orderedIds.Contains(id, StringComparer.OrdinalIgnoreCase))
                     .Select(id => id.ToLowerInvariant())
@@ -2961,6 +3158,7 @@ namespace PopDeck
                     active.CardCanvasPositions = canvasPosCopy;
                     active.SavedColumnLayouts = columnLayoutsCopy;
                     active.FullModuleIds = fullCopy;
+                    active.OpenPanelIds = panelsCopy;
                     SaveSettings();
                     ClosePopover();
                     RenderAllDockedView();
@@ -2990,7 +3188,8 @@ namespace PopDeck
                         CardCanvasPositions = canvasPosCopy,
                         CanvasColumns = active.CanvasColumns,
                         SavedColumnLayouts = columnLayoutsCopy,
-                        FullModuleIds = fullCopy
+                        FullModuleIds = fullCopy,
+                        OpenPanelIds = panelsCopy
                     };
                     _settings.DashboardPresets.Add(created);
                     _settings.ActiveDashboardPresetId = created.Id;
@@ -3046,34 +3245,8 @@ namespace PopDeck
             var sp = new StackPanel();
 
             // Draggable Card Header (free 2D live swap-as-you-drag + Alt+Arrow keyboard accessibility, zero ↑/↓ clutter)
-            var hdr = new Grid
-            {
-                Margin = new Thickness(0, 0, 0, 6),
-                Background = Brushes.Transparent,
-                Cursor = Cursors.SizeAll,
-                Focusable = true,
-                ToolTip = "Drag to rearrange (or Alt+Arrow keys) · Double-click for Full/Compact",
-                Tag = mod.Id
-            };
-            hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-            var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-
-            var grip = new TextBlock
-            {
-                Text = "⋮⋮",
-                FontSize = 11,
-                Margin = new Thickness(0, 0, 5, 0),
-                VerticalAlignment = VerticalAlignment.Center,
-                Opacity = 0.55
-            };
-            grip.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
-            left.Children.Add(grip);
-
-            var icon = UiHelpers.CreateModuleIconVisual(mod, 16);
-            if (icon is FrameworkElement fe) fe.Margin = new Thickness(0, 0, 6, 0);
-            left.Children.Add(icon);
+            var hdr = CreateCardHeader(mod.Id, "Drag to rearrange (or Alt+Arrow keys) · Double-click for Full/Compact");
+            var left = CreateCardHeaderLeft(mod);
 
             var nameTb = new TextBlock
             {
@@ -3145,49 +3318,6 @@ namespace PopDeck
             Grid.SetColumn(right, 1);
             hdr.Children.Add(right);
 
-            // Wire drag-and-drop & double-click Compact/Full & Alt+Arrow keyboard reordering
-            string dragModId = mod.Id;
-            hdr.PreviewMouseLeftButtonDown += (s, ev) => OnCardHeaderMouseDown(dragModId, hdr, ev);
-            hdr.PreviewMouseMove += (s, ev) => OnCardHeaderMouseMove(hdr, ev);
-            hdr.PreviewMouseLeftButtonUp += (s, ev) => OnCardHeaderMouseUp(hdr, ev);
-            hdr.LostMouseCapture += (s, ev) => FinishCardDrag(commit: true);
-            hdr.PreviewKeyDown += (s, ev) =>
-            {
-                if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0)
-                {
-                    if (_allDockedRenderedCols > 1 && _allDockedCanvas != null)
-                    {
-                        var (dx, dy) = ev.Key switch
-                        {
-                            Key.Left => (-1, 0),
-                            Key.Right => (1, 0),
-                            Key.Up => (0, -1),
-                            Key.Down => (0, 1),
-                            _ => (0, 0)
-                        };
-                        if (dx != 0 || dy != 0)
-                        {
-                            NudgeCardOnCanvas(dragModId, dx, dy);
-                            ev.Handled = true;
-                        }
-                    }
-                    else
-                    {
-                        int delta = ev.Key switch
-                        {
-                            Key.Left or Key.Up => -1,
-                            Key.Right or Key.Down => +1,
-                            _ => 0
-                        };
-                        if (delta != 0)
-                        {
-                            MoveCardInActivePreset(dragModId, delta);
-                            ev.Handled = true;
-                        }
-                    }
-                }
-            };
-
             sp.Children.Add(hdr);
 
             if (mod.LoadStatus != ModuleLoadStatus.Loaded)
@@ -3222,6 +3352,84 @@ namespace PopDeck
             return card;
         }
 
+        private Grid CreateCardHeader(string dragModId, string tooltip)
+        {
+            var hdr = new Grid
+            {
+                Margin = new Thickness(0, 0, 0, 6),
+                Background = Brushes.Transparent,
+                Cursor = Cursors.SizeAll,
+                Focusable = true,
+                ToolTip = tooltip,
+                Tag = dragModId
+            };
+            hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            hdr.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            // Wire drag-and-drop & double-click Compact/Full & Alt+Arrow keyboard reordering
+            hdr.PreviewMouseLeftButtonDown += (s, ev) => OnCardHeaderMouseDown(dragModId, hdr, ev);
+            hdr.PreviewMouseMove += (s, ev) => OnCardHeaderMouseMove(hdr, ev);
+            hdr.PreviewMouseLeftButtonUp += (s, ev) => OnCardHeaderMouseUp(hdr, ev);
+            hdr.LostMouseCapture += (s, ev) => FinishCardDrag(commit: true);
+            hdr.PreviewKeyDown += (s, ev) =>
+            {
+                if ((Keyboard.Modifiers & ModifierKeys.Alt) != 0)
+                {
+                    if (_allDockedRenderedCols > 1 && _allDockedCanvas != null)
+                    {
+                        var (dx, dy) = ev.Key switch
+                        {
+                            Key.Left => (-1, 0),
+                            Key.Right => (1, 0),
+                            Key.Up => (0, -1),
+                            Key.Down => (0, 1),
+                            _ => (0, 0)
+                        };
+                        if (dx != 0 || dy != 0)
+                        {
+                            NudgeCardOnCanvas(dragModId, dx, dy);
+                            ev.Handled = true;
+                        }
+                    }
+                    else
+                    {
+                        int delta = ev.Key switch
+                        {
+                            Key.Left or Key.Up => -1,
+                            Key.Right or Key.Down => +1,
+                            _ => 0
+                        };
+                        if (delta != 0)
+                        {
+                            MoveCardInActivePreset(DashboardPreset.ModuleOfCard(dragModId), delta);
+                            ev.Handled = true;
+                        }
+                    }
+                }
+            };
+            return hdr;
+        }
+
+        private static StackPanel CreateCardHeaderLeft(LoadedModuleInstance mod)
+        {
+            var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            var grip = new TextBlock
+            {
+                Text = "⋮⋮",
+                FontSize = 11,
+                Margin = new Thickness(0, 0, 5, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Opacity = 0.55
+            };
+            grip.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            left.Children.Add(grip);
+
+            var icon = UiHelpers.CreateModuleIconVisual(mod, 16);
+            if (icon is FrameworkElement fe) fe.Margin = new Thickness(0, 0, 6, 0);
+            left.Children.Add(icon);
+            return left;
+        }
+
         private Button CreateCardHeaderToggleButton(string glyph, bool active, string tooltip)
         {
             var btn = new Button
@@ -3232,12 +3440,18 @@ namespace PopDeck
                 Padding = new Thickness(0),
                 FontSize = 12.5,
                 FontWeight = FontWeights.SemiBold,
-                ToolTip = tooltip,
                 Cursor = Cursors.Hand,
                 Focusable = true,
                 BorderThickness = new Thickness(1)
             };
             btn.Template = UiHelpers.CreatePillButtonTemplate(6);
+            StyleCardHeaderToggle(btn, active, tooltip);
+            return btn;
+        }
+
+        private static void StyleCardHeaderToggle(Button btn, bool active, string tooltip)
+        {
+            btn.ToolTip = tooltip;
             if (active)
             {
                 btn.SetResourceReference(Control.BackgroundProperty, "BrushAccentBg");
@@ -3250,7 +3464,6 @@ namespace PopDeck
                 btn.BorderBrush = Brushes.Transparent;
                 btn.SetResourceReference(Control.ForegroundProperty, "BrushTextSecondary");
             }
-            return btn;
         }
 
         private void OnCardHeaderMouseDown(string modId, FrameworkElement hdr, MouseButtonEventArgs e)
@@ -3260,13 +3473,14 @@ namespace PopDeck
             if (e.ClickCount == 2)
             {
                 // Double-clicking the card header toggles Compact / Full mode in place
-                ToggleCardCompactMode(modId);
+                if (!DashboardPreset.IsPanelCard(modId)) ToggleCardCompactMode(modId);
                 e.Handled = true;
                 return;
             }
             IInputElement? surface = _allDockedCanvas ?? (IInputElement?)_allDockedBoardGrid;
             if (surface == null || (_allDockedRenderedCols <= 1 && _allDockedVisibleOrder.Count <= 1)) return;
-            PressCard(modId, hdr, e.GetPosition(surface));
+            // With one column a panel stays right under its app, so dragging it moves the pair
+            PressCard(_allDockedCanvas == null ? DashboardPreset.ModuleOfCard(modId) : modId, hdr, e.GetPosition(surface));
         }
 
         private void PressCard(string modId, FrameworkElement? hdr, Point pt)
@@ -3362,7 +3576,9 @@ namespace PopDeck
         private void CaptureCardDragNeighbours()
         {
             _cardDragRest = CanvasLayout.Stack(BuildCanvasBoxes());
-            _cardDragNeighbours = CanvasLayout.Stack(_cardDragRest.Where(b => !IsCard(b, _cardDragModId)));
+            string? attached = AttachedPanelOf(_cardDragModId);
+            _cardDragAttached = _cardDragRest.Where(b => IsCard(b, attached)).Select(b => (CardBox?)b).FirstOrDefault();
+            _cardDragNeighbours = CanvasLayout.Stack(_cardDragRest.Where(b => !IsCard(b, _cardDragModId) && !IsCard(b, attached)));
             _cardDragLayout = null;
         }
 
@@ -3392,7 +3608,7 @@ namespace PopDeck
             var target = new CardBox(_cardDragModId, ColumnLeftAt(rawX, card), rawY, card.Width, GetCanvasCardHeight(card));
             bool atHome = _cardDragRest.Any(b => IsCard(b, _cardDragModId) &&
                 Math.Abs(b.X - target.X) < 0.01 && Math.Abs(b.Y - rawY) < CardHomeZoneDip);
-            var layout = atHome ? _cardDragRest : CanvasLayout.Place(target, _cardDragNeighbours);
+            var layout = atHome ? _cardDragRest : PlaceCard(target, _cardDragNeighbours, _cardDragAttached);
             if (_cardDragLayout != null && _cardDragLayout.SequenceEqual(layout)) return;
             _cardDragLayout = layout;
 
@@ -3498,6 +3714,15 @@ namespace PopDeck
             return true;
         }
 
+        /// <summary>Height of an app's card in the one-column stack, with its open panel underneath.</summary>
+        private double StackHeight(string modId)
+        {
+            double h = _allDockedCardMap.TryGetValue(modId, out var card) ? card.ActualHeight : 0;
+            if (_allDockedCardMap.TryGetValue(DashboardPreset.PanelCardId(modId), out var panel))
+                h += panel.Margin.Bottom + panel.ActualHeight;
+            return h;
+        }
+
         private void UpdateStackCardDrag(Point pt)
         {
             // 1-Col Stack mode: live vertical swap
@@ -3514,8 +3739,10 @@ namespace PopDeck
                 if (otherCard.ActualWidth < 10 || otherCard.ActualHeight < 10) continue;
 
                 Point topLeft = otherCard.TranslatePoint(new Point(0, 0), _allDockedBoardGrid);
-                var rect = new Rect(topLeft, new Size(otherCard.ActualWidth, otherCard.ActualHeight));
-                if (rect.Contains(pt))
+                var rect = new Rect(topLeft, new Size(otherCard.ActualWidth, StackHeight(otherId)));
+                // Swap only once the dragged card would end up under the pointer, or the two would swap back and forth
+                double mine = StackHeight(_allDockedVisibleOrder[draggedIdx]);
+                if (rect.Contains(pt) && (i > draggedIdx ? pt.Y > rect.Bottom - mine : pt.Y < rect.Top + mine))
                 {
                     string movedId = _allDockedVisibleOrder[draggedIdx];
                     _allDockedVisibleOrder.RemoveAt(draggedIdx);
@@ -3689,10 +3916,15 @@ namespace PopDeck
             if (_allDockedCanvas == null) return boxes;
             var preset = GetActiveDashboardPreset();
             double colW = GetCanvasColumnWidth();
-            foreach (string modId in _allDockedVisibleOrder)
+            foreach (string modId in ShownCardIds())
             {
                 if (!_allDockedCardMap.TryGetValue(modId, out var card)) continue;
-                if (!preset.CardCanvasPositions.TryGetValue(modId.ToLowerInvariant(), out var saved) || saved == null) continue;
+                if (!preset.CardCanvasPositions.TryGetValue(modId.ToLowerInvariant(), out var saved) || saved == null)
+                {
+                    int app = DashboardPreset.IsPanelCard(modId) ? boxes.FindIndex(b => IsCard(b, DashboardPreset.ModuleOfCard(modId))) : -1;
+                    if (app >= 0) boxes.Add(UnderItsApp(new CardBox(modId, 0, 0, card.Width, GetCanvasCardHeight(card)), boxes[app]));
+                    continue;
+                }
 
                 // Layouts saved before v1.9 have no ColumnWidth; their card width gives it away
                 double savedColW = saved.ColumnWidth ?? (saved.Width is double w
@@ -3732,7 +3964,13 @@ namespace PopDeck
             var preset = GetActiveDashboardPreset();
             double colW = GetCanvasColumnWidth();
             foreach (var box in boxes)
-                preset.CardCanvasPositions[box.Id.ToLowerInvariant()] = new CanvasCardPos(box.X, box.Y, box.W) { ColumnWidth = colW };
+            {
+                // A panel right under its app needs no place of its own, so it keeps following that app
+                if (DashboardPreset.IsPanelCard(box.Id) && SitsUnderItsApp(box, boxes))
+                    preset.CardCanvasPositions.Remove(box.Id);
+                else
+                    preset.CardCanvasPositions[box.Id.ToLowerInvariant()] = new CanvasCardPos(box.X, box.Y, box.W) { ColumnWidth = colW };
+            }
             ApplyCanvasLayout(animate);
 
             // Keep logical reading order sorted top-to-bottom, left-to-right
@@ -3750,15 +3988,18 @@ namespace PopDeck
         {
             if (_allDockedCanvas == null || !_allDockedCardMap.TryGetValue(modId, out var card)) return;
             var target = new CardBox(modId, ColumnLeftAt(x, card), Math.Max(0, y), card.Width, GetCanvasCardHeight(card));
-            var others = CanvasLayout.Stack(CanvasLayout.Stack(BuildCanvasBoxes()).Where(b => !IsCard(b, modId)));
-            CommitCanvasLayout(CanvasLayout.Place(target, others), animate: true);
+            var rest = CanvasLayout.Stack(BuildCanvasBoxes());
+            string? attached = AttachedPanelOf(modId);
+            var others = CanvasLayout.Stack(rest.Where(b => !IsCard(b, modId) && !IsCard(b, attached)));
+            CommitCanvasLayout(PlaceCard(target, others, attached == null ? null : rest.First(b => IsCard(b, attached))), animate: true);
         }
 
         /// <summary>Alt+Arrow: one column left or right, or past the next card above or below.</summary>
         private void NudgeCardOnCanvas(string modId, int columns, int rows)
         {
             if (_allDockedCanvas == null || !_allDockedCardMap.TryGetValue(modId, out var card)) return;
-            var rest = CanvasLayout.Stack(BuildCanvasBoxes());
+            string? attached = AttachedPanelOf(modId);
+            var rest = CanvasLayout.Stack(BuildCanvasBoxes()).Where(b => !IsCard(b, attached)).ToList();
             int at = rest.FindIndex(b => IsCard(b, modId));
             if (at < 0) return;
             var me = rest[at];
@@ -4811,6 +5052,12 @@ namespace PopDeck
                 return;
             }
 
+            if (IsBoardShown)
+            {
+                SetPanelCardOpen(mod, open: !_allDockedCardMap.ContainsKey(DashboardPreset.PanelCardId(mod.Id)));
+                return;
+            }
+
             if (_secondarySideDrawerOpen && ReferenceEquals(_sideDrawerContent.Content, mod.SideDrawerView))
             {
                 CloseSecondarySideDrawer();
@@ -4825,6 +5072,7 @@ namespace PopDeck
                     _sideDrawerContent.Content = sideView;
                     _sideDrawerBorder.Visibility = Visibility.Visible;
                     _secondarySideDrawerOpen = true;
+                    FitDrawerWidthToScreen();
                 });
             }
         }
@@ -4832,7 +5080,20 @@ namespace PopDeck
         private void CloseSecondarySideDrawer()
         {
             if (!_secondarySideDrawerOpen) return;
-            ExecuteWithZeroRailShift(CloseSecondarySideDrawerInternal);
+            ExecuteWithZeroRailShift(() =>
+            {
+                CloseSecondarySideDrawerInternal();
+                FitDrawerWidthToScreen();
+            });
+        }
+
+        /// <summary>The drawer's saved width, or less while a side panel needs part of the screen.</summary>
+        private void FitDrawerWidthToScreen()
+        {
+            if (!IsDrawerVisible || _settingsOpen) return;
+            double height = _drawerBorder.Height;
+            ApplySavedDeckSize();
+            _drawerBorder.Height = height;
         }
 
         private void CloseSecondarySideDrawerInternal()
@@ -5021,7 +5282,7 @@ namespace PopDeck
             {
                 _drawerBorder.Width = nextW;
                 RememberDeckWidth(Math.Round(nextW));
-                if (isBoard) UpdateBoardLayoutButton();
+                if (isBoard) FitBoardHeaderToWidth();
             });
 
             if (isBoard && prevCols != nextCols)
@@ -5311,6 +5572,7 @@ namespace PopDeck
             UpdateLayout();
 
             RunCanvasDragSelfTest(Check);
+            RunPanelCardSelfTest(Check);
 
             CollapseDrawer();
             UpdateLayout();
@@ -5522,6 +5784,291 @@ namespace PopDeck
             _isShuttingDown = true;
             Close();
             return (ok, details);
+        }
+
+        /// <summary>v2.4: side panels as cards on the board, driven with stand-in apps so no real camera is involved.</summary>
+        private void RunPanelCardSelfTest(Action<bool, string> check)
+        {
+            DetachAllHostedViewsFromDrawer();
+            var realModules = _modules.ToList();
+            string realPreset = _settings.ActiveDashboardPresetId;
+            string? realTab = _settings.ActiveRailTab;
+            var realAnchor = (_settings.HasPixelPosition, _settings.RailAnchorLeftPx, _settings.RailAnchorTopPx);
+            UiHelpers.GetWindowRect(new WindowInteropHelper(this).Handle, out var realRect);
+            _modules.Clear();
+            int liveShown = 0, liveHidden = 0;
+            LoadedModuleInstance Fake(string id, double height, FrameworkElement? side)
+            {
+                var module = new PanelTestModule(id, side);
+                return new LoadedModuleInstance { Id = id, DisplayName = "Test " + id, Module = module, MainView = new Border { Height = height } };
+            }
+            var live = new Border { MinHeight = 320, Background = Brushes.Black };
+            live.IsVisibleChanged += (_, e) => { if ((bool)e.NewValue) liveShown++; else liveHidden++; };
+            var agendaList = new StackPanel();
+            for (int i = 0; i < 5; i++) agendaList.Children.Add(new Border { Height = 40 });
+            var agenda = new Border { Child = new ScrollViewer { Content = agendaList, VerticalScrollBarVisibility = ScrollBarVisibility.Auto } };
+            var cam = Fake("camtune", 120, live);
+            var cal = Fake("calquick", 260, agenda);
+            _modules.AddRange(new[] { cam, cal, Fake("test-c", 90, null), Fake("test-d", 150, null) });
+            var preset = new DashboardPreset { Id = "test-panels", Name = "Panels", LayoutMode = "Bento2Col", DrawerHeightDip = 420, ModuleIds = _modules.Select(m => m.Id).ToList() };
+            _settings.DashboardPresets.Add(preset);
+            _settings.ActiveDashboardPresetId = preset.Id;
+            ShowAndOpenTab("all");
+            ApplyDashboardPreset(preset.Id);
+            UpdateLayout();
+
+            const string LiveCard = "camtune:side", AgendaCard = "calquick:side";
+            List<CardBox> Shown() => ShownCardIds().Select(id =>
+            {
+                var c = _allDockedCardMap[id];
+                return new CardBox(id, Canvas.GetLeft(c), Canvas.GetTop(c), c.Width, GetCanvasCardHeight(c));
+            }).ToList();
+            CardBox Box(string id) => Shown().First(b => b.Id == id);
+            bool Clean()
+            {
+                var now = Shown();
+                var stacked = CanvasLayout.Stack(now).ToDictionary(b => b.Id);
+                return !CanvasLayout.HasConflicts(now) && _allDockedCanvas!.Children.Count == now.Count &&
+                       now.All(b => Math.Abs(stacked[b.Id].Y - b.Y) < 1.01 && b.X >= 0 && b.Right <= _allDockedCanvas!.Width + 0.01);
+            }
+            bool Same(List<CardBox> x, List<CardBox> y) => x.Count == y.Count && x.All(b => y.Any(o => o.Id == b.Id && o.X == b.X && Math.Abs(o.Y - b.Y) < 0.01));
+            bool Under(string panel, string app) => Box(panel).X == Box(app).X && Math.Abs(Box(panel).Y - Box(app).Bottom - CanvasLayout.Gap) < 0.01;
+            void Drag(string id, double dx, double dy)
+            {
+                PressCard(id, null, new Point(0, 0));
+                BeginCardDrag();
+                UpdateCanvasCardDrag(new Point(dx, dy));
+                FinishCardDrag(commit: true);
+                UpdateLayout();
+            }
+            void Toggle(string id) { ToggleModuleSideDrawer(id); UpdateLayout(); }
+
+            var closed = Shown();
+            string orderBefore = string.Join(",", preset.CardCanvasPositions.OrderBy(p => p.Key).Select(p => $"{p.Key}:{p.Value.X}:{p.Value.Y}"));
+            double deckW = _drawerBorder.ActualWidth, windowW = ActualWidth;
+            int liveBefore = liveShown;
+            Toggle("camtune");
+            Toggle("calquick");
+            check(live.IsVisible && agenda.IsVisible && Under(LiveCard, "camtune") && Under(AgendaCard, "calquick") && Clean(),
+                "v2.4: Live video and Agenda open together, each right under its app");
+            check(_drawerBorder.ActualWidth == deckW && ActualWidth == windowW && !_secondarySideDrawerOpen,
+                "v2.4: Opening them never changes the deck or window width");
+            check(Box("camtune").Y == closed.First(b => b.Id == "camtune").Y && Box("calquick").Y == closed.First(b => b.Id == "calquick").Y &&
+                  orderBefore == string.Join(",", preset.CardCanvasPositions.OrderBy(p => p.Key).Select(p => $"{p.Key}:{p.Value.X}:{p.Value.Y}")),
+                "v2.4: The app clicked stays put and the saved layout is untouched");
+            check(Math.Abs(((FrameworkElement)live.Parent).ActualHeight - Math.Max(SidePanelHost.MinVideoHeight, ((FrameworkElement)live.Parent).ActualWidth * 9 / 16)) < 2 &&
+                  Math.Abs(live.ActualHeight - ((FrameworkElement)live.Parent).ActualHeight) < 1 &&
+                  ((FrameworkElement)agenda.Parent).ActualHeight >= 199 && ((FrameworkElement)agenda.Parent).ActualHeight <= 201,
+                "v2.4: Live video is 16:9 and the agenda is as tall as its list");
+
+            for (int i = 0; i < 20; i++) agendaList.Children.Add(new Border { Height = 40 });
+            UpdateLayout();
+            check(Math.Abs(((FrameworkElement)agenda.Parent).ActualHeight - SidePanelHost.MaxListHeight) < 1 && Clean(),
+                "v2.4: A long agenda stops growing and scrolls inside its card");
+            agendaList.Children.RemoveRange(5, 20);
+            UpdateLayout();
+
+            ToggleCardCompactMode("test-c");
+            ToggleCardSpan("test-d");
+            ToggleCardSpan("test-d");
+            ToggleCardCompactMode("calquick");
+            cam.Badge = new WidgetBadgeState { Severity = WidgetBadgeSeverity.Active, PillText = "LIVE" };
+            OnModuleBadgeUpdated(cam);
+            UpdateLayout();
+            check(liveShown == liveBefore + 1 && live.IsVisible && Clean() && _allDockedCardPills["camtune"].Text.Text == "LIVE",
+                "v2.4: Resizing other cards and badge changes never restart live video");
+
+            var tidy = Shown();
+            ToggleCardSpan(LiveCard);
+            UpdateLayout();
+            var wide = Box(LiveCard);
+            check(wide.W > Box("camtune").W * 1.9 && Clean() && Math.Abs(((FrameworkElement)live.Parent).ActualHeight - ((FrameworkElement)live.Parent).ActualWidth * 9 / 16) < 2,
+                "v2.4: ↔ makes live video two columns wide");
+            check(_allDockedScroller!.VerticalOffset >= Math.Min(wide.Y, wide.Bottom - _allDockedScroller.ViewportHeight) - 1,
+                "v2.4: The wider video is scrolled into view");
+            ToggleCardSpan(LiveCard);
+            UpdateLayout();
+            check(Same(tidy, Shown()) && liveShown == liveBefore + 1, "v2.4: ↔ again puts every card back, without restarting the video");
+
+            double other = Box("calquick").X - Box("camtune").X;
+            var beforeDrag = Shown();
+            Drag("camtune", other, 2000);
+            check(Box("camtune").X != beforeDrag.First(b => b.Id == "camtune").X && Under(LiveCard, "camtune") && Clean() && !preset.CardCanvasPositions.ContainsKey(LiveCard),
+                "v2.4: Moving an app takes its panel along");
+            UndoBoardChange();
+            UpdateLayout();
+            check(Same(beforeDrag, Shown()), "v2.4: Undo puts the app and its panel back");
+
+            Drag(LiveCard, other, -2000);
+            var moved = Box(LiveCard);
+            Toggle("camtune");
+            bool stopped = !live.IsVisible && live.MinHeight == 320 && !preset.IsPanelOpen("camtune");
+            check(stopped && Clean(), "v2.4: Closing the card hides the video and closes the gap");
+            Toggle("camtune");
+            check(moved.Y == 0 && moved.X == Box("calquick").X && Box(LiveCard) == moved && Clean(), "v2.4: A panel moved elsewhere opens there next time");
+            Drag(LiveCard, -other, Box("camtune").Bottom + 1);
+            check(Under(LiveCard, "camtune") && !preset.CardCanvasPositions.ContainsKey(LiveCard), "v2.4: Dropped back under its app, it follows that app again");
+
+            bool clean = true;
+            var rng = new Random(11);
+            for (int i = 0; i < 80; i++)
+            {
+                var ids = ShownCardIds().ToList();
+                string id = ids[rng.Next(ids.Count)];
+                var want = new Point(rng.Next(-700, 700), rng.Next(-600, 600));
+                PressCard(id, null, new Point(0, 0));
+                BeginCardDrag();
+                UpdateCanvasCardDrag(want);
+                var promised = _cardDragLayout!;
+                FinishCardDrag(commit: true);
+                UpdateLayout();
+                clean &= Clean() && Same(promised, Shown());
+                NudgeCardOnCanvas(id, rng.Next(-1, 2), rng.Next(-1, 2));
+                if (i % 7 == 0) Toggle(rng.Next(2) == 0 ? "camtune" : "calquick");
+                if (i % 9 == 0) ToggleCardSpan(rng.Next(2) == 0 ? LiveCard : "test-c");
+                UpdateLayout();
+                clean &= Clean() && _allDockedVisibleOrder.Count == 4 && preset.ModuleIds.Count == 4;
+            }
+            check(clean, "v2.4: 80 random moves with panels open land where the outline showed, with no overlap or gap");
+
+            preset.CardSpans.Clear();
+            foreach (string id in new[] { "camtune", "calquick" })
+                if (!preset.IsPanelOpen(id)) Toggle(id);
+            TidyAllDockedCanvas();
+            UpdateLayout();
+            check(Under(LiveCard, "camtune") && Under(AgendaCard, "calquick") && Clean(), "v2.4: Tidy puts both panels back under their apps");
+
+            Toggle("calquick");
+            _allDockedScroller!.ScrollToVerticalOffset(0);
+            UpdateLayout();
+            Toggle("calquick");
+            var sv = _allDockedScroller;
+            check(sv.ScrollableHeight > 0 && Box(AgendaCard).Y >= sv.VerticalOffset - 1 &&
+                  (Box(AgendaCard).Bottom <= sv.VerticalOffset + sv.ViewportHeight + 1 || Math.Abs(Box(AgendaCard).Y - sv.VerticalOffset) < 1),
+                "v2.4: A panel opened out of view is scrolled into view");
+
+            int shownBefore = liveShown, hiddenBefore = liveHidden;
+            CollapseDrawer();
+            UpdateLayout();
+            bool offWhileHidden = !live.IsVisible && liveHidden == hiddenBefore + 1;
+            ShowAndOpenTab("all");
+            UpdateLayout();
+            check(offWhileHidden && live.IsVisible && liveShown == shownBefore + 1 && agenda.IsVisible && Clean(),
+                "v2.4: Video stops while the deck is closed, and open panels return with it");
+
+            // Same app on its own: the side panel is beside the drawer again, and everything fits the screen
+            ShowAndOpenTab("camtune");
+            UpdateLayout();
+            check(!live.IsVisible, "v2.4: Opening an app on its own does not carry the video along");
+            var hwnd = new WindowInteropHelper(this).Handle;
+            var dpi = UiHelpers.GetWindowDpi(this);
+            // Scaled so that the screen has room for the widest drawer or the side panel, but not for both
+            _uiScale = UiHelpers.GetMonitorInfoForWindow(this).rcWork.Width / (dpi.DpiScaleX * 1000.0);
+            _rootGrid.LayoutTransform = new ScaleTransform(_uiScale, _uiScale);
+            SettingsManager.GetOrCreateModuleEntry(_settings, "camtune").DrawerWidthDip = MaxDrawerWidth;
+            SyncDrawerToState(initialLayout: false);
+            UpdateLayout();
+            double alone = _drawerBorder.Width;
+            double px = _uiScale * dpi.DpiScaleX;
+            string edgeBefore = _settings.PinnedEdge;
+            _settings.PinnedEdge = "Right";
+            RebuildHorizontalOrder();
+            var work = UiHelpers.GetMonitorInfoForWindow(this).rcWork;
+            _settings.HasPixelPosition = true;
+            _settings.RailAnchorLeftPx = work.Right - (int)Math.Round((RailWidthDip + 6) * px);
+            _settings.RailAnchorTopPx = work.Top + 60;
+            RestoreRailAnchorPosition();
+            UpdateLayout();
+            UiHelpers.GetWindowRect(hwnd, out var r0);
+            Toggle("camtune");
+            UiHelpers.GetWindowRect(hwnd, out var r1);
+            bool fits = _drawerBorder.Width < alone && r1.Right <= work.Right + ShadowPad * px + 1;
+            check(_secondarySideDrawerOpen && live.IsVisible && live.MinHeight == 320 && fits && Math.Abs(r1.Right - r0.Right) <= 2,
+                $"v2.4: The side panel beside a wide drawer leaves the rail on screen ({alone:0} to {_drawerBorder.Width:0} wide)");
+            Toggle("camtune");
+            UiHelpers.GetWindowRect(hwnd, out var r2);
+            check(!_secondarySideDrawerOpen && Math.Abs(_drawerBorder.Width - alone) < 0.01 && Math.Abs(r2.Right - r0.Right) <= 2,
+                "v2.4: Closing it gives the drawer its own width back");
+            _settings.PinnedEdge = edgeBefore;
+            RebuildHorizontalOrder();
+            ApplyScaleForCurrentMonitor();
+
+            ShowAndOpenTab("all");
+            UpdateLayout();
+            PopOutModule(cam);
+            UpdateLayout();
+            bool poppedOk = !_allDockedCardMap.ContainsKey(LiveCard) && !preset.IsPanelOpen("camtune") && live.MinHeight == 320 && Clean();
+            cam.PopoutWindow?.DockBack();
+            UpdateLayout();
+            check(poppedOk && cam.PopoutWindow == null && !live.IsVisible && !_allDockedCardMap.ContainsKey(LiveCard) && Clean(),
+                "v2.4: Popping CamTune out closes its live card, and docking it back never turns the camera on");
+
+            // One column
+            Toggle("camtune");
+            SetAllDockedLayoutMode("Stack1Col");
+            UpdateLayout();
+            string Stack() => string.Join(",", ShownCardIds().OrderBy(id => Grid.GetRow(_allDockedCardMap[id])));
+            check(_allDockedCanvas == null && live.IsVisible && agenda.IsVisible &&
+                  Stack().Contains("camtune,camtune:side") && Stack().Contains("calquick,calquick:side"), "v2.4: With one column each panel is right under its app");
+            string first = _allDockedVisibleOrder[0], second = _allDockedVisibleOrder[1];
+            MoveCardInActivePreset(first, +1);
+            UpdateLayout();
+            check(_allDockedVisibleOrder[0] == second && _allDockedVisibleOrder[1] == first && Stack().Contains("camtune,camtune:side") &&
+                  !preset.ModuleIds.Any(DashboardPreset.IsPanelCard), "v2.4: Moving an app in one column moves its panel too");
+            var below = _allDockedCardMap[_allDockedVisibleOrder[1]];
+            PressCard(_allDockedVisibleOrder[0], null, new Point(20, 10));
+            BeginCardDrag();
+            string swapped = _allDockedVisibleOrder[1];
+            double endY = below.TranslatePoint(new Point(0, 0), _allDockedBoardGrid).Y + StackHeight(swapped) - 3;
+            UpdateStackCardDrag(new Point(20, endY));
+            bool didSwap = _allDockedVisibleOrder[0] == swapped;
+            UpdateStackCardDrag(new Point(20, endY));
+            check(didSwap && _allDockedVisibleOrder[0] == swapped, "v2.4: Dragging in one column swaps once and stays there");
+            FinishCardDrag(commit: true);
+
+            var loaded = new DeckSettings { DashboardPresets = new List<DashboardPreset> { preset.Clone() } };
+            loaded.DashboardPresets[0].OpenPanelIds = new List<string> { "camtune", "CalQuick", "calquick" };
+            SettingsManager.Normalize(loaded);
+            var reopened = loaded.DashboardPresets.First(p => p.Id == preset.Id);
+            check(preset.Clone().IsPanelOpen("calquick") && reopened.OpenPanelIds.SequenceEqual(new[] { "calquick" }),
+                "v2.4: After a restart the agenda is open again, but live video stays closed");
+
+            DetachAllHostedViewsFromDrawer();
+            _settings.Modules.RemoveAll(m => m.Id.StartsWith("test-", StringComparison.Ordinal) ||
+                                             !realModules.Any(r => string.Equals(r.Id, m.Id, StringComparison.OrdinalIgnoreCase)));
+            _modules.Clear();
+            _modules.AddRange(realModules);
+            _settings.DashboardPresets.Remove(preset);
+            _boardUndo.RemoveAll(s => s.PresetId == preset.Id);
+            _settings.ActiveDashboardPresetId = realPreset;
+            _settings.ActiveRailTab = realTab;
+            SyncDrawerToState(initialLayout: false);
+            UpdateLayout();
+            (_settings.HasPixelPosition, _settings.RailAnchorLeftPx, _settings.RailAnchorTopPx) = realAnchor;
+            _railPushedRightPx = 0;
+            UiHelpers.GetWindowRect(hwnd, out var endRect);
+            UiHelpers.MoveWindowAtomicPx(this, realRect.Right - endRect.Width, realRect.Top);
+        }
+
+        private sealed class PanelTestModule : IPopWidgetModule
+        {
+            private readonly FrameworkElement? _side;
+            public PanelTestModule(string id, FrameworkElement? side) { Id = id; _side = side; }
+            public int ContractApiVersion => PopContractVersion.Current;
+            public string Id { get; }
+            public string DisplayName => "Test " + Id;
+            public string Version => "1.0.0";
+            public string DefaultHotkey => string.Empty;
+            public string AccentColorHex => "#60CDFF";
+            public bool SupportsSideDrawer => _side != null;
+            public ImageSource? GetIcon() => null;
+            public void Initialize(IPopHostContext host) { }
+            public FrameworkElement CreateMainView() => new Border();
+            public FrameworkElement? CreateSideDrawer() => _side;
+            public FrameworkElement? CreateSettingsView() => null;
+            public void ApplyTheme(bool isLight) { }
+            public event Action<WidgetBadgeState>? BadgeChanged { add { } remove { } }
+            public void Dispose() { }
         }
 
         /// <summary>
@@ -5776,7 +6323,7 @@ namespace PopDeck
 
             // One-row top bar with the layout menu
             var bodyRoot = (Grid)_drawerBodyHost.Children[0];
-            double boardTop = _allDockedCanvas!.TranslatePoint(new Point(0, 0), bodyRoot).Y;
+            double boardTop = _allDockedCanvas!.TranslatePoint(new Point(0, 0), _drawerBorder).Y;
             Size drawerSize = _drawerBorder.RenderSize;
             void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
             List<Button> MenuItems() => ((StackPanel)((Border)_boardLayoutMenu!.Children[0]).Child).Children.OfType<Button>().ToList();
@@ -5784,9 +6331,10 @@ namespace PopDeck
             UpdateLayout();
             var menuCard = (FrameworkElement)_boardLayoutMenu!.Children[0];
             double menuRight = menuCard.TranslatePoint(new Point(menuCard.ActualWidth, 0), _boardLayoutBtn!).X;
-            check(boardTop < 40 && MenuItems().Count == 5 && drawerSize == _drawerBorder.RenderSize && Math.Abs(menuRight - _boardLayoutBtn!.ActualWidth) < 1 &&
-                  _allDockedCanvas.TranslatePoint(new Point(0, 0), bodyRoot).Y == boardTop,
-                "v2.1: The top bar is one row, and its layout menu opens without moving anything");
+            double menuTop = menuCard.TranslatePoint(new Point(0, 0), _boardLayoutBtn!).Y;
+            check(boardTop <= 48 && Math.Abs(menuTop - _boardLayoutBtn!.ActualHeight - 4) < 1 && MenuItems().Count == 5 && drawerSize == _drawerBorder.RenderSize && Math.Abs(menuRight - _boardLayoutBtn!.ActualWidth) < 1 &&
+                  _allDockedCanvas.TranslatePoint(new Point(0, 0), _drawerBorder).Y == boardTop,
+                "v2.4: The whole top area is one row of 48 px or less, and its layout menu opens without moving anything");
             Click(_boardLayoutBtn!);
             bool toggledShut = _boardLayoutMenu == null && bodyRoot.Children.OfType<Canvas>().Count() == 0;
             Click(_boardLayoutBtn!);
@@ -5804,9 +6352,30 @@ namespace PopDeck
             UndoBoardChange();
             UpdateLayout();
             check(toggledShut && picked && pickedBack && tidiedByMenu && SamePlaces(custom, Shown()), "v2.1: The layout menu switches columns and tidies, then closes");
+            bool besideName = ReferenceEquals(_boardPresetRow!.Parent, _drawerTitleStack);
             bool labelWide = _boardLayoutLabel!.Visibility == Visibility.Visible;
             OnDrawerEdgeResizeDelta(this, new DragDeltaEventArgs(edge * (_drawerBorder.Width - 430), 0));
             bool labelNarrow = _boardLayoutLabel!.Visibility == Visibility.Collapsed;
+            UpdateLayout();
+            FrameworkElement NameText() => _drawerTitleStack.Children.OfType<TextBlock>().Single(x => x.Text == "PopDeck" && x.FontSize == 13);
+            check(besideName && ReferenceEquals(_boardPresetRow!.Parent, _drawerHeaderGrid) && CardsTop() <= 80 && NameText().ActualWidth > 40 &&
+                  _boardPresetRow.TranslatePoint(new Point(0, 0), _drawerBorder).Y >= NameText().TranslatePoint(new Point(0, NameText().ActualHeight), _drawerBorder).Y,
+                "v2.4: The name always shows; presets that do not fit beside it move to a second row");
+            // Presets that do not fit wrap, and never run under the buttons on the right
+            int realPresets = _settings.DashboardPresets.Count;
+            for (int i = 0; i < 6; i++)
+                _settings.DashboardPresets.Add(new DashboardPreset { Id = "test-wrap" + i, Name = "Long preset " + i, LayoutMode = "Bento2Col" });
+            RenderAllDockedView();
+            UpdateLayout();
+            var pills = _boardPresetRow!;
+            double drawerRight = _drawerBorder.ActualWidth - 10;
+            check(pills.ActualHeight > 60 && CardsTop() > 100 && pills.Children.Cast<FrameworkElement>().All(p =>
+                      p.TranslatePoint(new Point(p.ActualWidth, 0), _drawerBorder).X <= drawerRight &&
+                      p.TranslatePoint(new Point(0, p.ActualHeight), _drawerBorder).Y <= CardsTop() + 0.5),
+                "v2.4: Many presets wrap into more rows, inside the drawer and clear of the cards");
+            _settings.DashboardPresets.RemoveRange(realPresets, 6);
+            RenderAllDockedView();
+            double CardsTop() => _allDockedScroller!.TranslatePoint(new Point(0, 0), _drawerBorder).Y;
             OnDrawerEdgeResizeDelta(this, new DragDeltaEventArgs(edge * (_drawerBorder.Width - drawerW), 0));
             UpdateLayout();
             check(labelWide && labelNarrow && _boardLayoutLabel!.Visibility == Visibility.Visible, "v2.1: The layout button shrinks to its icon in a narrow drawer");

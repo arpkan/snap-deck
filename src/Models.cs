@@ -64,6 +64,23 @@ namespace PopDeck
         public Dictionary<string, Dictionary<string, CanvasCardPos>> SavedColumnLayouts { get; set; } =
             new Dictionary<string, Dictionary<string, CanvasCardPos>>();
         public List<string> FullModuleIds { get; set; } = new List<string>();
+        /// <summary>Apps whose side panel (live video, agenda) is open as a card of its own on this board.</summary>
+        public List<string> OpenPanelIds { get; set; } = new List<string>();
+
+        private const string PanelSuffix = ":side";
+        /// <summary>Card id of an app's side panel, used for its place and width on the board.</summary>
+        public static string PanelCardId(string moduleId) => moduleId.ToLowerInvariant() + PanelSuffix;
+        public static bool IsPanelCard(string cardId) => cardId.EndsWith(PanelSuffix, StringComparison.OrdinalIgnoreCase);
+        /// <summary>The app a card belongs to: itself for an app card, its owner for a panel card.</summary>
+        public static string ModuleOfCard(string cardId) => IsPanelCard(cardId) ? cardId[..^PanelSuffix.Length] : cardId;
+
+        public bool IsPanelOpen(string moduleId) => OpenPanelIds.Contains(moduleId, StringComparer.OrdinalIgnoreCase);
+
+        public void SetPanelOpen(string moduleId, bool open)
+        {
+            OpenPanelIds.RemoveAll(id => string.Equals(id, moduleId, StringComparison.OrdinalIgnoreCase));
+            if (open) OpenPanelIds.Add(moduleId.ToLowerInvariant());
+        }
 
         /// <summary>Switches to the layout remembered for this column count, or to an empty one that gets packed afresh.</summary>
         public void UseCanvasColumns(int cols)
@@ -110,7 +127,8 @@ namespace PopDeck
                 CardCanvasPositions = CopyPositions(CardCanvasPositions),
                 CanvasColumns = CanvasColumns,
                 SavedColumnLayouts = CopySavedColumnLayouts(),
-                FullModuleIds = new List<string>(FullModuleIds)
+                FullModuleIds = new List<string>(FullModuleIds),
+                OpenPanelIds = new List<string>(OpenPanelIds)
             };
         }
     }
@@ -227,6 +245,26 @@ namespace PopDeck
                 try { SideDrawerView = Module.CreateSideDrawer(); } catch { }
             }
             return SideDrawerView;
+        }
+
+        private double? _sideDrawerMinHeight;
+
+        /// <summary>Hands out the side panel for a card on the board, which sets the height itself.</summary>
+        public FrameworkElement? TakeSideDrawerViewForCard()
+        {
+            var view = EnsureSideDrawerView();
+            if (view == null) return null;
+            UiHelpers.DetachFromParent(view);
+            _sideDrawerMinHeight ??= view.MinHeight;
+            view.MinHeight = 0;
+            return view;
+        }
+
+        /// <summary>Takes the side panel out of wherever it is shown and gives it its own minimum height back.</summary>
+        public void ReleaseSideDrawerView()
+        {
+            UiHelpers.DetachFromParent(SideDrawerView);
+            if (SideDrawerView != null && _sideDrawerMinHeight is double min) SideDrawerView.MinHeight = min;
         }
 
         public FrameworkElement? EnsureSettingsView()

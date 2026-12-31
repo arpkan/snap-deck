@@ -29,6 +29,9 @@ namespace PopDeck
         public static string ActiveSettingsPath => Path.Combine(ActiveDataDir, "popdeck-settings.json");
         public static string ActiveModulesDir => Path.Combine(ActiveDataDir, "modules");
 
+        /// <summary>The app whose side panel is a live camera picture.</summary>
+        public const string CameraModuleId = "camtune";
+
         public static DeckSettings Load()
         {
             bool tookOver = SnapDeckUpgrade.TakeOver(ActiveDataDir, ActiveSettingsPath, RunKeyPath, AppRunName, Environment.ProcessPath ?? string.Empty);
@@ -135,6 +138,13 @@ namespace PopDeck
                     p.FullModuleIds = (p.FullModuleIds ?? new List<string>())
                         .Where(x => !string.IsNullOrWhiteSpace(x))
                         .Select(x => x.Trim().ToLowerInvariant())
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    // Live video always starts closed, so starting PopDeck never turns a camera on
+                    p.OpenPanelIds = (p.OpenPanelIds ?? new List<string>())
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .Select(x => x.Trim().ToLowerInvariant())
+                        .Where(x => x != CameraModuleId)
                         .Distinct(StringComparer.OrdinalIgnoreCase)
                         .ToList();
                     cleanPresets.Add(p);

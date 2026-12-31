@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PopDeck — Specification v2.3</title>
+  <title>PopDeck — Specification v2.4</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,14 +220,14 @@
 <body>
   <div class="container">
     <header>
-      <h1>PopDeck — Specification v2.3</h1>
+      <h1>PopDeck — Specification v2.4</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented (v2.3 · App v2.0.0 · New Name)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented (v2.4 · App v2.1.0 · Live Video &amp; Agenda Cards)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Layout:</strong> Idea 3 — Pinned 48 px Edge Rail + Unified Drawer + Flexible Bento Presets + Pop-Out</span>
-        <span class="badge"><strong>Updated:</strong> 2026-12-29</span>
-        <a class="nav-link primary" href="./pop-deck-ui-v1.html">Interactive UI Design v1.11 →</a>
+        <span class="badge"><strong>Updated:</strong> 2026-12-31</span>
+        <a class="nav-link primary" href="./pop-deck-ui-v1.html">Interactive UI Design v1.12 →</a>
       </div>
     </header>
 
@@ -236,7 +236,7 @@
       <a href="#sec-2">2. Edge Rail, Pinning &amp; Resizing</a>
       <a href="#sec-3">3. Unified Drawer, All-Docked &amp; Pop-Out</a>
       <a href="#sec-4">4. Settings &amp; Floating Overlays</a>
-      <a href="#sec-5">5. Icons, Tray, Hotkeys &amp; SignPath</a>
+      <a href="#sec-5">5. Icons, Tray, Hotkeys &amp; Releases</a>
       <a href="#sec-6">6. Design System &amp; Theme</a>
       <a href="#sec-7">7. Plugin Module Contract &amp; Schema</a>
       <a href="#sec-8">8. QA Verification</a>
@@ -261,7 +261,7 @@
         <li><strong>True Modular Distribution (Shared <code>.PopDeck.dll</code> Architecture):</strong> Each widget's UI and engine live inside a clean <code>.NET 8 WPF</code> library (<code>AudioRoute.PopDeck.dll</code>, <code>CamTune.PopDeck.dll</code>, <code>CalQuick.PopDeck.dll</code>). That means:
           <ul>
             <li>Users who only want one app still download a 100% standalone <code>AudioRoute.exe</code>, <code>CamTune.exe</code>, or <code>CalQuick.exe</code>.</li>
-            <li>Users who install <strong>PopDeck</strong> drop (or 1-click install/update from signed GitHub Releases) whichever widget modules they want into <code>modules\</code>—getting one unified header, one tray icon, synchronized Dark/Light theming, and zero duplicate borders.</li>
+            <li>Users who install <strong>PopDeck</strong> drop (or 1-click install/update from GitHub Releases) whichever widget modules they want into <code>modules\</code>—getting one unified header, one tray icon, synchronized Dark/Light theming, and zero duplicate borders.</li>
           </ul>
         </li>
       </ol>
@@ -304,7 +304,7 @@
         <li><strong>Compact Rail Anatomy (<code>48 px</code> wide, <code>CornerRadius = 14</code>, drop shadow <code>BlurRadius = 20, ShadowDepth = 5</code>):</strong>
           <ol>
             <li><strong>Top Drag Grip (<code>22 px</code> tall 3-dot grip) &amp; Full Draggable Chrome:</strong> Native WPF <code>DragMove()</code> works from the top rail grip, empty non-button rail background, and the entire Unified Drawer header bar (and <code>PopoutHostWindow</code> header), while resize thumbs stay strictly scoped to the body row (<code>Row = 1</code>) so nothing overlaps drag surfaces.</li>
-            <li><strong>All Docked / Deck Home Button (<code>34 × 34 px</code>):</strong> PopDeck <code>⊞</code> icon — opens the Unified Drawer in <strong>All Docked</strong> stacked view (showing active widgets together + 1-tap Scenes &amp; arrange controls).</li>
+            <li><strong>All Docked / Deck Home Button (<code>34 × 34 px</code>):</strong> PopDeck <code>⊞</code> icon — opens the Unified Drawer in <strong>All Docked</strong> stacked view (showing active widgets together + 1-tap dashboard presets &amp; arrange controls).</li>
             <li><strong>Hairline Divider</strong> (<code>1 px BrushSectionBorder</code>).</li>
             <li><strong>Installed Widget Module Buttons (<code>34 × 34 px</code> each, Drag-to-Reorder):</strong> Option I icons for <strong>AudioRoute</strong>, <strong>CamTune</strong>, <strong>CalQuick</strong>, <strong>TimePulse</strong>, and any additional installed modules:
               <ul>
@@ -355,12 +355,12 @@
         duplicate tray icons, and conflicting window shadows:
       </p>
       <ul>
-        <li><strong>Unified Drawer Header (<code>36 px</code> tall):</strong>
+        <li><strong>Unified Drawer Header (<code>32 px</code> tall, content starts <code>46 px</code> from the top edge; v2.4):</strong>
           <ul>
-            <li>Left: Active widget's <code>20×20</code> Option I icon + <code>13 px</code> SemiBold widget name (e.g. <code>AudioRoute</code>) + that widget's contextual live alert pill (e.g., AudioRoute <code>Mic Muted</code>, CamTune <code>LIVE</code>, CalQuick <code>8m · Design</code>).</li>
+            <li>Left: Active widget's <code>20×20</code> Option I icon + <code>13 px</code> SemiBold widget name (e.g. <code>AudioRoute</code>), the same sizes as in the standalone apps, + that widget's contextual live alert pill (e.g., AudioRoute <code>Mic Muted</code>, CamTune <code>LIVE</code>, CalQuick <code>8m · Design</code>).</li>
             <li>Right:
               <ol>
-                <li><strong>Secondary Drawer Button (when supported by active widget):</strong> e.g. CamTune's <em>Live Preview</em> toggle or CalQuick's <em>Day Agenda</em> toggle — opens that widget's secondary sidecar cleanly outward on the opposite side of the Unified Drawer with <code>0 px</code> shift!</li>
+                <li><strong>Secondary Drawer Button (when supported by active widget):</strong> e.g. CamTune's <em>Live Preview</em> toggle or CalQuick's <em>Day Agenda</em> toggle — opens that widget's secondary sidecar cleanly outward on the opposite side of the Unified Drawer with <code>0 px</code> shift! If the screen has no room for both, the drawer gets narrower (never under <code>340 px</code>) while the sidecar is open, so the rail is never pushed off the edge (v2.4). In <code>⊞ All Docked</code> the same buttons open a card instead (§3.2).</li>
                 <li><strong><code>↗ Pop-out</code> Button (<code>32×32 DIP</code> or compact pill):</strong> Detaches the active widget into its own standalone floating window immediately (§3.3).</li>
                 <li><strong><code>✕</code> Collapse Button (<code>32×32 DIP</code>):</strong> Collapses the Unified Drawer cleanly back to the <code>48 px</code> Edge Rail.</li>
               </ol>
@@ -379,7 +379,7 @@
         arrangement:
       </p>
       <ul>
-        <li><strong>4 Layout Modes (Layout Menu in the Top Bar):</strong> One <code>28 DIP</code> button at the right end of the preset row shows the current mode and opens a menu with the four modes and <code>Tidy cards</code> (v2.1). The menu is an overlay that moves nothing; it closes on a choice, an outside click or <code>Esc</code>. Below <code>460 px</code> drawer width the button shows only its icon.
+        <li><strong>4 Layout Modes (Layout Menu in the Top Bar):</strong> One <code>28 DIP</code> button at the right of the header row shows the current mode and opens a menu with the four modes and <code>Tidy cards</code> (v2.1). The menu is an overlay that moves nothing; it closes on a choice, an outside click or <code>Esc</code>. Below <code>460 px</code> drawer width the button shows only its icon.
           <ul>
             <li><strong><code>Auto</code>:</strong> Responsive column count driven smoothly by drawer width (<code>&lt; 560 px</code> → 1-col, <code>560–880 px</code> → 2-col Bento, <code>≥ 880 px</code> → 3-col Board).</li>
             <li><strong><code>1-Col</code> (<code>380 px</code>):</strong> Compact vertical stack for slim sidebar use.</li>
@@ -404,12 +404,21 @@
                 <li><strong>TimePulse:</strong> <em>Compact</em> = single horizontal row preserving the Local city tile's exact natural aspect ratio (<code>116 DIP</code>, vertically centered) beside the tappable <code>96×96</code> countdown circle (<code>▶</code>/<code>❚❚</code> cue) + stacked <code>−1m</code> / <code>+1m</code> / Reset · <em>Full</em> = adds all 3 World Clocks, 1-tap Timer Presets &amp; <code>+ New</code> (still using the tappable circle + <code>−1m</code> / <code>+1m</code> / Reset).</li>
               </ul>
             </li>
+            <li><strong>Live Video &amp; Agenda Cards (v2.4):</strong> On the board, CamTune's live video and CalQuick's agenda open as cards of their own instead of a sidecar, so both can be open at once and the deck never changes width.
+              <ul>
+                <li>The app's own buttons, its header pill, a click on a day and the panel's <code>✕</code> open and close them.</li>
+                <li>A card opens right under its app. Cards below slide down and return when it closes; the saved layout is not changed. If it opens out of view, the board scrolls just far enough to show it.</li>
+                <li>Cards can be dragged, and keep that place for the next time. A card right under its app moves along with the app. With <code>1-Col</code> it always stays under its app.</li>
+                <li>Live video is <code>16:9</code> (at least <code>150 DIP</code> high); <code>↔</code> makes it two columns wide. The agenda is as tall as its list, up to <code>400 DIP</code>, and then scrolls.</li>
+                <li>Each preset remembers which are open (<code>OpenPanelIds</code>; places use the id <code>&lt;app&gt;:side</code>). Live video always starts closed after a restart and after docking CamTune back, and the camera runs only while its card is open and the deck is showing.</li>
+              </ul>
+            </li>
             <li><strong>Popped-Out Placeholder Chip:</strong> If an included module is currently popped out as a separate window, its grid slot shows a compact single-line card (<code>CalQuick · Popped out</code> with <code>Focus</code> and <code>↙ Dock</code> buttons) so there is never duplicate UI or device-handle contention.</li>
           </ul>
         </li>
         <li><strong>User-Saved Dashboard Presets (<code>DashboardPresets</code>):</strong>
           <ul>
-            <li><strong>1-Click Preset Pill Strip:</strong> Sits directly at the top of <code>⊞ All Docked</code> with comfortable <code>28 DIP</code> (<code>12 pt</code>) Fluent pills, in one row with the layout button, for built-in starter presets—<strong><code>All</code></strong> (all installed modules), <strong><code>Meeting</code></strong> (<code>AudioRoute</code> + <code>CamTune</code>, 2-Col), and <strong><code>Focus</code></strong> (<code>CalQuick</code> + <code>TimePulse</code>, 2-Col)—followed by any user-created presets (with optional 8-color Fluent dot swatch and <code>22×24 DIP</code> <code>×</code> delete) and a bookmark button that saves the board as a preset. Many presets wrap onto a second row.</li>
+            <li><strong>1-Click Preset Pill Strip:</strong> Sits in the drawer header of <code>⊞ All Docked</code>, beside the <code>PopDeck</code> icon and name, or on a second row when the pills do not all fit there (v2.4), with comfortable <code>28 DIP</code> (<code>12 pt</code>) Fluent pills, in one row with the layout menu, <code>+</code> and <code>✕</code>, for built-in starter presets—<strong><code>All</code></strong> (all installed modules), <strong><code>Meeting</code></strong> (<code>AudioRoute</code> + <code>CamTune</code>, 2-Col), and <strong><code>Focus</code></strong> (<code>CalQuick</code> + <code>TimePulse</code>, 2-Col)—followed by any user-created presets (with optional 8-color Fluent dot swatch and <code>22×24 DIP</code> <code>×</code> delete) and a bookmark button that saves the board as a preset. Many presets wrap onto a second row.</li>
             <li><strong>Zero-Shift Save Preset Floating Popover (bookmark button) (<code>BrushScrimBg</code>):</strong> Saves the current board arrangement under a custom name (e.g., <em>"Morning"</em>, <em>"Call"</em>, <em>"Deep Work"</em>, <em>"Desk Wide"</em>) capturing: <strong>Preset Name</strong>, <strong>Color Dot Swatch</strong>, <strong>Layout Mode</strong>, <strong>Drawer Width</strong>, <strong>Included Modules</strong> (checkboxes so a preset can show any subset of installed modules), <strong>Card Order</strong>, <strong>Per-Card Column Spans (<code>1</code>/<code>2</code>)</strong>, and <strong>Compact / Full Mode per Card (<code>FullModuleIds</code>)</strong>.</li>
             <li><strong>Instant Recall, In-Place Update &amp; 4.5 s Undo Delete:</strong> Clicking any preset restores its exact layout mode, drawer width, module subset, order, spans, and Compact/Full card modes in one frame. Custom presets can be updated in place (<em>Save Changes</em>) or deleted via <code>×</code> with the suite-standard <strong>4.5 s floating Undo toast</strong>.</li>
           </ul>
@@ -441,7 +450,7 @@
       <h2>4. Locked-Height Settings Subview &amp; Floating Overlays</h2>
       <p>
         Clicking the rail's Gear icon opens Settings inside the Unified Drawer at a steady height (<code>DeltaH = 0 px</code>).
-        All secondary pickers—<strong>Module Catalog / Updates</strong>, <strong>Scene Editor</strong>, and
+        All secondary pickers—<strong>Module Catalog / Updates</strong>, <strong>Preset Editor</strong>, and
         <strong>Rail Context Actions</strong>—open as <strong>floating overlay popovers with a
         <code>BrushScrimBg</code> click-away scrim</strong> inside the Unified Drawer's root overlay <code>Grid</code>
         (<code>DeltaY = 0 px</code>, dismiss via scrim click, <code>✕</code>, or <code>Esc</code>):
@@ -476,16 +485,16 @@
 
     <!-- SECTION 5 -->
     <section id="sec-5">
-      <h2>5. Icons, System Tray, Global Hotkeys &amp; SignPath Distribution</h2>
+      <h2>5. Icons, System Tray, Global Hotkeys &amp; Releases</h2>
 
       <h3 id="sec-5-1">§5.1 Fluent Layered Glass Icon &amp; Single Unified Tray Icon</h3>
       <ul>
         <li><strong>Option I (Variant D3 — Ruby Magenta Pop-Out Deck, <code>assets/popdeck.ico</code>):</strong> Multi-resolution Windows 11 PNG-in-ICO (<code>16, 20, 24, 32, 48, 64, 128, 256 px</code>) featuring a vivid Ruby-Magenta pop-out tile (<code>#f472b6 → #db2777 → #9d174d</code> with crisp white <code>↗</code> arrow) lifting off a frosted rose-petal glass modular dock frame (<code>#fdf2f8 → #fbcfe8</code>)—giving PopDeck instant visual separation from AudioRoute (Sky Blue), CamTune (Emerald Teal), CalQuick (Violet Indigo), and TimePulse (Warm Orange-Amber). Generated assets ready in <code>assets\</code>: <code>popdeck.svg</code>, <code>popdeck-update.svg</code>, <code>popdeck.png</code> (256 px), <code>popdeck.ico</code>, and <code>popdeck-update.ico</code>.</li>
-        <li><strong>Cached Dual-State Tray Icon:</strong> Pre-loads <code>popdeck.ico</code> + <code>popdeck-update.ico</code> (top-right amber badge when an alert or signed module update is active) — replacing 3 separate tray icons with <strong>1 clean PopDeck tray icon</strong> while running docked!</li>
-        <li><strong>Tray Context Menu:</strong> Left-click toggles Show/Hide PopDeck. Right-click offers: <em>Show / Hide PopDeck</em> (bold), <em>Open All Docked</em>, <em>AudioRoute / CamTune / CalQuick / TimePulse</em> (focuses docked or popped-out), <em>Dock All Popped-Out Windows</em>, <em>Check for Module Updates</em>, <em>Always on Top</em>, <em>Start with Windows</em>, <em>Reset Layout &amp; Position</em>, and <em>Exit</em>.</li>
+        <li><strong>Cached Dual-State Tray Icon:</strong> Pre-loads <code>popdeck.ico</code> + <code>popdeck-update.ico</code> (top-right amber badge when an alert or module update is active) — replacing 3 separate tray icons with <strong>1 clean PopDeck tray icon</strong> while running docked!</li>
+        <li><strong>Tray Context Menu:</strong> Left-click toggles Show/Hide PopDeck. Right-click offers: <em>Show / Hide PopDeck</em> (bold), <em>Open All Docked</em>, <em>AudioRoute / CamTune / CalQuick / TimePulse</em> (focuses docked or popped-out), <em>Dock All Popped-Out Windows</em>, <em>Check for Module Updates…</em>, <em>Always on Top</em>, <em>Start with Windows</em>, <em>Reset Layout &amp; Position</em>, and <em>Exit PopDeck</em>.</li>
       </ul>
 
-      <h3 id="sec-5-2">§5.2 Smart Hotkey Routing &amp; SignPath Foundation Compliance</h3>
+      <h3 id="sec-5-2">§5.2 Smart Hotkey Routing &amp; Release Verification</h3>
       <ul>
         <li><strong>Unified Hotkey Routing (Zero Conflicts):</strong>
           <ul>
@@ -493,7 +502,7 @@
             <li><code>Ctrl+Alt+M</code> (AudioRoute), <code>Ctrl+Alt+N</code> (CamTune), <code>Ctrl+Alt+K</code> (CalQuick), <code>Ctrl+Alt+T</code> (TimePulse) — when a module is loaded inside PopDeck, its hotkey smartly opens/toggles that module inside the Unified Drawer (or focuses/hides its popped-out window if popped out!). When run standalone without PopDeck, each standalone `.exe` registers its own hotkey identically.</li>
           </ul>
         </li>
-        <li><strong>SignPath Foundation Compliance:</strong> Repository includes OSI <code>LICENSE</code>, <code>CODE_SIGNING_POLICY.md</code> (explicit SignPath attribution, solo Author/Reviewer/Approver role declaration, zero-telemetry Privacy Policy, clean removal steps), and tag-triggered GitHub Actions CI (<code>v*.*.*</code>) signing both <code>PopDeck.exe</code> and standalone/module release assets with trusted Authenticode certificates.</li>
+        <li><strong>Release Verification:</strong> Release files are currently <strong>not code-signed</strong>, so Windows may show <em>"Unknown publisher"</em> on first launch. Tag-triggered GitHub Actions (<code>v*.*.*</code>) build every release and publish <code>SHA256SUMS.txt</code> and GitHub Artifact Attestations, which prove that a file was built from the public source. <code>CODE_SIGNING_POLICY.md</code> describes how to check a download, the maintainer roles and the privacy policy.</li>
       </ul>
     </section>
 
@@ -503,7 +512,7 @@
       <p>
         PopDeck shares 100% of its typography (<code>Segoe UI Variable Text</code>, tabular numerals), spacing rhythm,
         <code>CornerRadius = 14</code>, <code>32×32 DIP</code> header buttons, smooth 8-tooth Fluent gear, <code>20/5</code> drop shadows, global slim <code>8 px</code> themed scrollbars, and frozen Dark/Light brush tokens byte-for-byte
-        with <strong>AudioRoute v2.10.0</strong>, <strong>CamTune v2.6.0</strong>, <strong>CalQuick v1.12.0</strong>, and <strong>TimePulse v1.3.0</strong>:
+        with <strong>AudioRoute</strong>, <strong>CamTune</strong>, <strong>CalQuick</strong>, and <strong>TimePulse</strong> (checked with v2.11.0, v2.7.0, v1.16.1 and v1.4.0):
       </p>
       <table>
         <thead>
@@ -531,7 +540,7 @@
             <td><code>BrushControlBg</code> / <code>BrushControlBorder</code></td>
             <td><span class="swatch" style="background:#20242E"></span><code>#FF20242E</code> / <code>#FF2C3242</code></td>
             <td><span class="swatch" style="background:#FFFFFF"></span><code>#FFFFFFFF</code> / <code>#FFD0D7E4</code></td>
-            <td>Rail icon chips, Scene pills, Settings controls</td>
+            <td>Rail icon chips, preset pills, Settings controls</td>
           </tr>
           <tr>
             <td><code>BrushTextPrimary</code> / <code>BrushTextSecondary</code></td>
@@ -641,19 +650,21 @@
 <pre>public interface IPopWidgetModule : IDisposable
 {
     int ContractApiVersion { get; }         // 1 (additive-only; checked before load!)
-    string Id { get; }                      // "audioroute" | "camtune" | "calquick"
+    string Id { get; }                      // "audioroute" | "camtune" | "calquick" | "timepulse"
     string DisplayName { get; }             // "AudioRoute"
-    string Version { get; }                 // "2.6.0"
+    string Version { get; }                 // "2.11.0"
     string DefaultHotkey { get; }           // "Ctrl+Alt+M"
     string AccentColorHex { get; }          // "#60CDFF"
+    bool SupportsSideDrawer { get; }        // true for CamTune (Live Video) and CalQuick (Agenda)
     ImageSource? GetIcon();                 // Embedded Option I 256px PNG
 
     void Initialize(IPopHostContext host); // Shared theme, toast, active portable DataDir
     FrameworkElement CreateMainView();      // Main body (re-parentable Docked &lt;-&gt; Pop-out!)
-    FrameworkElement? CreateSideDrawer();   // Optional sidecar (CamTune Preview / CalQuick Agenda)
+    FrameworkElement? CreateSideDrawer();   // Optional panel (CamTune Live Video / CalQuick Agenda)
     FrameworkElement? CreateSettingsView(); // Optional module-specific Settings section
     void ApplyTheme(bool isLight);          // Instant live Dark/Light sync
     void SetCompactMode(bool isCompact) {}  // Optional: Compact vs. Full density inside All Docked
+    void OnHeaderPillClicked() {}           // Optional: the status pill in PopDeck's header was clicked
 
     event Action&lt;WidgetBadgeState&gt;? BadgeChanged; // Live dot + header pill (Mic Muted / LIVE / 8m)
 }</pre>
@@ -664,18 +675,18 @@
         <li><strong>Crash Isolation Guard:</strong> PopDeck wraps every module's lifecycle and UI callbacks in fault boundaries so a bug in one widget module displays an inline recovery card (<em>"AudioRoute paused · Reload Module"</em>) without crashing the Edge Rail or sibling modules.</li>
       </ul>
 
-      <h3>§7.3 Zero-Maintenance Module Discovery (<code>catalog.json</code> → <code>releases/latest</code> + Local <code>.PopDeck.dll</code>)</h3>
+      <h3>§7.3 Zero-Maintenance Module Discovery (<code>popdeck-catalog.json</code> → <code>releases/latest</code> + Local <code>.PopDeck.dll</code>)</h3>
       <p>
-        <strong>Normal app updates require zero edits to PopDeck or <code>catalog.json</code>, and brand-new apps never
+        <strong>Normal app updates require zero edits to PopDeck or <code>popdeck-catalog.json</code>, and brand-new apps never
         require rebuilding <code>PopDeck.exe</code>.</strong> Each app's own CI release builds and signs both its
         standalone <code>.exe</code> and its <code>.PopDeck.dll</code> (plus <code>SHA256SUMS.txt</code>) in one tag run.
         Clicking the rail's <code>+</code> button opens the floating Module Catalog popover backed by:
       </p>
       <ol>
-        <li><strong>Remote <code>catalog.json</code> Repo Index (1-Click Signed Install/Update):</strong> On explicit user click (never at silent startup), PopDeck fetches a tiny repo index hosted in the PopDeck GitHub repo (e.g., <code>https://raw.githubusercontent.com/arpkan/pop-deck/main/catalog.json</code>). Each entry points only to the app's GitHub <code>repo</code>—PopDeck queries each repo's <code>/releases/latest</code> API and signed <code>SHA256SUMS.txt</code> automatically! You only add a 5-line entry to <code>catalog.json</code> once when you create a brand-new app; everyday app updates appear automatically with zero manual edits. Clicking <strong>Install/Update</strong> downloads the signed <code>*.Module-{arch}.dll</code>, verifies SHA-256 + Win32 <code>WinVerifyTrust</code>, saves it into <code>modules\</code>, and mounts it live.</li>
+        <li><strong>Remote <code>popdeck-catalog.json</code> Repo Index (1-Click Install/Update):</strong> On explicit user click (never at silent startup), PopDeck fetches a tiny repo index hosted in the PopDeck GitHub repo (e.g., <code>https://raw.githubusercontent.com/arpkan/pop-deck/main/popdeck-catalog.json</code>). Each entry points only to the app's GitHub <code>repo</code>—PopDeck queries each repo's <code>/releases/latest</code> API and <code>SHA256SUMS.txt</code> automatically! You only add one entry to <code>popdeck-catalog.json</code> once when you create a brand-new app; everyday app updates appear automatically with zero manual edits. Clicking <strong>Install/Update</strong> downloads <code>*.PopDeck-win-{arch}.dll</code>, checks its SHA-256 against <code>SHA256SUMS.txt</code> and its signature state with Win32 <code>WinVerifyTrust</code>, saves it into <code>modules\</code>, and mounts it live.</li>
         <li><strong><code>+ Import local .PopDeck.dll…</code> (Optional Offline / Dev Builds):</strong> At the bottom of the Catalog popover, users or developers can pick a local <code>*.PopDeck.dll</code> file (only <code>.PopDeck.dll</code>—never <code>.exe</code>) to copy/load into <code>modules\</code> for full Unified Drawer docking + <code>↗ Pop-out</code>. PopDeck also auto-discovers any <code>modules\*.PopDeck.dll</code> dropped in manually on startup.</li>
       </ol>
-<pre>// Remote catalog.json (edit ONLY once when launching a brand-new app — never on normal updates!)
+<pre>// Remote popdeck-catalog.json (edit ONLY once when launching a brand-new app — never on normal updates!)
 {
   "schemaVersion": 1,
   "modules": [
@@ -684,47 +695,67 @@
       "displayName": "AudioRoute",
       "description": "Audio routing &amp; per-app volume",
       "repo": "arpkan/audio-route",
-      "assetPattern": "AudioRoute.PopDeck-win-{arch}.dll",
+      "assetPattern": "AudioRoute.PopDeck.dll",
+      "archAssetPattern": "AudioRoute.PopDeck-win-{arch}.dll",
       "checksumAsset": "SHA256SUMS.txt",
       "defaultHotkey": "Ctrl+Alt+M",
-      "accentHex": "#60CDFF"
+      "accentHex": "#60CDFF",
+      "standaloneMutex": "Local\\AudioRoute_Net8_SingleInstance_Mutex",
+      "standaloneExitEvent": "Local\\AudioRoute_Net8_Exit_Event",
+      "standaloneRunName": "AudioRoute",
+      "settingsFileName": "audioroute-settings.json"
     },
     {
       "id": "camtune",
       "displayName": "CamTune",
       "description": "Webcam lighting &amp; live preview",
       "repo": "arpkan/cam-tune",
-      "assetPattern": "CamTune.PopDeck-win-{arch}.dll",
+      "assetPattern": "CamTune.PopDeck.dll",
+      "archAssetPattern": "CamTune.PopDeck-win-{arch}.dll",
       "checksumAsset": "SHA256SUMS.txt",
       "defaultHotkey": "Ctrl+Alt+N",
-      "accentHex": "#6EE7B7"
+      "accentHex": "#6EE7B7",
+      "standaloneMutex": "Local\\CamTune_Net8_SingleInstance_Mutex",
+      "standaloneExitEvent": "Local\\CamTune_Net8_Exit_Event",
+      "standaloneRunName": "CamTune",
+      "settingsFileName": "camtune-settings.json"
     },
     {
       "id": "calquick",
       "displayName": "CalQuick",
       "description": "Month glance, quick-add &amp; holidays",
       "repo": "arpkan/cal-quick",
-      "assetPattern": "CalQuick.PopDeck-win-{arch}.dll",
+      "assetPattern": "CalQuick.PopDeck.dll",
+      "archAssetPattern": "CalQuick.PopDeck-win-{arch}.dll",
       "checksumAsset": "SHA256SUMS.txt",
       "defaultHotkey": "Ctrl+Alt+K",
-      "accentHex": "#A78BFA"
+      "accentHex": "#A78BFA",
+      "standaloneMutex": "Local\\CalQuick_Net8_SingleInstance_Mutex",
+      "standaloneExitEvent": "Local\\CalQuick_Net8_Exit_Event",
+      "standaloneRunName": "CalQuick",
+      "settingsFileName": "calquick-settings.json"
     },
     {
       "id": "timepulse",
       "displayName": "TimePulse",
       "description": "3 world clocks with weather &amp; visual timer",
       "repo": "arpkan/time-pulse",
-      "assetPattern": "TimePulse.PopDeck-win-{arch}.dll",
+      "assetPattern": "TimePulse.PopDeck.dll",
+      "archAssetPattern": "TimePulse.PopDeck-win-{arch}.dll",
       "checksumAsset": "SHA256SUMS.txt",
       "defaultHotkey": "Ctrl+Alt+T",
-      "accentHex": "#FB923C"
+      "accentHex": "#FB923C",
+      "standaloneMutex": "Local\\TimePulse_Net8_SingleInstance_Mutex",
+      "standaloneExitEvent": "Local\\TimePulse_Net8_Exit_Event",
+      "standaloneRunName": "TimePulse",
+      "settingsFileName": "timepulse-settings.json"
     }
   ]
 }</pre>
 
       <h3>§7.4 Pre-Existing Standalone Apps: Portable <code>DataDir</code> Linking &amp; Non-Destructive Handover</h3>
       <p>
-        Users who already run standalone <code>AudioRoute.exe</code>, <code>CamTune.exe</code>, or <code>CalQuick.exe</code>
+        Users who already run standalone <code>AudioRoute.exe</code>, <code>CamTune.exe</code>, <code>CalQuick.exe</code>, or <code>TimePulse.exe</code>
         in their own portable folders transition into PopDeck with <strong>zero moved <code>.exe</code> files, zero duplicated
         settings files, and zero hotkey conflicts</strong>:
       </p>
@@ -734,6 +765,17 @@
         <li><strong>Running Standalone Detection &amp; Safe Handover:</strong> Before loading a module whose standalone single-instance mutex is already active (e.g., <code>CalQuick.exe</code> is open), PopDeck displays a non-destructive inline prompt inside the Unified Drawer:
           <em>"CalQuick is already running standalone — <strong>[Move into PopDeck]</strong> · <strong>[Keep Standalone]</strong>"</em>.
           Choosing <strong>Move into PopDeck</strong>: (1) records the standalone app's folder as <code>DataDir</code>, (2) signals its graceful exit event (<code>Local\&lt;App&gt;_Net8_Exit_Event</code>), (3) disables the old standalone Windows <code>Run</code> auto-start entry so only PopDeck auto-starts, and (4) mounts the module cleanly without any hotkey collision.</li>
+      </ul>
+
+      <h3>§7.4a Upgrade From SnapDeck (<code>src/SnapDeckUpgrade.cs</code>)</h3>
+      <p>PopDeck was called SnapDeck until v1.2. When both sit in the same folder:</p>
+      <ul>
+        <li><strong>Close First:</strong> If SnapDeck is running, PopDeck asks to close it, because both use the same shortcuts and widgets. Choosing <em>Cancel</em> does not start PopDeck. SnapDeck saves its settings before it closes.</li>
+        <li><strong>Settings:</strong> If there is no <code>popdeck-settings.json</code> yet, <code>snapdeck-settings.json</code> is copied to it. The old file stays as a backup. An unchanged old catalog address becomes the new one; an address the user typed is kept.</li>
+        <li><strong>Start with Windows:</strong> Only an entry that starts the SnapDeck in this folder is replaced.</li>
+        <li><strong>Old Widgets:</strong> <code>*.Module.dll</code> files keep their place on the rail and show <code>Update</code>, but are never loaded.</li>
+        <li><strong>One-Time Message:</strong> <code>ShowRenameNotice</code> shows the "now called PopDeck" message until it is closed.</li>
+        <li><strong>Old Catalog:</strong> <code>catalog.json</code> stays in the repository only for SnapDeck copies; PopDeck reads <code>popdeck-catalog.json</code>.</li>
       </ul>
 
       <h3>§7.5 Source Module Map</h3>
@@ -749,20 +791,22 @@
           <tr><td><code>src/App.cs</code></td><td>STA entry point, single-instance mutex &amp; wakeup event watcher, explicit-shutdown WPF lifecycle, <code>--selftest</code> runner.</td></tr>
           <tr><td><code>src/Models.cs</code></td><td>DTOs: <code>DeckSettings</code>, <code>ModuleEntry</code> (including portable <code>DataDir</code>), <code>DashboardPreset</code> (layout mode, drawer width, module subset/order, card spans, Compact/Full <code>FullModuleIds</code>), <code>CatalogManifest</code>, <code>PopoutWindowState</code>, <code>WidgetBadgeState</code>.</td></tr>
           <tr><td><code>src/ModuleLoader.cs</code></td><td>Auto-discovers <code>modules\*.PopDeck.dll</code> via <code>AssemblyLoadContext</code>, checks <code>ContractApiVersion</code>, resolves portable <code>DataDir</code> pointers, and detects running standalone mutexes for safe handover.</td></tr>
-          <tr><td><code>src/EdgeDockController.cs</code></td><td>Multi-monitor <code>rcWork</code> pinning (Right/Left edge), anchored inward drawer shift math, and optional <code>6 px</code> Edge Auto-Hide Peek timer/handle.</td></tr>
+          <tr><td><code>src/CanvasLayout.cs</code></td><td>Pure geometry of the <code>⊞ All Docked</code> board: columns, stacking, swapping and drop positions, with no WPF state so <code>--selftest</code> covers it directly.</td></tr>
+          <tr><td><code>src/SnapDeckUpgrade.cs</code></td><td>Takes over the settings and startup entry of SnapDeck, the old name of PopDeck, and offers to close a running copy (§7.4a).</td></tr>
+          <tr><td><code>src/UiHelpers.cs</code></td><td>Shared vector icons, buttons, switches and scroll bars built in C#.</td></tr>
           <tr><td><code>src/PopoutHostWindow.cs</code></td><td>Borderless Fluent standalone host window for popped-out modules (<code>380 px</code>, free 2-axis resizing, independent Pin &amp; sidecar drawer, <code>↙ Dock</code> button).</td></tr>
-          <tr><td><code>src/ModuleUpdater.cs</code></td><td>User-initiated remote <code>catalog.json</code> fetch, automatic per-repo GitHub <code>releases/latest</code> + <code>SHA256SUMS.txt</code> + Win32 <code>WinVerifyTrust</code> verification, and <code>+ Import local .PopDeck.dll…</code> handler.</td></tr>
+          <tr><td><code>src/ModuleUpdater.cs</code></td><td>User-initiated remote <code>popdeck-catalog.json</code> fetch, automatic per-repo GitHub <code>releases/latest</code> + <code>SHA256SUMS.txt</code> + Win32 <code>WinVerifyTrust</code> verification, and <code>+ Import local .PopDeck.dll…</code> handler.</td></tr>
           <tr><td><code>src/SettingsManager.cs</code></td><td>Portable <code>popdeck-settings.json</code> next to <code>PopDeck.exe</code> + Windows <code>Run</code> registry toggle.</td></tr>
           <tr><td><code>src/ThemePalette.cs</code></td><td>Unified Dark/Light frozen brush palettes + <code>BrushScrimBg</code> + <code>BrushFocusRing</code> + <code>BrushSwitchTrackOff</code> + Windows 11 <code>AppsUseLightTheme</code> live sync.</td></tr>
           <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> for <code>Ctrl+Alt+D</code> + smart routing of loaded module hotkeys (<code>M</code>/<code>N</code>/<code>K</code>/<code>T</code>) with conflict detection.</td></tr>
           <tr><td><code>src/TrayIconManager.cs</code></td><td>Single unified cached dual-state <code>NotifyIcon</code> (<code>popdeck.ico</code> + <code>popdeck-update.ico</code>) and context menu.</td></tr>
-          <tr><td><code>src/MainWindow.cs</code></td><td><code>48 px</code> Edge Icon Rail, anchored <code>380 px</code> Unified Dashboard Drawer, <code>⊞ All Docked</code> Bento/Stack host, floating Settings &amp; Catalog overlays, and floating toast.</td></tr>
+          <tr><td><code>src/MainWindow.cs</code></td><td><code>48 px</code> Edge Icon Rail, anchored <code>380 px</code> Unified Dashboard Drawer, <code>⊞ All Docked</code> board host, multi-monitor <code>rcWork</code> pinning (Right/Left edge) and inward drawer math, optional <code>6 px</code> Edge Auto-Hide Peek handle, floating Settings &amp; Catalog overlays, and floating toast.</td></tr>
         </tbody>
       </table>
 
       <h3>§7.6 Settings JSON Schema (<code>popdeck-settings.json</code>)</h3>
 <pre>{
-  "CatalogUrl": "https://raw.githubusercontent.com/arpkan/pop-deck/main/catalog.json",
+  "CatalogUrl": "https://raw.githubusercontent.com/arpkan/pop-deck/main/popdeck-catalog.json",
   "RailAnchorLeftPx": 2504,
   "RailAnchorTopPx": 220,
   "HasPixelPosition": true,
@@ -777,6 +821,7 @@
   "StartMinimized": false,
   "LastWindowVisible": true,
   "RequireSignedModules": false,
+  "ShowRenameNotice": false,
   "HotkeysEnabled": true,
   "ThemePreference": "Auto",
   "MonitorScalePercent": {
@@ -794,7 +839,8 @@
       "DrawerHeightDip": null,
       "ModuleIds": ["audioroute", "camtune", "calquick", "timepulse"],
       "CardSpans": { "audioroute": 1, "camtune": 1, "calquick": 1, "timepulse": 1 },
-      "FullModuleIds": []
+      "FullModuleIds": [],
+      "OpenPanelIds": ["camtune", "calquick"]   // Live Video and Agenda cards are open
     },
     {
       "Id": "meeting",
@@ -806,7 +852,8 @@
       "DrawerHeightDip": null,
       "ModuleIds": ["audioroute", "camtune"],
       "CardSpans": {},
-      "FullModuleIds": ["audioroute", "camtune"]
+      "FullModuleIds": ["audioroute", "camtune"],
+      "OpenPanelIds": []
     },
     {
       "Id": "focus",
@@ -818,7 +865,8 @@
       "DrawerHeightDip": null,
       "ModuleIds": ["calquick", "timepulse"],
       "CardSpans": {},
-      "FullModuleIds": ["calquick", "timepulse"]
+      "FullModuleIds": ["calquick", "timepulse"],
+      "OpenPanelIds": []
     },
     {
       "Id": "morning-desk",
@@ -837,7 +885,8 @@
       },
       "CanvasColumns": 2,
       "SavedColumnLayouts": {},
-      "FullModuleIds": ["timepulse"]
+      "FullModuleIds": ["timepulse"],
+      "OpenPanelIds": []
     }
   ],
   "Modules": [
@@ -909,11 +958,14 @@
         <li><span class="qa-id">QA-03</span><strong>Seamless <code>↗ Pop-out</code> &amp; <code>↙ Dock Back</code> Lifecycle:</strong> Popping out AudioRoute, CamTune, or CalQuick creates an independent floating window (freely draggable, resizable, pinnable, with its own sidecar drawer) without interrupting live audio/camera/calendar state; rail icon shows <code>↗</code> badge; clicking <code>↙ Dock</code> re-attaches seamlessly back inside PopDeck and persists state across restarts.</li>
         <li><span class="qa-id">QA-04</span><strong>Flexible <code>⊞ All Docked</code> Grid, Free 2D Drag &amp; User-Saved Dashboard Presets:</strong> Switching between <code>Auto</code> / <code>1-Col</code> / <code>2-Col Bento</code> / <code>3-Col Board</code> reflows docked modules and widens/narrows the drawer inward cleanly (<code>DeltaX_rail = 0 px</code>, clamped inside <code>rcWork</code>) with <code>VerticalAlignment = Top</code>; grabbing any card header drags it to any column and row; other cards make room and close gaps with no overlap and an <code>8 px</code> gap, with a landing outline and no board background; card moves and <code>Tidy</code> can be undone (<code>1-Col</code> uses live swap-as-you-drag; zero <code>↑</code>/<code>↓</code> arrow buttons cluttering headers, <code>Alt+Arrow</code> keyboard accessible); cards support <code>↔</code> 2-column span toggles and <strong>Compact / Full</strong> mode toggles (<code>⤢</code>/<code>⤡</code>); popped-out modules show compact <code>Focus / ↙ Dock</code> chips; the bookmark button persists custom board arrangements (subset, order, layout mode, drawer width, spans, <code>FullModuleIds</code>) to <code>popdeck-settings.json</code> and custom deletes support 4.5 s Undo.</li>
         <li><span class="qa-id">QA-05</span><strong>Edge Pinning, Multi-Monitor Clamping &amp; Optional Auto-Hide Peek:</strong> Dragging the rail snaps cleanly to Right/Left edges of any monitor inside <code>rcWork</code>; optional Edge Auto-Hide Peek tucks to a <code>6 px</code> glowing handle on focus loss and expands on hover or <code>Ctrl+Alt+D</code>.</li>
-        <li><span class="qa-id">QA-06</span><strong>Floating Overlays &amp; Locked-Height Settings:</strong> Settings, Module Catalog/Updates, and Scene Editor open without moving the layout (<code>DeltaH = 0 px</code>, <code>DeltaY = 0 px</code>) using <code>BrushScrimBg</code> click-away scrims and <code>Esc</code> dismissal.</li>
-        <li><span class="qa-id">QA-07</span><strong>Suite Theme &amp; Visual Parity:</strong> Matches AudioRoute v2.10.0, CamTune v2.6.0, CalQuick v1.12.0, and TimePulse v1.3.0 pixel-for-pixel (<code>CornerRadius = 14</code>, <code>32×32 DIP</code> buttons, smooth 8-tooth Fluent gear, <code>3×18</code> active rail edge bar, global slim themed scrollbars, live <code>Windows Dark/Light</code> Appearance tag, dedicated <code>UI SIZE (THIS MONITOR)</code> &amp; <code>APPEARANCE</code> cards, <code>20/5</code> shadows); switching Dark/Light/Auto re-themes the rail, Unified Drawer, and every popped-out window live.</li>
+        <li><span class="qa-id">QA-06</span><strong>Floating Overlays &amp; Locked-Height Settings:</strong> Settings, Module Catalog/Updates, and the Preset Editor open without moving the layout (<code>DeltaH = 0 px</code>, <code>DeltaY = 0 px</code>) using <code>BrushScrimBg</code> click-away scrims and <code>Esc</code> dismissal.</li>
+        <li><span class="qa-id">QA-07</span><strong>Suite Theme &amp; Visual Parity:</strong> Matches AudioRoute v2.11.0, CamTune v2.7.0, CalQuick v1.16.1, and TimePulse v1.4.0 pixel-for-pixel (<code>CornerRadius = 14</code>, <code>32×32 DIP</code> buttons, smooth 8-tooth Fluent gear, <code>3×18</code> active rail edge bar, global slim themed scrollbars, live <code>Windows Dark/Light</code> Appearance tag, dedicated <code>UI SIZE (THIS MONITOR)</code> &amp; <code>APPEARANCE</code> cards, <code>20/5</code> shadows); switching Dark/Light/Auto re-themes the rail, Unified Drawer, and every popped-out window live.</li>
         <li><span class="qa-id">QA-08</span><strong>Smart Global Hotkeys &amp; 100% Pure Portable Single-Source Configs:</strong> <code>Ctrl+Alt+D</code> toggles PopDeck; <code>Ctrl+Alt+M/N/K/T</code> route directly to the docked drawer or popped-out window (surfacing registration conflicts via toast &amp; Settings note); fresh configs write purely portably to <code>&lt;app&gt;-settings.json</code> beside <code>PopDeck.exe</code> (zero <code>%APPDATA%</code> fallback or legacy migration), while pre-existing standalone apps link via <code>DataDir</code> without copying or moving the <code>.exe</code>. Embedded module Settings hide standalone host-owned controls.</li>
-        <li><span class="qa-id">QA-09</span><strong>Strictly Native <code>.PopDeck.dll</code> Catalog, Auto-Updates &amp; Safe Handover:</strong> Remote <code>catalog.json</code> indexes repos once and resolves new app releases automatically via GitHub <code>releases/latest</code> + <code>SHA256SUMS.txt</code> (zero edits to PopDeck or <code>catalog.json</code> on normal updates); <code>ContractApiVersion</code> is verified before load; <code>+ Import local .PopDeck.dll…</code> accepts only native <code>*.PopDeck.dll</code> plugins (no external <code>.exe</code> fallback); launching a module whose standalone <code>.exe</code> is already running triggers the non-destructive <em>Move into PopDeck / Keep Standalone</em> handover prompt cleanly.</li>
-        <li><span class="qa-id">QA-10</span><strong>Signed Module Updates &amp; SignPath Compliance:</strong> Zero unsolicited startup network calls; user-triggered Install/Update verifies SHA-256 + Authenticode (<code>WinVerifyTrust</code>); <code>CODE_SIGNING_POLICY.md</code>, OSI <code>LICENSE</code>, and CI workflow satisfy SignPath Foundation requirements.</li>
+        <li><span class="qa-id">QA-09</span><strong>Strictly Native <code>.PopDeck.dll</code> Catalog, Auto-Updates &amp; Safe Handover:</strong> Remote <code>popdeck-catalog.json</code> indexes repos once and resolves new app releases automatically via GitHub <code>releases/latest</code> + <code>SHA256SUMS.txt</code> (zero edits to PopDeck or <code>popdeck-catalog.json</code> on normal updates); <code>ContractApiVersion</code> is verified before load; <code>+ Import local .PopDeck.dll…</code> accepts only native <code>*.PopDeck.dll</code> plugins (no external <code>.exe</code> fallback); launching a module whose standalone <code>.exe</code> is already running triggers the non-destructive <em>Move into PopDeck / Keep Standalone</em> handover prompt cleanly.</li>
+        <li><span class="qa-id">QA-10</span><strong>Verified Module Updates:</strong> Zero unsolicited startup network calls; user-triggered Install/Update checks the SHA-256 against the release's <code>SHA256SUMS.txt</code> and reads the Authenticode state (<code>WinVerifyTrust</code>). Unsigned modules load unless <code>RequireSignedModules</code> is on. Each release has <code>SHA256SUMS.txt</code> and artifact attestations, as <code>CODE_SIGNING_POLICY.md</code> says.</li>
+        <li><span class="qa-id">QA-11</span><strong>Live Video &amp; Agenda Cards:</strong> In <code>⊞ All Docked</code>, the panel button in CamTune or CalQuick adds a card to the board and the drawer keeps its width; both cards can be open together, be dragged like app cards, and come back after a restart. Resizing one card with <code>↔</code> or Compact / Full rebuilds only that card, so live video keeps running and the scroll position stays.</li>
+        <li><span class="qa-id">QA-12</span><strong>One-Row Header:</strong> The header always shows the <code>PopDeck</code> icon and name. Presets sit beside the name, or on a second row when the drawer is too narrow; no button is cut off at any width.</li>
+        <li><span class="qa-id">QA-13</span><strong>Upgrade From SnapDeck:</strong> With only <code>snapdeck-settings.json</code> beside <code>PopDeck.exe</code>, the first start keeps presets, sizes and order, leaves the old file in place, and moves the Start with Windows entry of that folder only (§7.4a).</li>
       </ul>
     </section>
 
@@ -929,6 +981,20 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.4</code></td>
+            <td>2026-12-31</td>
+            <td>
+              App <code>v2.1.0</code>.
+              (1) <strong>Live video and Agenda are cards on the board</strong> (§3.2) instead of a side panel, so both can be open and the deck keeps its width;
+              (2) in an app's own view, an open side panel can no longer push the rail off the screen (§3.1);
+              (3) <code>↔</code> and Compact / Full rebuild only their own card, so the board keeps its scroll position and live video keeps running;
+              (4) dragging in <code>1-Col</code> swaps two cards once instead of back and forth when their heights differ;
+              (5) <strong>One-row header</strong>: the presets moved up between the <code>PopDeck</code> name and the layout menu, <code>+</code> and <code>✕</code>. Cards start <code>46 px</code> from the top instead of <code>92 px</code>, or <code>78 px</code> when the presets need a second row; icon and name have the same sizes as in the other apps; an app's own view and Settings gain <code>8 px</code>;
+              (6) Self-tests: <code>164/164</code> PASS with all four modules;
+              (7) corrected this document: releases are not code-signed (§5.2, QA-10), the catalog is <code>popdeck-catalog.json</code> (§7.3), and the plugin interface, source map and settings list match the code. Added the upgrade from SnapDeck (§7.4a) and QA-11 to QA-13.
+            </td>
+          </tr>
           <tr>
             <td><code>v2.3</code></td>
             <td>2026-12-31</td>

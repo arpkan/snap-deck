@@ -151,15 +151,15 @@ namespace PopDeck
                 Orientation = Orientation.Horizontal,
                 VerticalAlignment = VerticalAlignment.Center
             };
-            var iconVisual = UiHelpers.CreateModuleIconVisual(instance, 19);
+            var iconVisual = UiHelpers.CreateModuleIconVisual(instance, 20);
             if (iconVisual is FrameworkElement feIcon)
-                feIcon.Margin = new Thickness(0, 0, 8, 0);
+                feIcon.Margin = new Thickness(0, 0, 9, 0);
             titlePanel.Children.Add(iconVisual);
 
             var titleTb = new TextBlock
             {
                 Text = instance.DisplayName,
-                FontSize = 13.5,
+                FontSize = 13,
                 FontWeight = FontWeights.SemiBold,
                 VerticalAlignment = VerticalAlignment.Center
             };

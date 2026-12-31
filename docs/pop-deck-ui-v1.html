@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PopDeck — UI Design v1.11</title>
+  <title>PopDeck — UI Design v1.12</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -151,14 +151,14 @@
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">PopDeck — Interactive UI Design (v1.11)</h1>
-          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + Column Board + ↗ Pop-out · App v1.2.1</span>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">PopDeck — Interactive UI Design (v1.12)</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + Column Board + ↗ Pop-out · App v2.1.0</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
           Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one anchored Unified Dashboard Drawer</strong> — drag cards between columns on one <strong class="text-[var(--foreground)]">tidy board</strong> (other cards make room and close gaps, so nothing overlaps), save custom <strong class="text-[var(--foreground)]">Dashboard Presets</strong>, or click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> to float any widget!
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./pop-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.2 →</a>
+          <a href="./pop-deck-spec-v1.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.4 →</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
           <span class="text-xs text-[var(--muted-foreground)]">Try dragging any card header (other cards make room and close gaps), clicking <code>Tidy</code>, or saving a custom preset!</span>
         </div>
@@ -223,12 +223,12 @@
                 <div class="resize-handle resize-handle-s" onpointerdown="startResize(event, 's')" ondblclick="resetDrawerHeight()" title="Drag bottom edge to resize height · Double-click for Auto-fit"></div>
 
                 <!-- Unified Drawer Header -->
-                <div id="drawer-header" class="flex items-center justify-between gap-1.5 mb-2 pb-2 shrink-0" style="border-bottom:1px solid var(--w-section-border);"></div>
+                <div id="drawer-header" class="flex flex-wrap items-center justify-between gap-1.5 mb-2 pb-2 shrink-0" style="border-bottom:1px solid var(--w-section-border);"></div>
 
                 <!-- Unified Drawer Body (Single Module, All Docked, or Settings) -->
                 <div id="drawer-body" class="widget-scroll flex-1 min-h-0 overflow-y-auto space-y-2 pr-0.5" style="max-height:500px;"></div>
 
-                <!-- FLOATING OVERLAY POPOVER + CLICK-AWAY SCRIM (Catalog / Updates / Scene Editor) -->
+                <!-- FLOATING OVERLAY POPOVER + CLICK-AWAY SCRIM (Catalog / Updates / Preset Editor) -->
                 <div id="modal-overlay" class="hidden absolute inset-0 z-30 rounded-[14px] flex items-center justify-center p-3"
                   style="background:var(--w-scrim);" onclick="if(event.target===this) closeModal();"></div>
 
@@ -304,9 +304,13 @@
     <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Current: v1.11</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v1.12</span>
       </div>
       <div class="space-y-2 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.12 · 2026-12-31</span>
+          <span class="text-[var(--muted-foreground)]">Synced with Spec v2.4: CamTune's <strong class="text-[var(--foreground)]">live video</strong> and CalQuick's <strong class="text-[var(--foreground)]">agenda</strong> open as cards under their app. Try the camera button and click a day. The presets moved up into a <strong class="text-[var(--foreground)]">one-row header</strong>. App versions, the catalog name and the update wording match the current release.</span>
+        </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
           <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v1.11 · 2026-12-30</span>
           <span class="text-[var(--muted-foreground)]">Synced with Spec v2.2: <strong class="text-[var(--foreground)]">Settings</strong> follows the other apps (order, help lines, app icons, 10% size steps, Safety &amp; Storage card), and each deck keeps its own size.</span>
@@ -389,8 +393,8 @@
     },
     {
       id: 'all-docked', tag: 'Spec §3.2',
-      title: '⊞ All Docked View, Arrange & Scenes',
-      desc: 'View and control all docked widgets together inside one scrollable dashboard with Meeting / Focus / All scene filters and ↑/↓ card arrange buttons (plus 2-column Bento layout when expanded ≥ 640 px).',
+      title: '⊞ All Docked View, Arrange & Presets',
+      desc: 'View and control all docked widgets together inside one scrollable dashboard with Meeting / Focus / All presets and ↑/↓ card arrange buttons (plus 2-column Bento layout when expanded ≥ 640 px). CamTune live video and the CalQuick agenda open as cards under their app.',
       action: () => applyScenario('all')
     },
     {
@@ -408,7 +412,7 @@
     {
       id: 'modules', tag: 'Spec §4 · §7.2–7.4',
       title: 'Native .PopDeck.dll Catalog + Pure-Portable DataDir',
-      desc: 'Strictly native .PopDeck.dll plugins via catalog.json → GitHub releases/latest; pure-portable <app>-settings.json beside PopDeck.exe (zero %APPDATA% fallback) or linked directly to pre-existing standalone folders.',
+      desc: 'Strictly native .PopDeck.dll plugins via popdeck-catalog.json → GitHub releases/latest; pure-portable <app>-settings.json beside PopDeck.exe (zero %APPDATA% fallback) or linked directly to pre-existing standalone folders.',
       action: () => { applyScenario('settings'); openModal('catalog'); }
     }
   ];
@@ -426,6 +430,7 @@
       allLayoutMode: 'bento', // 'auto' | 'stack' | 'bento' | 'wide'
       cardSpans: { audioroute: 1, camtune: 1, calquick: 1, timepulse: 1 },
       columnLayouts: {},
+      openPanels: [], // apps whose side panel is open as a card
       canvasCols: null,
       canvasPositions: {
         audioroute: { x: 0,   y: 0 },
@@ -464,10 +469,10 @@
       tpRunning: true,
       tpPreset: '15m Sprint',
       modules: [
-        { id: 'audioroute', name: 'AudioRoute', hk: 'Ctrl+Alt+M', ver: 'v2.10.0', installed: true,  poppedOut: false, updateVer: null,   color: '#60cdff', badge: 'Playing',        icon: SVG.audio,     desc: 'Audio routing & per-app volume',             dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
-        { id: 'camtune',    name: 'CamTune',    hk: 'Ctrl+Alt+N', ver: 'v2.6.0',  installed: true,  poppedOut: false, updateVer: null,   color: '#6ee7b7', badge: 'LIVE',           icon: SVG.cam,       desc: 'Webcam lighting & live preview',             dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
-        { id: 'calquick',   name: 'CalQuick',   hk: 'Ctrl+Alt+K', ver: 'v1.12.0', installed: true,  poppedOut: false, updateVer: null,   color: '#a78bfa', badge: '8m · Design',    icon: SVG.cal,       desc: 'Month glance, quick-add & holidays',         dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
-        { id: 'timepulse',  name: 'TimePulse',  hk: 'Ctrl+Alt+T', ver: 'v1.3.0',  installed: true,  poppedOut: false, updateVer: null,   color: '#fb923c', badge: '10:48 · Sprint', icon: SVG.timepulse, desc: '3 world clocks with weather & visual timer', dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
+        { id: 'audioroute', name: 'AudioRoute', hk: 'Ctrl+Alt+M', ver: 'v2.11.0', installed: true,  poppedOut: false, updateVer: null,   color: '#60cdff', badge: 'Playing',        icon: SVG.audio,     desc: 'Audio routing & per-app volume',             dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
+        { id: 'camtune',    name: 'CamTune',    hk: 'Ctrl+Alt+N', ver: 'v2.7.0',  installed: true,  poppedOut: false, updateVer: null,   color: '#6ee7b7', badge: 'LIVE',           icon: SVG.cam,       desc: 'Webcam lighting & live preview',             dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
+        { id: 'calquick',   name: 'CalQuick',   hk: 'Ctrl+Alt+K', ver: 'v1.16.1', installed: true,  poppedOut: false, updateVer: null,   color: '#a78bfa', badge: '8m · Design',    icon: SVG.cal,       desc: 'Month glance, quick-add & holidays',         dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
+        { id: 'timepulse',  name: 'TimePulse',  hk: 'Ctrl+Alt+T', ver: 'v1.4.0',  installed: true,  poppedOut: false, updateVer: null,   color: '#fb923c', badge: '10:48 · Sprint', icon: SVG.timepulse, desc: '3 world clocks with weather & visual timer', dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
         { id: 'clipvault',  name: 'ClipVault',  hk: 'Ctrl+Alt+V', ver: 'v1.0.0',  installed: false, poppedOut: false, updateVer: null,   color: '#2dd4bf', badge: null,             icon: SVG.lumi,      desc: 'Portable clipboard history & snippets',      dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll', preExistingRunning: true, preExistingDir: 'C:\\Apps\\ClipVault' }
       ]
     };
@@ -558,6 +563,37 @@
     render();
   }
 
+  // Live video (CamTune) and agenda (CalQuick) are cards of their own on the board
+  function togglePanelCard(id, open = !state.openPanels.includes(id)) {
+    state.openPanels = state.openPanels.filter(x => x !== id);
+    if (open) state.openPanels.push(id);
+    render();
+  }
+  function panelOf(m) {
+    if (m.poppedOut || !state.openPanels.includes(m.id)) return [];
+    return [{ id: m.id + ':side', owner: m.id, name: m.id === 'camtune' ? 'Live video' : 'Agenda', color: m.color, icon: m.icon }];
+  }
+  function renderPanelCard(p, wide) {
+    const close = `<button onclick="togglePanelCard('${p.owner}',false)" title="Close" aria-label="Close ${p.name}" class="btn-semantic px-1.5 h-5 rounded text-[10px] cursor-pointer" style="background:${p.owner==='camtune'?'rgba(15,18,26,0.72)':'transparent'};color:${p.owner==='camtune'?'#eef1f7':'var(--w-muted)'};">✕</button>`;
+    const header = `
+      <div onpointerdown="startCanvasCardDrag(event,'${p.id}')" class="flex items-center justify-between gap-1 px-0.5 text-[11px] cursor-grab select-none" title="Drag to rearrange">
+        <span class="flex items-center gap-1 font-semibold" style="color:var(--w-text);"><span class="opacity-55">⋮⋮</span>${p.name}</span>
+        ${wide === null ? '' : `<button onclick="toggleCardSpan('${p.id}')" title="${wide?'Reset to 1-col':'Span 2 columns'}" class="btn-semantic px-1 h-5 rounded text-[10px] cursor-pointer" style="color:${wide?'var(--w-accent)':'var(--w-muted)'};border:1px solid ${wide?'var(--w-accent)':'transparent'};">↔</button>`}
+      </div>`;
+    if (p.owner === 'camtune') return header + `
+      <div class="relative rounded-[10px] overflow-hidden flex items-center justify-center" style="aspect-ratio:16/9;background:#0b0f16;color:#9aa4b5;">
+        <svg width="34%" viewBox="0 0 60 44" fill="currentColor" opacity="0.45" aria-hidden="true"><circle cx="30" cy="15" r="10"/><path d="M8 44c2-13 11-18 22-18s20 5 22 18z"/></svg>
+        <span class="absolute left-2 top-2 px-1.5 rounded text-[10px]" style="background:rgba(15,18,26,0.72);color:#eef1f7;">● NexiGo HelloCam</span>
+        <span class="absolute right-2 top-2">${close}</span>
+      </div>`;
+    const events = [['09:30', 'Team stand-up'], ['11:00', 'Design review'], ['14:30', 'Dentist']];
+    return header + `
+      <div class="rounded-[10px] p-2 text-[11px] space-y-1" style="border:1px solid var(--w-section-border);">
+        <div class="flex items-center justify-between"><span class="font-semibold">Dec ${state.calSelDay}</span>${close}</div>
+        ${events.map(([at, what]) => `<div class="flex gap-2 rounded-md px-2 py-1" style="background:var(--w-control);"><span class="tabnums" style="color:var(--w-muted);">${at}</span><span class="truncate">${what}</span></div>`).join('')}
+      </div>`;
+  }
+
   function tidyDemoCanvas() {
     state.canvasPositions = {};
     render();
@@ -568,12 +604,6 @@
     if (state.fullModeIds.includes(id)) state.fullModeIds = state.fullModeIds.filter(x => x !== id);
     else state.fullModeIds.push(id);
     render();
-  }
-
-  function setAllCardDensity(makeFull) {
-    state.fullModeIds = makeFull ? state.modules.filter(m => m.installed).map(m => m.id) : [];
-    render();
-    showToast(makeFull ? 'Expanded all cards to Full mode' : 'Switched all cards to Compact mode');
   }
 
   let canvasDrag = null;
@@ -669,7 +699,8 @@
     window.removeEventListener('pointermove', onCanvasCardMove);
     window.removeEventListener('pointerup', endCanvasCardDrag);
     if (!d.moved) return;
-    d.placed.forEach(b => { state.canvasPositions[b.id] = { x: b.x, y: b.y }; });
+    // A panel that was never moved keeps following its app
+    d.placed.forEach(b => { if (!b.id.endsWith(':side') || b.id === d.id || state.canvasPositions[b.id]) state.canvasPositions[b.id] = { x: b.x, y: b.y }; });
     render();
     showToast('Card moved');
   }
@@ -837,10 +868,10 @@
         return;
       }
       m.installed = true;
-      showToast(`Installed signed ${m.name}.PopDeck.dll (${m.ver})`);
+      showToast(`Installed ${m.name}.PopDeck.dll (${m.ver})`);
     } else if (m.updateVer) {
       m.ver = m.updateVer; m.updateVer = null; m.badge = 'Ready';
-      showToast(`Updated ${m.name} to signed ${m.ver}`);
+      showToast(`Updated ${m.name} to ${m.ver}`);
     }
     render();
   }
@@ -992,7 +1023,9 @@
         <div class="rounded-[10px] p-2.5 space-y-2" style="background:var(--w-section);border:1px solid var(--w-section-border);">
           <div class="flex items-center justify-between text-xs">
             <span class="font-semibold" style="color:var(--w-success);">NexiGo HelloCam</span>
-            <span class="text-[11px]" style="color:var(--w-muted);">Preset: ${state.camPreset}</span>
+            <span class="flex items-center gap-1.5 text-[11px]" style="color:var(--w-muted);">Preset: ${state.camPreset}
+              ${state.activeTab === 'all' ? `<button onclick="togglePanelCard('camtune')" title="${state.openPanels.includes('camtune')?'Close live video':'Show live video'}" aria-label="${state.openPanels.includes('camtune')?'Close live video':'Show live video'}" class="btn-semantic px-1.5 h-5 rounded cursor-pointer" style="background:${state.openPanels.includes('camtune')?'var(--w-accent-bg)':'var(--w-control)'};border:1px solid ${state.openPanels.includes('camtune')?'var(--w-accent)':'var(--w-control-border)'};">📷</button>` : ''}
+            </span>
           </div>
           <div class="grid grid-cols-4 gap-1">
             ${presets.map(p => {
@@ -1038,7 +1071,7 @@
               const col = idx % 7;
               const out = (compact ? d < 10 : ((idx === 0 && d === 30) || (idx >= days.length - 3 && d < 10)));
               const sel = !out && d === state.calSelDay;
-              return `<button onclick="state.calSelDay=${d};render();" class="py-1 rounded-md cursor-pointer ${sel?'font-semibold':''}"
+              return `<button onclick="state.calSelDay=${d};if(state.activeTab==='all')togglePanelCard('calquick',true);else render();" class="py-1 rounded-md cursor-pointer ${sel?'font-semibold':''}"
                 style="background:${sel?'var(--w-accent)':'transparent'};color:${sel?'var(--w-accent-fg)':(out?'var(--w-muted)':(col>=5?'var(--w-weekend)':'var(--w-text)'))};opacity:${out?0.45:1};">${d}</button>`;
             }).join('')}
           </div>
@@ -1197,16 +1230,6 @@
         : (state.drawerWidth >= 680 ? 3 : (state.drawerWidth >= 520 ? 2 : 1));
       const gridClass = effectiveCols === 1 ? 'grid grid-cols-1 gap-2' : (effectiveCols === 2 ? 'grid grid-cols-2 gap-2 items-start' : 'grid grid-cols-3 gap-2 items-start');
 
-      hdr.innerHTML = `
-        <div class="flex items-center gap-2 min-w-0">
-          ${SVG.popdeck}
-          <span class="text-[13px] font-semibold truncate">PopDeck · All Docked</span>
-        </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button onclick="openModal('catalog')" class="btn-semantic px-2 py-1 rounded-md text-[11px] font-medium cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-text);">+ Modules</button>
-          <button onclick="state.activeTab=null;render();" title="Collapse to 48 px Rail" class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center text-xs cursor-pointer" style="color:var(--w-muted);">✕</button>
-        </div>
-      `;
       const allowedSet = new Set(activePreset.id === 'all' ? state.modules.filter(m => m.installed).map(m => m.id) : activePreset.moduleIds);
       const installed = state.modules.filter(m => m.installed && allowedSet.has(m.id));
       const innerW = Math.max(320, state.drawerWidth - 28);
@@ -1242,10 +1265,13 @@
       const canvasHeight = effectiveCols > 1
         ? Math.max(340, ...installed.map(m => (state.canvasPositions[m.id]?.y || 0) + (state.fullModeIds.includes(m.id) ? 248 : 152)))
         : 0;
-      body.innerHTML = `
-        <!-- Preset Strip + Flexible Layout Switcher -->
-        <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1" style="border-bottom:1px solid var(--w-section-border);">
-          <div class="flex flex-wrap items-center gap-1">
+      const oneRow = state.drawerWidth >= 330 + state.dashboardPresets.length * 72; // room for the presets beside the name
+      hdr.innerHTML = `
+        <div class="flex items-center gap-2 min-w-0">
+          ${SVG.popdeck}
+          <span class="text-[13px] font-semibold truncate">PopDeck</span>
+        </div>
+          <div class="flex flex-wrap items-center gap-1" style="${oneRow ? 'flex:1;margin-left:8px;' : 'order:3;flex-basis:100%;'}">
             ${state.dashboardPresets.map(p => {
               const act = state.activePresetId === p.id;
               return `<button onclick="applyDashboardPreset('${p.id}')" class="btn-semantic inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] cursor-pointer ${act?'font-semibold':''}"
@@ -1257,8 +1283,8 @@
             }).join('')}
             <button onclick="openModal('savePreset')" title="Save this board as a preset" aria-label="Save this board as a preset" class="btn-semantic inline-flex items-center px-1.5 py-1 rounded-md cursor-pointer" style="background:var(--w-control);border:1px solid var(--w-control-border);color:var(--w-muted);"><svg width="11" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 1.5h10v13l-5-4-5 4z"/></svg></button>
           </div>
-          <div class="flex items-center gap-1.5">
-            <details class="relative" style="order:2;" onkeydown="if(event.key==='Escape')this.open=false">
+        <div class="flex items-center gap-1 shrink-0 self-start">
+            <details class="relative" onkeydown="if(event.key==='Escape')this.open=false">
               <summary title="Board layout" class="btn-semantic px-2 py-0.5 rounded-md text-[11px] cursor-pointer select-none" style="list-style:none;background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">▥ ${({auto:'Auto',stack:'1-Col',bento:'2-Col',wide:'3-Col'})[state.allLayoutMode]} ▾</summary>
               <div class="absolute rounded-lg p-1 text-[11px]" style="right:0;top:26px;width:150px;z-index:60;background:var(--w-card);border:1px solid var(--w-section-border);box-shadow:0 4px 16px rgba(0,0,0,0.35);">
                 ${[{id:'auto',l:'Auto'},{id:'stack',l:'1 column'},{id:'bento',l:'2 columns'},{id:'wide',l:'3 columns'}].map(lm => {
@@ -1268,22 +1294,18 @@
                 ${effectiveCols > 1 ? `<button onclick="tidyDemoCanvas()" class="block w-full text-left px-2 py-1 mt-1 cursor-pointer" style="border-top:1px solid var(--w-section-border);color:var(--w-text);">Tidy cards</button>` : ''}
               </div>
             </details>
-            <div class="inline-flex rounded-md p-0.5 text-[10px]" style="background:var(--w-control);border:1px solid var(--w-section-border);">
-              <button onclick="setAllCardDensity(false)" title="Set all cards to Compact view" class="px-1.5 py-0.5 rounded cursor-pointer ${installed.every(m => !state.fullModeIds.includes(m.id))?'font-semibold':''}"
-                style="background:${installed.every(m => !state.fullModeIds.includes(m.id))?'var(--w-accent-bg)':'transparent'};color:${installed.every(m => !state.fullModeIds.includes(m.id))?'var(--w-accent)':'var(--w-muted)'};">Compact</button>
-              <button onclick="setAllCardDensity(true)" title="Expand all cards to Full view" class="px-1.5 py-0.5 rounded cursor-pointer ${installed.length && installed.every(m => state.fullModeIds.includes(m.id))?'font-semibold':''}"
-                style="background:${installed.length && installed.every(m => state.fullModeIds.includes(m.id))?'var(--w-accent-bg)':'transparent'};color:${installed.length && installed.every(m => state.fullModeIds.includes(m.id))?'var(--w-accent)':'var(--w-muted)'};">Full</button>
-            </div>
-          </div>
+          <button onclick="openModal('catalog')" title="Module Catalog & Updates" aria-label="Module Catalog & Updates" class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center text-sm cursor-pointer" style="color:var(--w-muted);">+</button>
+          <button onclick="state.activeTab=null;render();" title="Collapse to 48 px Rail" class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center text-xs cursor-pointer" style="color:var(--w-muted);">✕</button>
         </div>
-
+      `;
+      body.innerHTML = `
         <!-- Column board: cards snap to columns, make room and close gaps -->
         ${effectiveCols === 1 ? `
         <div class="grid grid-cols-1 gap-2">
           ${installed.map(m => {
             const isFull = state.fullModeIds.includes(m.id);
             if (m.poppedOut) return `<div class="rounded-[10px] px-2.5 py-2 flex items-center justify-between gap-2 text-xs" style="background:var(--w-control);border:1px dashed ${m.color};"><div class="flex items-center gap-2 min-w-0">${m.icon}<span class="font-semibold truncate">${m.name}</span><span class="text-[10.5px]" style="color:var(--w-muted);">Popped out</span></div><button onclick="dockBackModule('${m.id}')" class="btn-semantic px-2 py-0.5 rounded-md text-[11px] font-semibold cursor-pointer shrink-0" style="background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);">↙ Dock</button></div>`;
-            return `<div class="space-y-1 rounded-[10px] p-1.5" style="background:var(--w-section);border:1px solid var(--w-section-border);"><div class="flex items-center justify-between gap-1 px-0.5 text-[11px]" ondblclick="toggleCardDensity('${m.id}')"><div class="flex items-center gap-1 min-w-0"><span class="opacity-55">⋮⋮</span><button onclick="clickRailTab('${m.id}')" class="font-semibold cursor-pointer hover:underline truncate" style="color:${m.color};">${m.name}</button></div><div class="flex items-center gap-0.5 shrink-0"><button onclick="toggleCardDensity('${m.id}')" class="btn-semantic px-1 h-5 rounded text-[10px] cursor-pointer" style="color:${isFull?'var(--w-accent)':'var(--w-muted)'};">${isFull ? '⤡' : '⤢'}</button><button onclick="popOutModule('${m.id}')" class="btn-semantic px-1 h-5 rounded text-[10.5px] cursor-pointer" style="color:var(--w-muted);">↗</button></div></div>${renderModuleBody(m.id, !isFull)}</div>`;
+            return `<div class="space-y-1 rounded-[10px] p-1.5" style="background:var(--w-section);border:1px solid var(--w-section-border);"><div class="flex items-center justify-between gap-1 px-0.5 text-[11px]" ondblclick="toggleCardDensity('${m.id}')"><div class="flex items-center gap-1 min-w-0"><span class="opacity-55">⋮⋮</span><button onclick="clickRailTab('${m.id}')" class="font-semibold cursor-pointer hover:underline truncate" style="color:${m.color};">${m.name}</button></div><div class="flex items-center gap-0.5 shrink-0"><button onclick="toggleCardDensity('${m.id}')" class="btn-semantic px-1 h-5 rounded text-[10px] cursor-pointer" style="color:${isFull?'var(--w-accent)':'var(--w-muted)'};">${isFull ? '⤡' : '⤢'}</button><button onclick="popOutModule('${m.id}')" class="btn-semantic px-1 h-5 rounded text-[10.5px] cursor-pointer" style="color:var(--w-muted);">↗</button></div></div>${renderModuleBody(m.id, !isFull)}</div>${panelOf(m).map(p => `<div class="space-y-1 rounded-[10px] p-1.5" style="background:var(--w-section);border:1px solid var(--w-section-border);">${renderPanelCard(p, null)}</div>`).join('')}`;
           }).join('')}
         </div>` : `
         <div id="free-snap-canvas" data-cols="${effectiveCols}" data-pitch="${colW + gutter}" class="relative rounded-lg" style="width:${innerW}px;height:${canvasHeight}px;">
@@ -1316,6 +1338,12 @@
                 </div>
                 ${renderModuleBody(m.id, !isFull)}
               </div>
+              ${panelOf(m).map(p => {
+                const wide = state.cardSpans[p.id] === 2;
+                const w = wide ? Math.min(innerW, colW * 2 + gutter) : colW;
+                const at = state.canvasPositions[p.id] || { x: pos.x, y: pos.y + 0.5 };
+                return `<div data-canvas-card="${p.id}" class="absolute space-y-1 rounded-[10px] p-1.5" style="left:${at.x}px;top:${at.y}px;width:${w}px;z-index:2;background:var(--w-section);border:1px solid var(--w-section-border);">${renderPanelCard(p, wide)}</div>`;
+              }).join('')}
             `;
           }).join('')}
         </div>`}
@@ -1554,8 +1582,8 @@
       <div class="w-full rounded-[12px] p-3 space-y-2.5 shadow-2xl pop-up text-xs" style="background:var(--w-popover);border:1px solid var(--w-card-border);">
         <div class="flex items-center justify-between pb-1.5" style="border-bottom:1px solid var(--w-section-border);">
           <div>
-            <div class="font-semibold" style="color:var(--w-text);">Module Catalog &amp; Signed Updates</div>
-            <div class="text-[10px]" style="color:var(--w-muted);">catalog.json → GitHub releases/latest · Native .PopDeck.dll only</div>
+            <div class="font-semibold" style="color:var(--w-text);">Module Catalog &amp; Updates</div>
+            <div class="text-[10px]" style="color:var(--w-muted);">popdeck-catalog.json → GitHub releases/latest · Native .PopDeck.dll only</div>
           </div>
           <button onclick="closeModal()" class="btn-semantic w-5 h-5 rounded flex items-center justify-center cursor-pointer" style="color:var(--w-muted);">✕</button>
         </div>

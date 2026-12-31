@@ -60,6 +60,7 @@ Instead of juggling four separate floating windows and four system tray icons, P
   - **Full or Compact Cards:** Shrink a card to its most-used controls or show the whole widget, one card at a time.
   - **Dashboard Presets:** Switch between *All*, *Meeting* and *Focus*, or click the bookmark to save your own mix of widgets, layout and size.
   - **Drag cards between columns:** the card follows your pointer smoothly and an outline shows exactly where it will land. Other cards make room, then move up to close gaps. `Ctrl+Z` or the Undo button takes back a move or a Tidy, and 2-Col and 3-Col each keep their own layout.
+  - **Live video and agenda as cards:** on the board, CamTune's live video and CalQuick's agenda open as cards under their app. Both can be open at once, and you can drag them anywhere.
   - **Every deck keeps its own size:** each All Docked preset and each app opens at the width and height you last gave it.
 - **True Live `↗ Pop-out` & `↙ Dock`**
   - Re-parents the live WPF view into an independent borderless Fluent `PopoutHostWindow` with its own Always-on-Top pin, 2-axis resizing, and physical-pixel position memory—without resetting active timers, camera streams, or audio routes.

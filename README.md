@@ -71,7 +71,7 @@ Instead of juggling five separate floating windows and five system tray icons, P
 - **Pure Portable, Zero-Dependency Architecture**
   - Built in **.NET 8 (WPF + WinForms tray)** with **zero third-party NuGet dependencies**.
   - Stores `popdeck-settings.json` and `modules\*.PopDeck.dll` cleanly beside `PopDeck.exe` (no `%APPDATA%` clutter).
-  - Single unified **Dark / Light / Auto** Fluent theme and per-monitor UI scaling (`85% – 160%`) synchronized live across every hosted widget.
+  - Single unified **Dark / Light / Auto** Fluent theme and per-monitor UI scaling (`85% – 160%`, also with `Ctrl +`, `Ctrl -` and `Ctrl 0`) synchronized live across every hosted widget.
 
 ---
 

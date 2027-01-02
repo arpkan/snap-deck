@@ -152,7 +152,7 @@
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg font-semibold text-[var(--foreground)]">PopDeck — Interactive UI Design (v1.12)</h1>
-          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + Column Board + ↗ Pop-out · App v2.2.0</span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Idea 3 · 48 px Edge Rail + Column Board + ↗ Pop-out · App v2.2.1</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
           Dock <strong class="text-[var(--foreground)]">AudioRoute</strong>, <strong class="text-[var(--foreground)]">CamTune</strong>, <strong class="text-[var(--foreground)]">CalQuick</strong>, and <strong class="text-[var(--foreground)]">TimePulse</strong> inside <strong class="text-[var(--foreground)]">one anchored Unified Dashboard Drawer</strong> — drag cards between columns on one <strong class="text-[var(--foreground)]">tidy board</strong> (other cards make room and close gaps, so nothing overlaps), save custom <strong class="text-[var(--foreground)]">Dashboard Presets</strong>, or click <strong class="text-[var(--foreground)]">↗ Pop-out</strong> to float any widget!
@@ -469,10 +469,10 @@
       tpRunning: true,
       tpPreset: '15m Sprint',
       modules: [
-        { id: 'audioroute', name: 'AudioRoute', hk: 'Ctrl+Alt+M', ver: 'v2.11.1', installed: true,  poppedOut: false, updateVer: null,   color: '#60cdff', badge: 'Playing',        icon: SVG.audio,     desc: 'Audio routing & per-app volume',             dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
+        { id: 'audioroute', name: 'AudioRoute', hk: 'Ctrl+Alt+M', ver: 'v2.11.2', installed: true,  poppedOut: false, updateVer: null,   color: '#60cdff', badge: 'Playing',        icon: SVG.audio,     desc: 'Audio routing & per-app volume',             dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
         { id: 'camtune',    name: 'CamTune',    hk: 'Ctrl+Alt+N', ver: 'v2.7.1',  installed: true,  poppedOut: false, updateVer: null,   color: '#6ee7b7', badge: 'LIVE',           icon: SVG.cam,       desc: 'Webcam lighting & live preview',             dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
-        { id: 'calquick',   name: 'CalQuick',   hk: 'Ctrl+Alt+K', ver: 'v1.17.3', installed: true,  poppedOut: false, updateVer: null,   color: '#a78bfa', badge: '8m · Design',    icon: SVG.cal,       desc: 'Month glance, quick-add & holidays',         dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
-        { id: 'timepulse',  name: 'TimePulse',  hk: 'Ctrl+Alt+T', ver: 'v1.4.1',  installed: true,  poppedOut: false, updateVer: null,   color: '#fb923c', badge: '10:48 · Sprint', icon: SVG.timepulse, desc: '3 world clocks with weather & visual timer', dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
+        { id: 'calquick',   name: 'CalQuick',   hk: 'Ctrl+Alt+K', ver: 'v1.17.4', installed: true,  poppedOut: false, updateVer: null,   color: '#a78bfa', badge: '8m · Design',    icon: SVG.cal,       desc: 'Month glance, quick-add & holidays',         dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
+        { id: 'timepulse',  name: 'TimePulse',  hk: 'Ctrl+Alt+T', ver: 'v1.4.2',  installed: true,  poppedOut: false, updateVer: null,   color: '#fb923c', badge: '10:48 · Sprint', icon: SVG.timepulse, desc: '3 world clocks with weather & visual timer', dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll' },
         { id: 'clipvault',  name: 'ClipVault',  hk: 'Ctrl+Alt+V', ver: 'v1.0.0',  installed: false, poppedOut: false, updateVer: null,   color: '#2dd4bf', badge: null,             icon: SVG.lumi,      desc: 'Portable clipboard history & snippets',      dataDir: 'Portable: PopDeck\\',           mode: 'ModuleDll', preExistingRunning: true, preExistingDir: 'C:\\Apps\\ClipVault' }
       ]
     };
@@ -1431,7 +1431,7 @@
           ${renderFluentSwitch('Signed Modules Only', 'Block modules without a valid signature', state.requireSigned, "state.requireSigned=!state.requireSigned;render();")}
         </div>
 
-        <div class="text-center" style="font-size:10.5px;color:var(--w-muted);">PopDeck version 2.2.0</div>
+        <div class="text-center" style="font-size:10.5px;color:var(--w-muted);">PopDeck version 2.2.1</div>
       `;
     } else {
       const m = state.modules.find(x => x.id === state.activeTab);

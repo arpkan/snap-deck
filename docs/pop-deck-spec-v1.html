@@ -222,7 +222,7 @@
     <header>
       <h1>PopDeck — Specification v2.5</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented (v2.5 · App v2.2.0, not released yet)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented (v2.5 · App v2.2.1, not released yet)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Layout:</strong> Idea 3 — Pinned 48 px Edge Rail + Unified Drawer + Flexible Bento Presets + Pop-Out</span>
@@ -474,14 +474,14 @@
         <li><strong>UI Size (This Monitor) Card — Exact Suite Parity (AudioRoute / CamTune / CalQuick / TimePulse):</strong> Dedicated Settings group card (never combined inside Appearance) structured identically across all 5 apps:
           <ol>
             <li><strong>Header Row:</strong> Left-aligned <code>UI SIZE (THIS MONITOR)</code> (<code>10.5 pt</code> SemiBold, <code>BrushAccent</code>) + right-aligned active display label (<code>Display 1</code>, <code>10.5 pt</code>, <code>BrushTextSecondary</code>).</li>
-            <li><strong>Full-Width 3-Column Stepper Row (<code>46 DIP | * | 46 DIP</code>, <code>32 DIP</code> high):</strong> <code>[ − ]</code> button (<code>CornerRadius = 7</code>, <code>Ctrl -</code>) · centered bold tabular percentage, a click on it resets to <code>100%</code> (<code>Ctrl 0</code>) · <code>[ + ]</code> button (<code>Ctrl +</code>), in <code>10%</code> steps, clamping <code>85%–160%</code>.</li>
+            <li><strong>Full-Width 3-Column Stepper Row (<code>46 DIP | * | 46 DIP</code>, <code>32 DIP</code> high):</strong> <code>[ − ]</code> button (<code>CornerRadius = 7</code>, <code>Ctrl -</code>) · centered bold tabular percentage, a click on it resets to <code>100%</code> (<code>Ctrl 0</code>) · <code>[ + ]</code> button (<code>Ctrl +</code>), in <code>10%</code> steps, clamping <code>85%–160%</code>. The keys also work in a popped-out widget and change all of PopDeck.</li>
             <li><strong>Equal-Width 3-Column Preset Row (<code>UniformGrid Columns="3"</code>):</strong> <code>100% Normal</code> | <code>125% Touch</code> | <code>145% Large</code> (full-width equal buttons, active highlight in <code>BrushAccentBg</code> / <code>BrushAccent</code>).</li>
           </ol>
         </li>
         <li><strong>Appearance Card — Exact Suite Parity:</strong> Dedicated Settings group card directly below UI Size with left-aligned <code>APPEARANCE</code> (<code>BrushAccent</code>) + right-aligned live resolved status tag (<code>Windows Dark</code> / <code>Windows Light</code> / <code>Dark</code> / <code>Light</code>) above an equal-width 3-column <code>UniformGrid</code> (<code>Auto</code> | <code>Dark</code> | <code>Light</code>) — re-themes the rail, Unified Drawer, and every popped-out widget window live in one click.</li>
         <li><strong>Safety &amp; Storage Card:</strong> <em>Signed Modules Only</em> (optional strict Authenticode enforcement; SHA-256 checksum verification is always required, and <code>WinVerifyTrust</code> always runs) and the <em>Modules Folder</em> path with an <code>Open</code> button.</li>
         <li><strong>Utility Row (two equal buttons):</strong> <em>Reset Position &amp; Size</em> (docks rail to Right edge and clears the remembered app sizes and all deck heights) and <em>Quit App</em> (<code>BrushError</code>).</li>
-        <li><strong>Version Line:</strong> Centered below everything else: <code>PopDeck version 2.2.0</code> (<code>10.5 px</code>, <code>BrushTextSecondary</code>), read from the running program. Each widget's own Settings ends the same way.</li>
+        <li><strong>Version Line:</strong> Centered below everything else: <code>PopDeck version 2.2.1</code> (<code>10.5 px</code>, <code>BrushTextSecondary</code>), read from the running program. Each widget's own Settings ends the same way.</li>
       </ul>
     </section>
 
@@ -1007,12 +1007,13 @@
             <td><code>v2.5</code></td>
             <td>2027-01-02</td>
             <td>
-              App <code>v2.2.0</code>, not released yet.
+              App <code>v2.2.1</code>, not released yet (<code>v2.2.0</code> was only a test build).
               (1) <strong>JotPad</strong> (<code>arpkan/jot-pad</code>, <code>Ctrl+Alt+J</code>) is the fifth widget: catalog entry, <em>All</em> preset, Compact and Full card (§3.2, §7.3);
               (2) three additive contract members for widgets one types in: opened by hotkey, stay open on hotkey, and keys first to the widget (§5.2, §7.1);
               (3) when a widget's hotkey hides it, the program used before is active again;
               (4) Settings ends with the version of PopDeck, and each widget's Settings with its own (§4);
-              (5) Self-tests: <code>170/170</code> PASS with AudioRoute, CalQuick, TimePulse and JotPad loaded.
+              (5) <code>Ctrl +</code>, <code>Ctrl -</code> and <code>Ctrl 0</code> change the UI size also while a popped-out widget is in front, and the new size is shown; typing with <kbd>AltGr</kbd> no longer changes it (§4);
+              (6) Self-tests: <code>172/172</code> PASS with AudioRoute, CalQuick, TimePulse and JotPad loaded.
             </td>
           </tr>
           <tr>

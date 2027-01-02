@@ -622,32 +622,11 @@ namespace PopDeck
                 OfferKeyTo(_modules.FirstOrDefault(m => !m.IsPoppedOut && m.HasCursor), e);
                 if (e.Handled) return;
             }
-            if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
+            if (OnSizeKey(e.Key, Keyboard.Modifiers) ||
+                e.Key == Key.Z && Keyboard.Modifiers == ModifierKeys.Control && Keyboard.FocusedElement is not TextBoxBase && UndoBoardChange())
             {
-                if (e.Key == Key.OemPlus || e.Key == Key.Add)
-                {
-                    AdjustMonitorScaleDelta(+10);
-                    e.Handled = true;
-                    return;
-                }
-                if (e.Key == Key.OemMinus || e.Key == Key.Subtract)
-                {
-                    AdjustMonitorScaleDelta(-10);
-                    e.Handled = true;
-                    return;
-                }
-                if (e.Key == Key.D0 || e.Key == Key.NumPad0)
-                {
-                    SetMonitorScalePercent(100);
-                    e.Handled = true;
-                    return;
-                }
-                if (e.Key == Key.Z && Keyboard.Modifiers == ModifierKeys.Control &&
-                    Keyboard.FocusedElement is not TextBoxBase && UndoBoardChange())
-                {
-                    e.Handled = true;
-                    return;
-                }
+                e.Handled = true;
+                return;
             }
 
             if (e.Key != Key.Escape) return;
@@ -1215,7 +1194,8 @@ namespace PopDeck
                 _isLightTheme,
                 _uiScale,
                 onDockRequested: OnPopoutWindowDockedBack,
-                onSettingsChanged: SaveSettings);
+                onSettingsChanged: SaveSettings,
+                onSizeKey: OnSizeKey);
 
             mod.PopoutWindow = win;
             win.Show();
@@ -4805,6 +4785,23 @@ namespace PopDeck
             return btn;
         }
 
+        /// <summary>
+        /// Ctrl with + or - changes the UI size by 10, Ctrl with 0 sets 100%; also from a widget in its own window.
+        /// Shift may be down, as + needs it on many keyboards. Not with Alt: Ctrl+Alt is AltGr, which types characters such as } and ~.
+        /// </summary>
+        private bool OnSizeKey(Key key, ModifierKeys down)
+        {
+            if ((down & (ModifierKeys.Control | ModifierKeys.Alt)) != ModifierKeys.Control) return false;
+            if (key is Key.OemPlus or Key.Add) AdjustMonitorScaleDelta(+10);
+            else if (key is Key.OemMinus or Key.Subtract) AdjustMonitorScaleDelta(-10);
+            else if (key is Key.D0 or Key.NumPad0) SetMonitorScalePercent(100);
+            else return false;
+            string message = $"UI Size: {Math.Round(_uiScale * 100)}%";
+            ShowToast(message);
+            _modules.FirstOrDefault(m => m.PopoutWindow is { IsActive: true })?.PopoutWindow!.ShowToast(message);
+            return true;
+        }
+
         private void AdjustMonitorScaleDelta(int delta)
         {
             string monKey = UiHelpers.GetMonitorKey(this);
@@ -6253,6 +6250,29 @@ namespace PopDeck
                 OnModuleShortcut(mod.Id);
                 Settle();
                 check(up && down && window.IsVisible, "Shortcut: the same for a widget in its own window");
+
+                string monitor = UiHelpers.GetMonitorKey(this);
+                bool had = _settings.MonitorScalePercent.TryGetValue(monitor, out int before);
+                SetMonitorScalePercent(100);
+                double narrow = window.ActualWidth;
+                bool Sizes(Func<Key, ModifierKeys, bool> press)
+                {
+                    bool larger = press(Key.OemPlus, ModifierKeys.Control) && press(Key.Add, ModifierKeys.Control) && press(Key.OemPlus, ModifierKeys.Control | ModifierKeys.Shift) && _uiScale == 1.3;
+                    UpdateLayout();
+                    window.UpdateLayout();
+                    bool grown = window.ActualWidth > narrow * 1.2;
+                    bool smaller = press(Key.OemMinus, ModifierKeys.Control) && press(Key.Subtract, ModifierKeys.Control) && _uiScale == 1.1;
+                    bool typed = !press(Key.D0, ModifierKeys.Control | ModifierKeys.Alt) && !press(Key.OemPlus, ModifierKeys.None) && _uiScale == 1.1;
+                    return larger && grown && smaller && typed && press(Key.D0, ModifierKeys.Control) && _uiScale == 1.0;
+                }
+                check(Sizes(OnSizeKey), "Ctrl + - 0: change the UI size here and of a widget in its own window; AltGr types as usual");
+                check(Sizes(window.OnSizeKey), "Ctrl + - 0: the same when pressed in a widget's own window");
+                if (had) SetMonitorScalePercent(before);
+                else
+                {
+                    _settings.MonitorScalePercent.Remove(monitor);
+                    ApplyScaleForCurrentMonitor();
+                }
             }
             finally
             {

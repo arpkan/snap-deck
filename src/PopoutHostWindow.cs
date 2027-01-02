@@ -60,14 +60,19 @@ namespace PopDeck
 
         public LoadedModuleInstance ModuleInstance => _instance;
 
+        /// <summary>Ctrl with +, - or 0: the UI size belongs to PopDeck, for all its windows.</summary>
+        internal Func<Key, ModifierKeys, bool> OnSizeKey { get; }
+
         public PopoutHostWindow(
             LoadedModuleInstance instance,
             ModuleEntry entry,
             bool isLightTheme,
             double uiScale,
             Action<LoadedModuleInstance> onDockRequested,
-            Action onSettingsChanged)
+            Action onSettingsChanged,
+            Func<Key, ModifierKeys, bool> onSizeKey)
         {
+            OnSizeKey = onSizeKey;
             _instance = instance;
             _entry = entry;
             _uiScale = Math.Clamp(uiScale, 0.85, 1.60);
@@ -347,7 +352,8 @@ namespace PopDeck
             {
                 try { if (_instance.HasCursor) _instance.Module?.OnPreviewKeyDown(e); } catch { }
                 if (e.Handled) return;
-                if (e.Key == Key.Escape)
+                if (OnSizeKey(e.Key, Keyboard.Modifiers)) e.Handled = true;
+                else if (e.Key == Key.Escape)
                 {
                     if (_settingsOpen) { ToggleSettingsView(); e.Handled = true; }
                     else if (_sideDrawerOpen) { ToggleSideDrawer(); e.Handled = true; }

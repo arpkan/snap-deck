@@ -83,7 +83,7 @@ Instead of juggling five separate floating windows and five system tray icons, P
 | **CamTune** | `Ctrl+Alt+N` | DirectShow webcam exposure/focus/WB tuning, presets & Media Foundation live preview sidecar | [arpkan/cam-tune](https://github.com/arpkan/cam-tune) |
 | **CalQuick** | `Ctrl+Alt+K` | Month glance, natural-text quick-add, Outlook/Google/ICS sync & Day Agenda sidecar | [arpkan/cal-quick](https://github.com/arpkan/cal-quick) |
 | **TimePulse** | `Ctrl+Alt+T` | 3 live world clocks with Open-Meteo weather & proportionally color-scaled visual timer | [arpkan/time-pulse](https://github.com/arpkan/time-pulse) |
-| **JotPad** | `Ctrl+Alt+J` | Quick tasks in Today and Backlog, dated notes, optional Microsoft To Do / Google Tasks sync | [arpkan/jot-pad](https://github.com/arpkan/jot-pad) |
+| **JotPad** | `Ctrl+Alt+J` | Quick tasks in Today and Backlog, dated notes, optional Microsoft To Do sync | [arpkan/jot-pad](https://github.com/arpkan/jot-pad) |
 
 Global deck toggle hotkey: **`Ctrl+Alt+D`** (shows/hides PopDeck or expands from Edge Auto-Hide Peek).
 

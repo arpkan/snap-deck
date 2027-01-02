@@ -345,6 +345,8 @@ namespace PopDeck
 
             PreviewKeyDown += (_, e) =>
             {
+                try { if (_instance.HasCursor) _instance.Module?.OnPreviewKeyDown(e); } catch { }
+                if (e.Handled) return;
                 if (e.Key == Key.Escape)
                 {
                     if (_settingsOpen) { ToggleSettingsView(); e.Handled = true; }
@@ -527,6 +529,12 @@ namespace PopDeck
                 }
                 _sideAppliedLeftShiftPx = 0;
             }
+        }
+
+        /// <summary>Back from Settings to the widget itself.</summary>
+        public void LeaveSettings()
+        {
+            if (_settingsOpen) ToggleSettingsView();
         }
 
         public void ToggleSettingsView()

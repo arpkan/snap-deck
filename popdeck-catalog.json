@@ -60,6 +60,21 @@
       "standaloneExitEvent": "Local\\TimePulse_Net8_Exit_Event",
       "standaloneRunName": "TimePulse",
       "settingsFileName": "timepulse-settings.json"
+    },
+    {
+      "id": "jotpad",
+      "displayName": "JotPad",
+      "description": "Quick tasks for today and later, and a page for notes",
+      "repo": "arpkan/jot-pad",
+      "assetPattern": "JotPad.PopDeck.dll",
+      "archAssetPattern": "JotPad.PopDeck-win-{arch}.dll",
+      "checksumAsset": "SHA256SUMS.txt",
+      "defaultHotkey": "Ctrl+Alt+J",
+      "accentHex": "#FBBF24",
+      "standaloneMutex": "Local\\JotPad_Net8_SingleInstance_Mutex",
+      "standaloneExitEvent": "Local\\JotPad_Net8_Exit_Event",
+      "standaloneRunName": "JotPad",
+      "settingsFileName": "jotpad-settings.json"
     }
   ]
 }

@@ -12,7 +12,7 @@
     <RootNamespace>PopDeck</RootNamespace>
     <AssemblyTitle>PopDeck</AssemblyTitle>
     <Product>PopDeck</Product>
-    <Version>2.1.0</Version>
+    <Version>2.2.0</Version>
     <Description>Lightweight native Windows 11 pinned 48 px edge icon rail, unified dashboard drawer, and pop-out host for the PopDeck widget suite.</Description>
     <ApplicationIcon>assets\popdeck.ico</ApplicationIcon>
     <RuntimeIdentifiers>win-arm64;win-x64</RuntimeIdentifiers>

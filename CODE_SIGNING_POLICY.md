@@ -4,7 +4,7 @@ Official PopDeck release binaries are currently **unsigned**. Free code signing 
 
 ## 1. Scope & Artifact Verification
 
-This policy applies to the **PopDeck** open-source Windows 11 desktop widget suite (and its standalone modular applications: **PopDeck**, **AudioRoute**, **CamTune**, **CalQuick**, and **TimePulse**).
+This policy applies to the **PopDeck** open-source Windows 11 desktop widget suite (and its standalone modular applications: **PopDeck**, **AudioRoute**, **CamTune**, **CalQuick**, **TimePulse**, and **JotPad**).
 
 - **Release artifacts:** Official tagged release builds (`v*.*.*`) produced automatically by public GitHub Actions CI workflows from this repository (`PopDeck-win-arm64.exe`, `PopDeck-win-x64.exe`, and `SHA256SUMS.txt`).
 - **Digital signatures & SmartScreen:** Release binaries are not yet Authenticode-signed, so Windows SmartScreen may display an *"Unknown publisher"* warning on first launch (*More info → Run anyway*).
@@ -31,7 +31,7 @@ This project is maintained by a solo developer. Multi-Factor Authentication (MFA
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
 - **No telemetry or analytics:** PopDeck collects zero usage metrics, crash telemetry, or personal data.
-- **Optional user-initiated network calls:** Only when explicitly triggered by the user—such as checking/downloading optional sibling widget releases from GitHub (`github.com` / `api.github.com`), or in companion widgets when connecting user-authorized calendars (Microsoft Graph / Google Calendar / user-chosen `.ics` feeds) or optional live weather (Open-Meteo in TimePulse).
+- **Optional user-initiated network calls:** Only when explicitly triggered by the user—such as checking/downloading optional sibling widget releases from GitHub (`github.com` / `api.github.com`), or in companion widgets when connecting user-authorized calendars (Microsoft Graph / Google Calendar / user-chosen `.ics` feeds) or task lists (Microsoft To Do / Google Tasks in JotPad) or optional live weather (Open-Meteo in TimePulse).
 - **Local storage:** Settings are stored purely portably next to the executable (`popdeck-settings.json` and `<app>-settings.json`) and can be removed completely by deleting the application folder.
 
 ## 4. License & Clean Removal

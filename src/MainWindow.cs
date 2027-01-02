@@ -561,7 +561,8 @@ namespace PopDeck
 
             // Wire Hotkeys
             _hotkeys.DeckTogglePressed += () => Dispatcher.BeginInvoke(ToggleShowHideFromUser);
-            _hotkeys.ModuleHotkeyPressed += id => Dispatcher.BeginInvoke(() => FocusOrToggleModule(id, forceOpen: false));
+            _hotkeys.ModuleHotkeyPressed += id => Dispatcher.BeginInvoke(() => OnModuleShortcut(id));
+            if (!_isSelfTest && Application.Current != null) Application.Current.Deactivated += OnAppDeactivated;
 
             // System theme listener
             SystemEvents.UserPreferenceChanged += OnSystemPreferenceChanged;
@@ -608,8 +609,19 @@ namespace PopDeck
             Opacity = isLight ? ThemePalette.Light.ShadowOpacity : ThemePalette.Dark.ShadowOpacity
         };
 
+        /// <summary>A widget with the cursor in it may use a key before PopDeck does, e.g. Esc to take back a change.</summary>
+        private static void OfferKeyTo(LoadedModuleInstance? mod, KeyEventArgs e)
+        {
+            try { mod?.Module?.OnPreviewKeyDown(e); } catch { }
+        }
+
         private void OnMainWindowPreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if (!_cardDragActive && _boardLayoutMenu == null && _drawerScrim.Visibility != Visibility.Visible)
+            {
+                OfferKeyTo(_modules.FirstOrDefault(m => !m.IsPoppedOut && m.HasCursor), e);
+                if (e.Handled) return;
+            }
             if ((Keyboard.Modifiers & ModifierKeys.Control) != 0)
             {
                 if (e.Key == Key.OemPlus || e.Key == Key.Add)
@@ -1814,6 +1826,52 @@ namespace PopDeck
             if (forceOpen) ShowAndOpenTab(mod.Id);
             else ToggleRailTab(mod.Id);
         }
+
+        private IntPtr _beforeShortcut; // the program that was active when a widget was opened by its shortcut
+
+        /// <summary>After another program was used, Windows knows better which one comes next.</summary>
+        private void OnAppDeactivated(object? sender, EventArgs e) => _beforeShortcut = IntPtr.Zero;
+
+        private bool IsOwnWindow(IntPtr hwnd) =>
+            hwnd == new WindowInteropHelper(this).Handle ||
+            _modules.Any(m => m.PopoutWindow != null && hwnd == new WindowInteropHelper(m.PopoutWindow).Handle);
+
+        /// <summary>
+        /// A widget's own shortcut opens it, and hides it when it is open. Some widgets stay open until the cursor is where
+        /// one types (StaysOpenOnShortcut). Once hidden, the program from before is active again.
+        /// </summary>
+        private void OnModuleShortcut(string moduleId)
+        {
+            var mod = _modules.FirstOrDefault(m => string.Equals(m.Id, moduleId, StringComparison.OrdinalIgnoreCase));
+            if (mod == null) return;
+            IntPtr active = UiHelpers.GetForegroundWindow();
+            bool stays = false;
+            try { stays = mod.Module?.StaysOpenOnShortcut == true; } catch { }
+
+            if (stays && IsOpenInDrawer(mod))
+            {
+                EnsureShown();
+                if (_moduleSettingsOpen) ToggleModuleSettings(mod.Id);
+            }
+            else FocusOrToggleModule(mod.Id, forceOpen: stays && mod.IsPoppedOut);
+
+            if (mod.PopoutWindow is { } own ? own.IsVisible : IsVisible && IsOpenInDrawer(mod))
+            {
+                if (stays) mod.PopoutWindow?.LeaveSettings();
+                if (!IsOwnWindow(active)) _beforeShortcut = active;
+                try { mod.Module?.OnOpenedByShortcut(); } catch { }
+            }
+            else
+            {
+                IntPtr before = IsOwnWindow(active) ? _beforeShortcut : active;
+                if (before != IntPtr.Zero && !_isSelfTest && UiHelpers.GetForegroundWindow() != before) UiHelpers.SetForegroundWindow(before);
+                _beforeShortcut = IntPtr.Zero;
+            }
+        }
+
+        private bool IsOpenInDrawer(LoadedModuleInstance mod) =>
+            !mod.IsPoppedOut && !_settingsOpen && IsDrawerVisible &&
+            string.Equals(_settings.ActiveRailTab, mod.Id, StringComparison.OrdinalIgnoreCase);
 
         private void ToggleSettingsMode()
         {
@@ -4103,7 +4161,7 @@ namespace PopDeck
 
             var desc = new TextBlock
             {
-                Text = "Small tools in a drawer at the edge of your screen.\n\nNo widget modules are installed yet. Install AudioRoute, CamTune, CalQuick, or TimePulse from the Module Catalog or import a local *.PopDeck.dll.",
+                Text = "Small tools in a drawer at the edge of your screen.\n\nNo widget modules are installed yet. Install AudioRoute, CamTune, CalQuick, TimePulse, or JotPad from the Module Catalog or import a local *.PopDeck.dll.",
                 FontSize = 12,
                 TextAlignment = TextAlignment.Center,
                 TextWrapping = TextWrapping.Wrap,
@@ -4308,6 +4366,7 @@ namespace PopDeck
             bottomRow.Children.Add(resetBtn);
             bottomRow.Children.Add(quitBtn);
             sp.Children.Add(bottomRow);
+            sp.Children.Add(CreateVersionLine());
 
             _deckSettingsScroll = UiHelpers.CreateSlimScrollViewer();
             _deckSettingsScroll.Content = sp;
@@ -4317,6 +4376,22 @@ namespace PopDeck
                 _deckSettingsScroll.UpdateLayout();
                 _deckSettingsScroll.ScrollToVerticalOffset(scrollOffset);
             }
+        }
+
+        /// <summary>Last line of Settings: the version that is running.</summary>
+        private static string VersionText => $"PopDeck version {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
+
+        private static TextBlock CreateVersionLine()
+        {
+            var line = new TextBlock
+            {
+                Text = VersionText,
+                FontSize = 10.5,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 8, 0, 0)
+            };
+            line.SetResourceReference(TextBlock.ForegroundProperty, "BrushTextSecondary");
+            return line;
         }
 
         private Border CreateInstalledModulesCard()
@@ -5454,6 +5529,7 @@ namespace PopDeck
             }
 
             SystemEvents.UserPreferenceChanged -= OnSystemPreferenceChanged;
+            if (!_isSelfTest && Application.Current != null) Application.Current.Deactivated -= OnAppDeactivated;
             _peekCollapseTimer.Stop();
             _peekExpandTimer.Stop();
             _toastTimer.Stop();
@@ -5572,6 +5648,7 @@ namespace PopDeck
             UpdateLayout();
 
             RunCanvasDragSelfTest(Check);
+            RunShortcutSelfTest(Check);
             RunPanelCardSelfTest(Check);
 
             CollapseDrawer();
@@ -5597,6 +5674,7 @@ namespace PopDeck
             Check(ContainsTextVisual(_drawerBodyHost, "INSTALLED MODULES") &&
                   _modules.All(m => ContainsTextVisual(_drawerBodyHost, m.DisplayName)),
                 "v2.2: Installed Modules lists every module");
+            Check(ContainsTextVisual(_drawerBodyHost, VersionText), $"Settings ends with the version ({VersionText})");
             double settingsHeight = _drawerBorder.Height;
             _drawerBorder.Height = MinDrawerHeight;
             UpdateLayout();
@@ -6069,6 +6147,125 @@ namespace PopDeck
             public void ApplyTheme(bool isLight) { }
             public event Action<WidgetBadgeState>? BadgeChanged { add { } remove { } }
             public void Dispose() { }
+        }
+
+        /// <summary>A widget where one types: it stays open until the cursor is in its box, and keeps Esc while it has use for it.</summary>
+        private sealed class TypingTestModule : IPopWidgetModule
+        {
+            public readonly TextBox Box = new() { Height = 24 };
+            public readonly Button Other = new() { Height = 24 };
+            public int Opened;
+            public bool WantsEsc;
+            public int ContractApiVersion => PopContractVersion.Current;
+            public string Id => "test-typing";
+            public string DisplayName => "Test typing";
+            public string Version => "1.0.0";
+            public string DefaultHotkey => string.Empty;
+            public string AccentColorHex => "#60CDFF";
+            public bool SupportsSideDrawer => false;
+            public ImageSource? GetIcon() => null;
+            public void Initialize(IPopHostContext host) { }
+            public FrameworkElement CreateMainView() => new StackPanel { Children = { Box, Other } };
+            public FrameworkElement? CreateSideDrawer() => null;
+            public FrameworkElement? CreateSettingsView() => new Border { Height = 100 };
+            public void ApplyTheme(bool isLight) { }
+            public void OnOpenedByShortcut() { Opened++; Box.Focus(); }
+            public bool StaysOpenOnShortcut => !Box.IsKeyboardFocused;
+            public void OnPreviewKeyDown(KeyEventArgs e)
+            {
+                if (!WantsEsc || e.Key != Key.Escape) return;
+                WantsEsc = false;
+                e.Handled = true;
+            }
+            public event Action<WidgetBadgeState>? BadgeChanged { add { } remove { } }
+            public void Dispose() { }
+        }
+
+        private void RunShortcutSelfTest(Action<bool, string> check)
+        {
+            DetachAllHostedViewsFromDrawer();
+            var realModules = _modules.ToList();
+            string? realTab = _settings.ActiveRailTab;
+            var typing = new TypingTestModule();
+            var plain = new PanelTestModule("plain", null);
+            LoadedModuleInstance Put(IPopWidgetModule m) => new() { Id = m.Id.ToLowerInvariant(), DisplayName = m.DisplayName, Module = m, MainView = m.CreateMainView() };
+            var mod = Put(typing);
+            var other = Put(plain);
+            void Settle()
+            {
+                UpdateLayout();
+                Dispatcher.Invoke(() => { }, DispatcherPriority.Input);
+            }
+            KeyEventArgs Esc() => new(Keyboard.PrimaryDevice, PresentationSource.FromVisual(this)!, 0, Key.Escape) { RoutedEvent = Keyboard.PreviewKeyDownEvent };
+            try
+            {
+                _modules.Clear();
+                _modules.Add(mod);
+                _modules.Add(other);
+                CollapseDrawer();
+                Settle();
+
+                OnModuleShortcut(mod.Id);
+                Settle();
+                bool opened = IsOpenInDrawer(mod) && typing.Opened == 1 && typing.Box.IsKeyboardFocused;
+                typing.Other.Focus();
+                OnModuleShortcut(mod.Id);
+                Settle();
+                bool stayed = IsOpenInDrawer(mod) && typing.Opened == 2 && typing.Box.IsKeyboardFocused;
+                OnModuleShortcut(mod.Id);
+                Settle();
+                check(opened && stayed && !IsDrawerVisible && typing.Opened == 2,
+                    "Shortcut: opens a widget, stays until its cursor is where one types, then hides it");
+
+                OnModuleShortcut(mod.Id);
+                ToggleModuleSettings(mod.Id);
+                Settle();
+                bool inSettings = _moduleSettingsOpen;
+                OnModuleShortcut(mod.Id);
+                Settle();
+                check(inSettings && !_moduleSettingsOpen && IsOpenInDrawer(mod) && typing.Box.IsKeyboardFocused, "Shortcut: leads from a widget's Settings back to the widget");
+
+                typing.WantsEsc = true;
+                OnMainWindowPreviewKeyDown(this, Esc());
+                bool kept = IsDrawerVisible && !typing.WantsEsc;
+                OnMainWindowPreviewKeyDown(this, Esc());
+                Settle();
+                check(kept && !IsDrawerVisible, "Esc: a widget can use it first; otherwise it closes the drawer");
+
+                OnModuleShortcut(other.Id);
+                Settle();
+                bool shown = IsOpenInDrawer(other);
+                OnModuleShortcut(other.Id);
+                Settle();
+                check(shown && !IsDrawerVisible, "Shortcut: a widget without these wishes opens and hides as before");
+
+                OnModuleShortcut(mod.Id);
+                PopOutModule(mod, save: false);
+                var window = mod.PopoutWindow!;
+                window.Activate();
+                typing.Other.Focus();
+                OnModuleShortcut(mod.Id);
+                Settle();
+                bool up = window.IsVisible && typing.Box.IsKeyboardFocused;
+                OnModuleShortcut(mod.Id);
+                Settle();
+                bool down = !window.IsVisible;
+                OnModuleShortcut(mod.Id);
+                Settle();
+                check(up && down && window.IsVisible, "Shortcut: the same for a widget in its own window");
+            }
+            finally
+            {
+                mod.PopoutWindow?.CloseWithoutDocking();
+                mod.PopoutWindow = null;
+                DetachAllHostedViewsFromDrawer();
+                _settings.Modules.RemoveAll(m => m.Id.StartsWith("test-", StringComparison.Ordinal) || m.Id == "plain");
+                _modules.Clear();
+                _modules.AddRange(realModules);
+                _settings.ActiveRailTab = realTab;
+                SyncDrawerToState(initialLayout: false);
+                UpdateLayout();
+            }
         }
 
         /// <summary>

@@ -98,6 +98,22 @@ namespace PopDeck
                     StandaloneExitEvent = @"Local\TimePulse_Net8_Exit_Event",
                     StandaloneRunName = "TimePulse",
                     SettingsFileName = "timepulse-settings.json"
+                },
+                new CatalogModuleItem
+                {
+                    Id = "jotpad",
+                    DisplayName = "JotPad",
+                    Description = "Quick tasks for today and later, and a page for notes",
+                    Repo = "arpkan/jot-pad",
+                    AssetPattern = "JotPad.PopDeck.dll",
+                    ArchAssetPattern = "JotPad.PopDeck-win-{arch}.dll",
+                    ChecksumAsset = "SHA256SUMS.txt",
+                    DefaultHotkey = "Ctrl+Alt+J",
+                    AccentHex = "#FBBF24",
+                    StandaloneMutex = @"Local\JotPad_Net8_SingleInstance_Mutex",
+                    StandaloneExitEvent = @"Local\JotPad_Net8_Exit_Event",
+                    StandaloneRunName = "JotPad",
+                    SettingsFileName = "jotpad-settings.json"
                 }
             }
         };

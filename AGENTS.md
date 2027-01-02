@@ -9,7 +9,7 @@ PopDeck is a lightweight native Windows 11 desktop host shell (.NET 8 WPF + WinF
 - `src/ThemePalette.cs` — Unified Fluent Dark/Light frozen brush sets applied to both window and application resources.
 - `src/ModuleLoader.cs` — Collectible `ModuleLoadContext` deferring `PopDeck.Contracts` and framework assemblies to `AssemblyLoadContext.Default`, stream-loaded DLLs (no file lock on disk), fault isolation, standalone mutex detection & graceful exit event signaling.
 - `src/ModuleUpdater.cs` — User-initiated remote `popdeck-catalog.json` + GitHub `/releases/latest` resolver, `SHA256SUMS.txt` verification, Win32 `WinVerifyTrust` Authenticode check, atomic install into `modules\`, local `.PopDeck.dll` import.
-- `src/HotkeyManager.cs` — `Ctrl+Alt+D` global toggle + dynamic registration of loaded module hotkeys (`Ctrl+Alt+M/N/K/T`).
+- `src/HotkeyManager.cs` — `Ctrl+Alt+D` global toggle + dynamic registration of loaded module hotkeys (`Ctrl+Alt+M/N/K/T/J`).
 - `src/TrayIconManager.cs` — Dual-state system tray icon (`popdeck.ico` / `popdeck-update.ico`) and suite context menu.
 - `src/UiHelpers.cs` — Win32 monitor/atomic positioning helpers, safe WPF re-parenting (`DetachFromParent`), Fluent buttons/toggles/scrollbars, and crisp vector icons.
 - `src/PopoutHostWindow.cs` — Independent borderless Fluent floating window for any popped-out module with live view re-parenting, optional sidecar drawer, 2-axis resizing, and physical-pixel persistence.

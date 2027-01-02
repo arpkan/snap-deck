@@ -244,7 +244,7 @@ namespace PopDeck
                 IsBuiltIn = true,
                 LayoutMode = "Bento2Col",
                 DrawerWidthDip = 720.0,
-                ModuleIds = new List<string> { "audioroute", "camtune", "calquick", "timepulse" },
+                ModuleIds = new List<string> { "audioroute", "camtune", "calquick", "timepulse", "jotpad" },
                 CardSpans = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase),
                 FullModuleIds = new List<string>()
             },

@@ -236,6 +236,8 @@ namespace PopDeck
         public PopoutHostWindow? PopoutWindow { get; set; }
 
         public bool IsPoppedOut => PopoutWindow != null;
+        /// <summary>The cursor or the keyboard focus is somewhere inside this widget.</summary>
+        public bool HasCursor => MainView is { IsKeyboardFocusWithin: true } || SettingsView is { IsKeyboardFocusWithin: true } || SideDrawerView is { IsKeyboardFocusWithin: true };
         public bool SupportsSideDrawer => Module?.SupportsSideDrawer == true;
 
         public FrameworkElement? EnsureSideDrawerView()

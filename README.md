@@ -22,9 +22,9 @@
 
 > **PopDeck was called SnapDeck until v1.2.** Put `PopDeck.exe` in the folder where SnapDeck is: your settings carry over, and your widgets need one update inside PopDeck.
 
-**PopDeck** is the lightweight native Windows 11 host shell for the modular desktop widget suite (**[AudioRoute](https://github.com/arpkan/audio-route)**, **[CamTune](https://github.com/arpkan/cam-tune)**, **[CalQuick](https://github.com/arpkan/cal-quick)**, and **[TimePulse](https://github.com/arpkan/time-pulse)**).
+**PopDeck** is the lightweight native Windows 11 host shell for the modular desktop widget suite (**[AudioRoute](https://github.com/arpkan/audio-route)**, **[CamTune](https://github.com/arpkan/cam-tune)**, **[CalQuick](https://github.com/arpkan/cal-quick)**, **[TimePulse](https://github.com/arpkan/time-pulse)**, and **[JotPad](https://github.com/arpkan/jot-pad)**).
 
-Instead of juggling four separate floating windows and four system tray icons, PopDeck pins a razor-slim **`48 px` Edge Icon Rail** to either side of your monitor, expands an anchored **`380 px` Unified Dashboard Drawer** on demand, and lets you **pop out (`↗`)** any live widget into its own independent floating window—and **dock (`↙`)** it straight back without losing state.
+Instead of juggling five separate floating windows and five system tray icons, PopDeck pins a razor-slim **`48 px` Edge Icon Rail** to either side of your monitor, expands an anchored **`380 px` Unified Dashboard Drawer** on demand, and lets you **pop out (`↗`)** any live widget into its own independent floating window—and **dock (`↙`)** it straight back without losing state.
 
 <div align="center">
   <img src="docs/screenshots/popdeck-all-light.png" alt="PopDeck Light Mode — All Docked Dashboard with four widgets in two columns" width="720" /><br/>
@@ -83,6 +83,7 @@ Instead of juggling four separate floating windows and four system tray icons, P
 | **CamTune** | `Ctrl+Alt+N` | DirectShow webcam exposure/focus/WB tuning, presets & Media Foundation live preview sidecar | [arpkan/cam-tune](https://github.com/arpkan/cam-tune) |
 | **CalQuick** | `Ctrl+Alt+K` | Month glance, natural-text quick-add, Outlook/Google/ICS sync & Day Agenda sidecar | [arpkan/cal-quick](https://github.com/arpkan/cal-quick) |
 | **TimePulse** | `Ctrl+Alt+T` | 3 live world clocks with Open-Meteo weather & proportionally color-scaled visual timer | [arpkan/time-pulse](https://github.com/arpkan/time-pulse) |
+| **JotPad** | `Ctrl+Alt+J` | Quick tasks in Today and Backlog, dated notes, optional Microsoft To Do / Google Tasks sync | [arpkan/jot-pad](https://github.com/arpkan/jot-pad) |
 
 Global deck toggle hotkey: **`Ctrl+Alt+D`** (shows/hides PopDeck or expands from Edge Auto-Hide Peek).
 

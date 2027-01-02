@@ -299,7 +299,7 @@ namespace PopDeck
 
                 // 7. Built-in catalog integrity
                 var builtIn = ModuleUpdater.CreateBuiltInCatalog();
-                Assert(builtIn.Modules.Count == 4, "Built-in catalog contains 4 suite modules");
+                Assert(builtIn.Modules.Count == 5 && builtIn.Modules.Any(m => m.Id == "jotpad"), "Built-in catalog contains 5 suite modules");
 
                 // 7b. Board column geometry
                 var boxes = CanvasLayout.Stack(new List<CardBox> { new("top", 0, 0, 336, 100), new("low", 0, 112, 336, 100), new("far", 0, 600, 336, 100), new("side", 344, 40, 336, 300) });

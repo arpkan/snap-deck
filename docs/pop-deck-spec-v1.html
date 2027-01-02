@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PopDeck — Specification v2.4</title>
+  <title>PopDeck — Specification v2.5</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,13 +220,13 @@
 <body>
   <div class="container">
     <header>
-      <h1>PopDeck — Specification v2.4</h1>
+      <h1>PopDeck — Specification v2.5</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented (v2.4 · App v2.1.0 · Live Video &amp; Agenda Cards)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented (v2.5 · App v2.2.0, not released yet)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Layout:</strong> Idea 3 — Pinned 48 px Edge Rail + Unified Drawer + Flexible Bento Presets + Pop-Out</span>
-        <span class="badge"><strong>Updated:</strong> 2026-12-31</span>
+        <span class="badge"><strong>Updated:</strong> 2027-01-02</span>
         <a class="nav-link primary" href="./pop-deck-ui-v1.html">Interactive UI Design v1.12 →</a>
       </div>
     </header>
@@ -306,7 +306,7 @@
             <li><strong>Top Drag Grip (<code>22 px</code> tall 3-dot grip) &amp; Full Draggable Chrome:</strong> Native WPF <code>DragMove()</code> works from the top rail grip, empty non-button rail background, and the entire Unified Drawer header bar (and <code>PopoutHostWindow</code> header), while resize thumbs stay strictly scoped to the body row (<code>Row = 1</code>) so nothing overlaps drag surfaces.</li>
             <li><strong>All Docked / Deck Home Button (<code>34 × 34 px</code>):</strong> PopDeck <code>⊞</code> icon — opens the Unified Drawer in <strong>All Docked</strong> stacked view (showing active widgets together + 1-tap dashboard presets &amp; arrange controls).</li>
             <li><strong>Hairline Divider</strong> (<code>1 px BrushSectionBorder</code>).</li>
-            <li><strong>Installed Widget Module Buttons (<code>34 × 34 px</code> each, Drag-to-Reorder):</strong> Option I icons for <strong>AudioRoute</strong>, <strong>CamTune</strong>, <strong>CalQuick</strong>, <strong>TimePulse</strong>, and any additional installed modules:
+            <li><strong>Installed Widget Module Buttons (<code>34 × 34 px</code> each, Drag-to-Reorder):</strong> Option I icons for <strong>AudioRoute</strong>, <strong>CamTune</strong>, <strong>CalQuick</strong>, <strong>TimePulse</strong>, <strong>JotPad</strong>, and any additional installed modules:
               <ul>
                 <li><strong>Active Docked State:</strong> Soft <code>BrushAccentBg</code> fill + crisp <code>3 × 18 px</code> vertical accent indicator bar on the screen-edge side.</li>
                 <li><strong>Live Swap-as-You-Drag Reordering:</strong> Press and drag any app icon vertically (<code>≥ 4 px</code>) directly on the <code>48 px</code> side rail to swap positions live under the cursor (accent outline + <code>SizeNS</code> cursor, preserving mouse capture without rebuilding buttons mid-drag); releasing persists the new order to <code>popdeck-settings.json</code> and immediately syncs <code>⊞ All Docked</code> and the tray menu. Normal clicks (<code>&lt; 4 px</code>) open/toggle the module cleanly.</li>
@@ -402,6 +402,7 @@
                 <li><strong>CamTune:</strong> <em>Compact</em> = Active camera + 1-tap Preset pills · <em>Full</em> = adds Exposure / Brightness / White Balance sliders.</li>
                 <li><strong>CalQuick:</strong> <em>Compact</em> = Today mini-tile + Month/Year + 1-week strip (week-by-week <code>‹</code>/<code>›</code>, wheel or finger over the days since CalQuick 1.17.0 &amp; clickable cross-month days) + Quick-Add appointment entry · <em>Full</em> = expands to the full 6-week Month calendar grid + Quick-Add.</li>
                 <li><strong>TimePulse:</strong> <em>Compact</em> = single horizontal row preserving the Local city tile's exact natural aspect ratio (<code>116 DIP</code>, vertically centered) beside the tappable <code>96×96</code> countdown circle (<code>▶</code>/<code>❚❚</code> cue) + stacked <code>−1m</code> / <code>+1m</code> / Reset · <em>Full</em> = adds all 3 World Clocks, 1-tap Timer Presets &amp; <code>+ New</code> (still using the tappable circle + <code>−1m</code> / <code>+1m</code> / Reset).</li>
+                <li><strong>JotPad (v2.5):</strong> <em>Compact</em> = entry box + the first four tasks of Today, or the Backlog to pick from, or the Scratch box with its notes · <em>Full</em> = all tasks with changing, dragging and deleting, in two columns from 494 DIP.</li>
               </ul>
             </li>
             <li><strong>Live Video &amp; Agenda Cards (v2.4):</strong> On the board, CamTune's live video and CalQuick's agenda open as cards of their own instead of a sidecar, so both can be open at once and the deck never changes width.
@@ -480,6 +481,7 @@
         <li><strong>Appearance Card — Exact Suite Parity:</strong> Dedicated Settings group card directly below UI Size with left-aligned <code>APPEARANCE</code> (<code>BrushAccent</code>) + right-aligned live resolved status tag (<code>Windows Dark</code> / <code>Windows Light</code> / <code>Dark</code> / <code>Light</code>) above an equal-width 3-column <code>UniformGrid</code> (<code>Auto</code> | <code>Dark</code> | <code>Light</code>) — re-themes the rail, Unified Drawer, and every popped-out widget window live in one click.</li>
         <li><strong>Safety &amp; Storage Card:</strong> <em>Signed Modules Only</em> (optional strict Authenticode enforcement; SHA-256 checksum verification is always required, and <code>WinVerifyTrust</code> always runs) and the <em>Modules Folder</em> path with an <code>Open</code> button.</li>
         <li><strong>Utility Row (two equal buttons):</strong> <em>Reset Position &amp; Size</em> (docks rail to Right edge and clears the remembered app sizes and all deck heights) and <em>Quit App</em> (<code>BrushError</code>).</li>
+        <li><strong>Version Line:</strong> Centered below everything else: <code>PopDeck version 2.2.0</code> (<code>10.5 px</code>, <code>BrushTextSecondary</code>), read from the running program. Each widget's own Settings ends the same way.</li>
       </ul>
     </section>
 
@@ -491,7 +493,7 @@
       <ul>
         <li><strong>Option I (Variant D3 — Ruby Magenta Pop-Out Deck, <code>assets/popdeck.ico</code>):</strong> Multi-resolution Windows 11 PNG-in-ICO (<code>16, 20, 24, 32, 48, 64, 128, 256 px</code>) featuring a vivid Ruby-Magenta pop-out tile (<code>#f472b6 → #db2777 → #9d174d</code> with crisp white <code>↗</code> arrow) lifting off a frosted rose-petal glass modular dock frame (<code>#fdf2f8 → #fbcfe8</code>)—giving PopDeck instant visual separation from AudioRoute (Sky Blue), CamTune (Emerald Teal), CalQuick (Violet Indigo), and TimePulse (Warm Orange-Amber). Generated assets ready in <code>assets\</code>: <code>popdeck.svg</code>, <code>popdeck-update.svg</code>, <code>popdeck.png</code> (256 px), <code>popdeck.ico</code>, and <code>popdeck-update.ico</code>.</li>
         <li><strong>Cached Dual-State Tray Icon:</strong> Pre-loads <code>popdeck.ico</code> + <code>popdeck-update.ico</code> (top-right amber badge when an alert or module update is active) — replacing 3 separate tray icons with <strong>1 clean PopDeck tray icon</strong> while running docked!</li>
-        <li><strong>Tray Context Menu:</strong> Left-click toggles Show/Hide PopDeck. Right-click offers: <em>Show / Hide PopDeck</em> (bold), <em>Open All Docked</em>, <em>AudioRoute / CamTune / CalQuick / TimePulse</em> (focuses docked or popped-out), <em>Dock All Popped-Out Windows</em>, <em>Check for Module Updates…</em>, <em>Always on Top</em>, <em>Start with Windows</em>, <em>Reset Layout &amp; Position</em>, and <em>Exit PopDeck</em>.</li>
+        <li><strong>Tray Context Menu:</strong> Left-click toggles Show/Hide PopDeck. Right-click offers: <em>Show / Hide PopDeck</em> (bold), <em>Open All Docked</em>, <em>AudioRoute / CamTune / CalQuick / TimePulse / JotPad</em> (focuses docked or popped-out), <em>Dock All Popped-Out Windows</em>, <em>Check for Module Updates…</em>, <em>Always on Top</em>, <em>Start with Windows</em>, <em>Reset Layout &amp; Position</em>, and <em>Exit PopDeck</em>.</li>
       </ul>
 
       <h3 id="sec-5-2">§5.2 Smart Hotkey Routing &amp; Release Verification</h3>
@@ -499,7 +501,9 @@
         <li><strong>Unified Hotkey Routing (Zero Conflicts):</strong>
           <ul>
             <li><code>Ctrl+Alt+D</code> — Show / Hide PopDeck rail &amp; drawer.</li>
-            <li><code>Ctrl+Alt+M</code> (AudioRoute), <code>Ctrl+Alt+N</code> (CamTune), <code>Ctrl+Alt+K</code> (CalQuick), <code>Ctrl+Alt+T</code> (TimePulse) — when a module is loaded inside PopDeck, its hotkey smartly opens/toggles that module inside the Unified Drawer (or focuses/hides its popped-out window if popped out!). When run standalone without PopDeck, each standalone `.exe` registers its own hotkey identically.</li>
+            <li><code>Ctrl+Alt+M</code> (AudioRoute), <code>Ctrl+Alt+N</code> (CamTune), <code>Ctrl+Alt+K</code> (CalQuick), <code>Ctrl+Alt+T</code> (TimePulse), <code>Ctrl+Alt+J</code> (JotPad) — when a module is loaded inside PopDeck, its hotkey smartly opens/toggles that module inside the Unified Drawer (or focuses/hides its popped-out window if popped out!). When run standalone without PopDeck, each standalone `.exe` registers its own hotkey identically.</li>
+            <li><strong>Widgets one types in (v2.5):</strong> a widget can ask to stay open when its hotkey is pressed while its cursor is elsewhere (<code>StaysOpenOnShortcut</code>), and is told that it was opened by hotkey (<code>OnOpenedByShortcut</code>), so JotPad puts the cursor in its box. When a hotkey hides a widget, the program used before is active again.</li>
+            <li><strong>Keys inside a widget (v2.5):</strong> the widget with the cursor gets each key first (<code>OnPreviewKeyDown</code>). <code>Esc</code> in JotPad takes back a change; only an unused <code>Esc</code> closes the drawer.</li>
           </ul>
         </li>
         <li><strong>Release Verification:</strong> Release files are currently <strong>not code-signed</strong>, so Windows may show <em>"Unknown publisher"</em> on first launch. Tag-triggered GitHub Actions (<code>v*.*.*</code>) build every release and publish <code>SHA256SUMS.txt</code> and GitHub Artifact Attestations, which prove that a file was built from the public source. <code>CODE_SIGNING_POLICY.md</code> describes how to check a download, the maintainer roles and the privacy policy.</li>
@@ -650,7 +654,7 @@
 <pre>public interface IPopWidgetModule : IDisposable
 {
     int ContractApiVersion { get; }         // 1 (additive-only; checked before load!)
-    string Id { get; }                      // "audioroute" | "camtune" | "calquick" | "timepulse"
+    string Id { get; }                      // "audioroute" | "camtune" | "calquick" | "timepulse" | "jotpad"
     string DisplayName { get; }             // "AudioRoute"
     string Version { get; }                 // "2.11.0"
     string DefaultHotkey { get; }           // "Ctrl+Alt+M"
@@ -665,6 +669,9 @@
     void ApplyTheme(bool isLight);          // Instant live Dark/Light sync
     void SetCompactMode(bool isCompact) {}  // Optional: Compact vs. Full density inside All Docked
     void OnHeaderPillClicked() {}           // Optional: the status pill in PopDeck's header was clicked
+    void OnOpenedByShortcut() {}            // Optional: PopDeck opened it with its own hotkey
+    bool StaysOpenOnShortcut => false;      // Optional: true = its hotkey does not hide it now
+    void OnPreviewKeyDown(KeyEventArgs e) {} // Optional: a key, before PopDeck uses it
 
     event Action&lt;WidgetBadgeState&gt;? BadgeChanged; // Live dot + header pill (Mic Muted / LIVE / 8m)
 }</pre>
@@ -749,6 +756,21 @@
       "standaloneExitEvent": "Local\\TimePulse_Net8_Exit_Event",
       "standaloneRunName": "TimePulse",
       "settingsFileName": "timepulse-settings.json"
+    },
+    {
+      "id": "jotpad",
+      "displayName": "JotPad",
+      "description": "Quick tasks for today and later, and a page for notes",
+      "repo": "arpkan/jot-pad",
+      "assetPattern": "JotPad.PopDeck.dll",
+      "archAssetPattern": "JotPad.PopDeck-win-{arch}.dll",
+      "checksumAsset": "SHA256SUMS.txt",
+      "defaultHotkey": "Ctrl+Alt+J",
+      "accentHex": "#FBBF24",
+      "standaloneMutex": "Local\\JotPad_Net8_SingleInstance_Mutex",
+      "standaloneExitEvent": "Local\\JotPad_Net8_Exit_Event",
+      "standaloneRunName": "JotPad",
+      "settingsFileName": "jotpad-settings.json"
     }
   ]
 }</pre>
@@ -837,8 +859,8 @@
       "LayoutMode": "Bento2Col",
       "DrawerWidthDip": 720.0,
       "DrawerHeightDip": null,
-      "ModuleIds": ["audioroute", "camtune", "calquick", "timepulse"],
-      "CardSpans": { "audioroute": 1, "camtune": 1, "calquick": 1, "timepulse": 1 },
+      "ModuleIds": ["audioroute", "camtune", "calquick", "timepulse", "jotpad"],
+      "CardSpans": { "audioroute": 1, "camtune": 1, "calquick": 1, "timepulse": 1, "jotpad": 1 },
       "FullModuleIds": [],
       "OpenPanelIds": ["camtune", "calquick"]   // Live Video and Agenda cards are open
     },
@@ -981,6 +1003,18 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.5</code></td>
+            <td>2027-01-02</td>
+            <td>
+              App <code>v2.2.0</code>, not released yet.
+              (1) <strong>JotPad</strong> (<code>arpkan/jot-pad</code>, <code>Ctrl+Alt+J</code>) is the fifth widget: catalog entry, <em>All</em> preset, Compact and Full card (§3.2, §7.3);
+              (2) three additive contract members for widgets one types in: opened by hotkey, stay open on hotkey, and keys first to the widget (§5.2, §7.1);
+              (3) when a widget's hotkey hides it, the program used before is active again;
+              (4) Settings ends with the version of PopDeck, and each widget's Settings with its own (§4);
+              (5) Self-tests: <code>170/170</code> PASS with AudioRoute, CalQuick, TimePulse and JotPad loaded.
+            </td>
+          </tr>
           <tr>
             <td><code>v2.4</code></td>
             <td>2026-12-31</td>
